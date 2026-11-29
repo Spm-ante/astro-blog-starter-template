@@ -196,7 +196,7 @@ footer{margin-top:40px;text-align:center;font-size:.9rem}
     </div>
     <div class="panel">
       <h2>Så får du veta vad hon valt</h2>
-      <p class="muted">När Filippa skickar en önskan sparas den hos tomten och du får ett mejl med presenten, butiken, priset och länkarna. Hennes val sparas också i hennes webbläsare, så stigen kommer ihåg vad hon redan har valt.</p>
+      <p class="muted">När Filippa har valt trycker hon på ”Skicka till tomten”. Då öppnas telefonens dela-meny med en färdig text: presenten, eventuella önskemål om nyans eller sort, och länken till produkten. Hon väljer dig i sms, iMessage eller Messenger och skickar. Stigen kommer ihåg hennes val i hennes webbläsare, så samma present visas inte igen.</p>
     </div>
     <div class="panel">
       <h2>Prova stigen själv</h2>
@@ -313,7 +313,6 @@ function famLabel(id){ const f = FAMILIES.find(x => x.id === id); return f ? f.l
 
 /* ---------- State ---------- */
 let testMode = false, testChoices = {};
-const ENDPOINT = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : null;
 const LS_KEY = "adventsstig-val";
 function lsGet(){ try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch(e){ return {}; } }
 function lsSet(obj){ try { localStorage.setItem(LS_KEY, JSON.stringify(obj)); } catch(e){} }
@@ -370,11 +369,11 @@ function renderTrail(){
     const state = c ? "chosen" : open ? "open" : "locked";
     let pill, body;
     if (c){
-      pill = c.unsent ? '<span class="pill warn">Inte skickad än</span>' : '<span class="pill ok">Önskan skickad</span>';
+      pill = '<span class="pill ok">Önskad</span>';
       body = '<p class="gift"><span class="tag">Du önskade dig</span>' + esc(giftName(c)) + '</p>';
       const ex = extrasText(c);
       if (ex) body += '<p class="muted">' + esc(ex) + '</p>';
-      if (c.unsent) body += '<button class="btn small" type="button" data-resend="'+a.n+'">Skicka önskan till tomten</button>';
+      body += '<button class="btn small quiet" type="button" data-resend="'+a.n+'">Skicka till tomten igen</button>';
     } else if (open){
       pill = '<span class="pill now">Öppen nu</span>';
       body = '<p>' + a.Name + ' väntar på dig vid stigen.</p><button class="btn" type="button" data-open="'+a.n+'">Följ med ' + a.name + '</button>';
@@ -475,8 +474,7 @@ function renderWalk(){
   }
   else if (s.step === "confirm"){
     const p = P[s.product];
-    const verb = a.move;
-    h = speech(a, "Ska jag " + verb + " till tomten med den här önskan?");
+    h = speech(a, "Är det här din önskan till " + a.label + "?");
     if (s.product === "parfym"){
       h += '<div class="summary"><span class="brand">Doftstigen</span><span class="pname">'+esc(s.wish ? s.wish : "Parfym som tomten väljer")+'</span><span class="pdesc">Doftkänsla: '+esc(famLabel(s.family))+'</span></div>';
     } else {
@@ -490,20 +488,16 @@ function renderWalk(){
         h += '<div class="field"><label for="shade">Har du en nyans du vill ha?</label><input type="text" id="shade" maxlength="80" autocomplete="off" placeholder="Valfritt"><small>Annars väljer tomten en som passar dig.</small></div>';
       }
     }
-    h += '<div class="actions"><button class="btn" type="button" data-act="confirm">Ja, skicka min önskan</button><button class="btn quiet" type="button" data-act="back">Jag vill titta igen</button></div>';
+    h += '<div class="actions"><button class="btn" type="button" data-act="confirm">Ja, det är min önskan</button><button class="btn quiet" type="button" data-act="back">Jag vill titta igen</button></div>';
   }
   else if (s.step === "done"){
     const c = s.rec, next = ADVENTS[walk.n];
     const nextTxt = next ? "Nästa ljus tänds " + fmtDate(next.date) + ". Då väntar " + next.name + "." : "Nu är alla fyra ljus tända. God jul, Filippa!";
     h = '<div class="done"><div class="critter" aria-hidden="true">'+a.animal+'</div>';
-    if (s.saved){
-      h += '<h2>'+(s.test ? "Provval klart" : "Önskan skickad!")+'</h2>'
-        +  '<p>' + a.Name + ' ' + (a.move === "flyga" ? "flyger" : a.move === "trava" ? "travar" : a.move === "skutta" ? "skuttar" : "springer") + ' till tomten med din önskan.</p>';
-    } else {
-      h += '<h2>Nästan klart</h2><p>' + a.Name + ' hittade inte vägen till tomten den här gången. Skicka önskan själv, så kommer den fram.</p>';
-    }
+    h += '<h2>'+(s.test ? "Provval klart" : "Din önskan är klar!")+'</h2>'
+      +  '<p>Sista biten av stigen: skicka önskan till tomten, så vet han vad han ska leta efter.</p>';
     h += '<div class="giftcard"><span class="brand">'+a.label+'</span><span class="pname">'+esc(giftName(c))+'</span>'+(extrasText(c) ? '<span class="pdesc">'+esc(extrasText(c))+'</span>' : "")+'</div>';
-    if (!s.saved) h += copyBox(c);
+    h += copyBox(c);
     h += '<p class="note">'+nextTxt+'</p>';
     h += '<button class="btn" type="button" data-act="close">Tillbaka till stigen</button></div>';
   }
@@ -512,13 +506,25 @@ function renderWalk(){
 }
 
 function copyText(c){
-  const a = advent(c.advent), ex = extrasText(c);
-  return "Hej tomten! Till " + a.label + " önskar jag mig: " + giftName(c) + (ex ? " (" + ex + ")" : "") + ". /Filippa";
+  const a = advent(c.advent), ex = extrasText(c), p = P[c.productId];
+  const links = p && p.links.length ? "\n" + p.links.map(l => l[1]).join("\n") : "";
+  return "Hej tomten! Till " + a.label + " önskar jag mig: " + giftName(c) + (ex ? " (" + ex + ")" : "") + "." + links + "\n/Filippa";
 }
+const canShare = typeof navigator.share === "function";
 function copyBox(c){
-  return '<div class="copybox"><label for="copyText"><strong>Skicka det här till tomten</strong></label>'
-    + '<textarea id="copyText" rows="3" readonly>'+esc(copyText(c))+'</textarea>'
-    + '<div class="actions"><button class="btn small" type="button" data-act="copy">Kopiera texten</button><span class="muted" id="copyMsg" aria-live="polite"></span></div></div>';
+  return '<div class="copybox"><label for="copyText"><strong>Din önskan till tomten</strong></label>'
+    + '<textarea id="copyText" rows="5" readonly>'+esc(copyText(c))+'</textarea>'
+    + '<div class="actions">'
+    + (canShare ? '<button class="btn" type="button" data-act="share">Skicka till tomten</button>' : "")
+    + '<button class="btn small'+(canShare ? " quiet" : "")+'" type="button" data-act="copy">Kopiera texten</button>'
+    + '<span class="muted" id="copyMsg" aria-live="polite"></span></div>'
+    + (canShare ? "" : '<p class="muted">Kopiera texten och skicka den till tomten i ett sms.</p>')
+    + '</div>';
+}
+async function copyFallback(){
+  const ta = $("copyText"), msg = $("copyMsg");
+  try { await navigator.clipboard.writeText(ta.value); msg.textContent = "Kopierad! Klistra in den i ett sms till tomten."; }
+  catch(err){ ta.focus(); ta.select(); msg.textContent = "Markerad. Kopiera den och skicka till tomten."; }
 }
 
 walkBody.addEventListener("click", async e => {
@@ -540,10 +546,10 @@ walkBody.addEventListener("click", async e => {
   }
   if (b.dataset.act === "back") return back();
   if (b.dataset.act === "close") return closeWalk();
-  if (b.dataset.act === "copy"){
-    const ta = $("copyText"), msg = $("copyMsg");
-    try { await navigator.clipboard.writeText(ta.value); msg.textContent = "Kopierad!"; }
-    catch(err){ ta.focus(); ta.select(); msg.textContent = "Markerad. Kopiera den och skicka till tomten."; }
+  if (b.dataset.act === "copy") return copyFallback();
+  if (b.dataset.act === "share"){
+    try { await navigator.share({text: $("copyText").value}); $("copyMsg").textContent = "Tack! Tomten har fått din önskan."; }
+    catch(err){ if (!(err && err.name === "AbortError")) copyFallback(); }
     return;
   }
   if (b.dataset.act === "confirm"){
@@ -568,26 +574,10 @@ walkBody.addEventListener("click", async e => {
   }
 });
 
-async function send(rec){
-  if (!ENDPOINT) return false;
-  const body = JSON.stringify({a:"save", advent:rec.advent, json:JSON.stringify(rec)});
-  for (let attempt = 0; attempt < 2; attempt++){
-    try {
-      const res = await fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json"}, body});
-      if (res.ok){
-        const data = await res.json().catch(() => null);
-        if (data && data.ok) return true;
-      }
-    } catch(e){}
-    await new Promise(r => setTimeout(r, 800 + Math.random()*900));
-  }
-  return false;
-}
 async function saveChoice(n, rec){
   if (testMode){ testChoices[n] = rec; return {ok:true, test:true}; }
-  const ok = await send(rec);
-  localChoices[n] = Object.assign({}, rec, {unsent:!ok}); lsSet(localChoices);
-  return {ok};
+  localChoices[n] = rec; lsSet(localChoices);
+  return {ok:true};
 }
 
 $("walkBack").addEventListener("click", back);
@@ -600,12 +590,8 @@ $("trail").addEventListener("click", e => {
   if (b.dataset.resend){
     const n = Number(b.dataset.resend), c = choices()[n];
     if (!c) return;
-    b.disabled = true; b.textContent = "Skickar…";
-    send(Object.assign({}, c, {unsent:undefined})).then(ok => {
-      localChoices[n] = Object.assign({}, c, {unsent:!ok}); lsSet(localChoices);
-      walk = {n, stack:[{step:"done", rec:localChoices[n], saved:ok}]};
-      walkEl.hidden = false; document.body.classList.add("locked"); renderWalk(); renderAll();
-    });
+    walk = {n, stack:[{step:"done", rec:c, saved:true}]};
+    walkEl.hidden = false; document.body.classList.add("locked"); renderWalk();
   }
 });
 
