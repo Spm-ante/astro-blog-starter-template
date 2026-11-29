@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Filippas adventsstig</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+
+/* Layout: one forest trail down the page with four stations (one per advent Sunday); each station opens a full-screen walk where that Sunday's animal asks 1–3 questions and then shows 1–3 gifts. */
+:root{
+  --bg:#e8f0ec; --bg2:#d8e6df; --surface:#fbfdfc; --ink:#15302a; --muted:#566b65; --line:#c5d6cf;
+  --accent:#b02539; --accent-ink:#ffffff; --gold:#a86e04; --glow:#f4c14f; --snow:#9fbab1;
+  --candle:#b02539; --holder:#2c4a41;
+  --shadow:0 1px 2px rgba(21,48,42,.06),0 10px 28px rgba(21,48,42,.08);
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-hand:"Caveat","Segoe Print","Bradley Hand",cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1d19; --bg2:#122822; --surface:#17312a; --ink:#ecf3f0; --muted:#9db4ad; --line:#2a4840;
+  --accent:#f0667a; --accent-ink:#1d0a0e; --gold:#f2bd4e; --glow:#f6c453; --snow:rgba(255,255,255,.72);
+  --candle:#d9475c; --holder:#5d7d73;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.28); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0d1d19; --bg2:#122822; --surface:#17312a; --ink:#ecf3f0; --muted:#9db4ad; --line:#2a4840;
+  --accent:#f0667a; --accent-ink:#1d0a0e; --gold:#f2bd4e; --glow:#f6c453; --snow:rgba(255,255,255,.72);
+  --candle:#d9475c; --holder:#5d7d73;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.28); color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background-color:var(--bg);background-image:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;min-height:100vh}
+body.locked{overflow:hidden}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+a{color:var(--accent)}
+
+/* Hero */
+.hero{display:grid;gap:12px;justify-items:center;text-align:center;padding-block:8px 28px}
+.to{font-family:var(--f-hand);font-size:1.9rem;color:var(--accent);line-height:1;transform:rotate(-3deg)}
+#candles{width:min(260px,72vw);height:auto;overflow:visible}
+.hero h1{font-size:clamp(2.4rem,9vw,3.6rem);font-weight:800;letter-spacing:-.02em}
+.lede{max-width:34rem;color:var(--muted);font-size:1.05rem}
+.hint{font-size:.95rem;color:var(--ink);background:var(--surface);border:1px dashed var(--line);border-radius:999px;padding:6px 14px}
+.c-wax{fill:var(--candle)} .c-holder{fill:var(--holder)} .c-wick{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.c-flame{fill:var(--glow);transform-box:fill-box;transform-origin:50% 100%;animation:flicker 2.4s ease-in-out infinite}
+.c-halo{fill:var(--glow);opacity:.22}
+.c-num{fill:var(--muted);font:700 12px var(--f-body);text-anchor:middle}
+.c-unlit{fill:var(--line)}
+@keyframes flicker{0%,100%{transform:scale(1,1)}30%{transform:scale(.92,1.06) rotate(-3deg)}60%{transform:scale(1.04,.95) rotate(2deg)}}
+
+.testbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--glow);color:#2a1d00;border-radius:14px;padding:10px 14px;margin-bottom:20px;font-weight:600}
+.testbar button{background:#2a1d00;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:700}
+
+/* Trail */
+.trail{display:grid;gap:0}
+.station{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:start}
+.mark{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:38px;line-height:1;background:var(--surface);border:3px solid var(--line);box-shadow:var(--shadow)}
+.station.locked .mark{font-size:28px;opacity:.75}
+.station.open .mark{border-color:var(--gold);box-shadow:0 0 0 7px color-mix(in srgb,var(--glow) 28%,transparent),var(--shadow)}
+.station.chosen .mark{border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px;box-shadow:var(--shadow);min-width:0}
+.station.locked .card{background:transparent;border-style:dashed;box-shadow:none}
+.station.open .card{border-color:var(--gold)}
+.card-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.card h2{font-size:1.45rem;font-weight:700}
+.when{color:var(--muted);font-size:.92rem;margin-top:-6px}
+.muted{color:var(--muted)}
+.pill{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.now{background:var(--glow);border-color:var(--glow);color:#2a1d00}
+.pill.ok{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pill.warn{border-color:var(--accent);color:var(--accent)}
+.gift{font-family:var(--f-display);font-size:1.15rem;font-weight:600;line-height:1.25}
+.gift .tag{display:block;font-family:var(--f-body);font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tracks{display:grid;grid-template-columns:72px 1fr;gap:16px;height:44px}
+.tracks span{display:block;justify-self:center;font-size:15px;opacity:.38;filter:grayscale(1)}
+.tracks .p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tracks .p span:nth-child(1){transform:translateX(-7px) rotate(-12deg)}
+.tracks .p span:nth-child(2){transform:translateX(7px) rotate(10deg)}
+.status{margin-top:18px;text-align:center;color:var(--muted);font-size:.92rem;min-height:1.4em}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:1rem;justify-self:start;transition:transform .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.small{padding:8px 16px;font-size:.92rem}
+.btn.quiet{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.ghost{background:transparent;border:0;padding:8px 10px;border-radius:10px;font-weight:700;color:var(--ink)}
+.ghost:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+
+/* Walk */
+.walk{position:fixed;inset:0;z-index:50;background-color:var(--bg);background-image:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 32px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.walk-inner{max-width:560px;margin:0 auto;display:grid;gap:22px}
+.walk-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;position:sticky;top:0;padding-block:6px;background:var(--bg);z-index:2}
+.paws{display:flex;justify-content:center;gap:6px;font-size:15px}
+.paws span{opacity:.22;filter:grayscale(1);transition:opacity .2s}
+.paws span.on{opacity:1;filter:none}
+.walk-body{display:grid;gap:20px;animation:enter .35s ease both}
+@keyframes enter{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+.speech{display:flex;gap:12px;align-items:flex-end}
+.critter{font-size:60px;line-height:1;flex:none}
+.bubble{background:var(--surface);border:1px solid var(--line);border-radius:22px 22px 22px 6px;padding:14px 16px;font-size:1.08rem;box-shadow:var(--shadow);min-width:0}
+.bubble strong{font-family:var(--f-display)}
+.opts{display:grid;gap:10px}
+@media (min-width:560px){.opts.two{grid-template-columns:1fr 1fr}}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;transition:border-color .15s,transform .15s}
+.opt:hover:not([disabled]){border-color:var(--accent);transform:translateY(-1px)}
+.opt[disabled]{cursor:not-allowed;opacity:.62;background:transparent;border-style:dashed}
+.opt-emoji{font-size:30px;line-height:1;flex:none}
+.opt-text{display:grid;gap:2px;min-width:0;flex:1}
+.opt-text strong{font-family:var(--f-display);font-size:1.15rem;font-weight:700}
+.opt-text span{color:var(--muted);font-size:.95rem}
+.lock{font-size:18px}
+.prod{display:grid;gap:6px;width:100%;text-align:left;padding:18px;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;transition:border-color .15s,transform .15s}
+.prod:hover{border-color:var(--accent);transform:translateY(-1px)}
+.brand{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pname{font-family:var(--f-display);font-size:1.3rem;font-weight:700;line-height:1.2}
+.pdesc{color:var(--muted)}
+.pick{color:var(--accent);font-weight:700;margin-top:4px}
+.summary{background:var(--surface);border:2px solid var(--accent);border-radius:18px;padding:18px;display:grid;gap:6px}
+.field{display:grid;gap:6px}
+.field label,.field .lbl{font-weight:700}
+.field small{color:var(--muted)}
+.field input[type=text]{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0}
+.chips span{display:inline-block;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer}
+.chips input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chips input:focus-visible + span{outline:3px solid var(--gold);outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.done{display:grid;gap:16px;justify-items:center;text-align:center;padding-top:12px}
+.done .critter{font-size:96px;animation:hop 1.1s ease .1s 2}
+@keyframes hop{0%,100%{transform:translateY(0)}25%{transform:translateY(-26px) rotate(-7deg)}50%{transform:translateY(0)}70%{transform:translateY(-10px) rotate(4deg)}}
+.done h2{font-size:2rem;font-weight:800}
+.giftcard{background:var(--surface);border:2px solid var(--accent);border-radius:18px;padding:18px 20px;display:grid;gap:4px;max-width:420px;width:100%;animation:drop .6s cubic-bezier(.2,.9,.3,1.3) .25s both}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) rotate(-3deg)}to{opacity:1;transform:none}}
+.note{font-family:var(--f-hand);font-size:1.6rem;color:var(--accent);line-height:1.1}
+.copybox{width:100%;max-width:420px;display:grid;gap:10px;text-align:left;background:var(--surface);border:1px dashed var(--accent);border-radius:16px;padding:16px}
+.copybox textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:none}
+
+/* Santa page */
+#santa{display:grid;gap:22px}
+#santa h1{font-size:clamp(2rem,7vw,2.8rem);font-weight:800}
+#santa h2{font-size:1.35rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px;box-shadow:var(--shadow)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+td.num,th.num{text-align:right;white-space:nowrap}
+tfoot td{font-weight:800;border-bottom:0}
+.links{display:flex;flex-wrap:wrap;gap:4px 10px}
+.danger{background:transparent;border:1.5px solid var(--accent);color:var(--accent);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem}
+.danger.armed{background:var(--accent);color:var(--accent-ink)}
+footer{margin-top:40px;text-align:center;font-size:.9rem}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="hero" id="hero">
+    <p class="to">Till Filippa</p>
+    <svg id="candles" viewBox="0 0 240 130" role="img" aria-label="Adventsljusstake"></svg>
+    <h1>Adventsstigen</h1>
+    <p class="lede">Fyra söndagar, fyra djur och fyra önskningar. Varje advent tänds ett nytt ljus, och ett djur väntar på dig längre in i skogen.</p>
+    <p class="hint">Ugglan har lovat något extra till 3:e advent.</p>
+  </header>
+
+  <div id="testbar" class="testbar" hidden>
+    <span>Provläge: alla luckor är öppna och inget sparas.</span>
+    <button id="exitTest" type="button">Avsluta provläge</button>
+  </div>
+
+  <main id="trailView">
+    <div class="trail" id="trail"></div>
+    <p class="status" id="status" aria-live="polite"></p>
+  </main>
+
+  <section id="santa" hidden>
+    <div>
+      <p class="to" style="text-align:left">Tomtens sida</p>
+      <h1>Filippas önskningar</h1>
+    </div>
+    <div class="panel">
+      <h2>Så får du veta vad hon valt</h2>
+      <p class="muted">När Filippa skickar en önskan sparas den hos tomten och du får ett mejl med presenten, butiken, priset och länkarna. Hennes val sparas också i hennes webbläsare, så stigen kommer ihåg vad hon redan har valt.</p>
+    </div>
+    <div class="panel">
+      <h2>Prova stigen själv</h2>
+      <p class="muted">Öppnar alla fyra luckor så att du kan gå igenom stigen. Inget du väljer i provläget sparas.</p>
+      <button class="btn" id="startTest" type="button">Prova stigen</button>
+    </div>
+    <div class="panel">
+      <h2>Det här kan hon välja mellan</h2>
+      <p class="muted">Priser hämtade 29 nov 2026. Parfym visas först från 3:e advent. En present som redan är vald visas inte igen.</p>
+      <div class="tbl-wrap"><table id="poolTable"></table></div>
+    </div>
+    <p><a href="#" id="backToTrail">← Tillbaka till stigen</a></p>
+  </section>
+
+</div>
+
+<div id="walk" class="walk" role="dialog" aria-modal="true" aria-label="Adventsstigen" hidden>
+  <div class="walk-inner">
+    <div class="walk-top">
+      <button id="walkBack" class="ghost" type="button">← Tillbaka</button>
+      <div class="paws" id="paws"></div>
+      <button id="walkClose" class="ghost" type="button" aria-label="Stäng">✕</button>
+    </div>
+    <div id="walkBody" class="walk-body"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Content ---------- */
+const ADVENTS = [
+  {n:1, date:"2026-11-29", label:"1:a advent", animal:"🦊", name:"räven", Name:"Räven", move:"springa",
+   hello:"Hej Filippa! Jag är räven och jag vaktar första ljuset. Följ med in i skogen, så tar vi reda på vad du önskar dig."},
+  {n:2, date:"2026-12-06", label:"2:a advent", animal:"🐿️", name:"ekorren", Name:"Ekorren", move:"skutta",
+   hello:"Hej igen! Ekorren här. Jag har samlat på mig fina saker hela hösten. Ska vi leta fram något åt dig?"},
+  {n:3, date:"2026-12-13", label:"3:e advent", animal:"🦉", name:"ugglan", Name:"Ugglan", move:"flyga",
+   hello:"Ho-ho, Filippa. Ugglan här. I natt öppnades en ny stig i skogen: doftstigen. Följ med så får du se."},
+  {n:4, date:"2026-12-20", label:"4:e advent", animal:"🦌", name:"renen", Name:"Renen", move:"trava",
+   hello:"Sista ljuset är tänt! Renen här. Vi tar sista biten mot julafton tillsammans."}
+];
+
+const CAIA = "https://caiacosmetics.se/sv/";
+const LYKO = "https://lyko.com/sv/";
+const P = {
+  blush:{brand:"CAIA", name:"Soft Melt Blush Balm + Stippling Brush F25", desc:"Krämig rouge som smälter in i huden, och en borste som duttar ut den jämnt.", store:"Caia", price:364, shade:true,
+    links:[["Rouge",CAIA+"smink/ansiktssmink/blush-/soft-melt-blush-balm"],["Borste",CAIA+"borstar-tillbehor/borstar/sminkborstar-/stippling-brush-f25"]]},
+  bronzer:{brand:"CAIA", name:"Glow Bronzer", desc:"Värme och glow i ett, för solkysst hy mitt i december.", store:"Caia", price:316, shade:true,
+    links:[["Bronzer",CAIA+"smink/ansiktssmink/bronzer/glow-bronzer"]]},
+  mascara:{brand:"Lancôme", name:"Lash Idole Mascara, brun", desc:"Brun mascara för en mjukare och mer naturlig blick.", store:"Lyko", price:277.5,
+    links:[["Mascara",LYKO+"lancome/lancome-lash-idole-mascara-02-brown-8ml"]]},
+  wakeme:{brand:"CAIA", name:"Wake Me Up Cream", desc:"Krämig concealer som lyser upp under ögonen.", store:"Caia", price:295, shade:true,
+    links:[["Wake Me Up",CAIA+"smink/ansiktssmink/concealer/wake-me-up-cream"]]},
+  lip:{brand:"CAIA", name:"Lip Pencil", desc:"Läppenna som ramar in och fyller i.", store:"Caia", price:156, shade:true,
+    links:[["Läppenna",CAIA+"smink/lappsmink/lappennor/lip-pencil"]]},
+  spray:{brand:"CAIA", name:"That Dewy Look Setting Spray", desc:"Låser sminket och ger en daggig lyster. Sista sprayen innan festen.", store:"Caia", price:156, note:"55 ml",
+    links:[["Setting spray",CAIA+"smink/ansiktssmink/setting-spray/that-dewy-look-luminous-setting-spray"]]},
+  kiehls:{brand:"Kiehl's", name:"Ultra Facial Cream", desc:"En klassisk fuktkräm för varje dag, året om.", store:"Lyko", price:318.75,
+    links:[["Kräm",LYKO+"kiehls/kiehls-ultra-facial-cream-50ml"]]},
+  erborian:{brand:"Erborian", name:"Centella Red Serum", desc:"Lugnande serum med centella, för hud som behöver lite extra omtanke.", store:"Lyko", price:366.75,
+    links:[["Serum",LYKO+"hudvard/ansikte/serum/erborian-centella-red-serum-30ml"]]},
+  pyunkang:{brand:"Pyunkang Yul", name:"Essence Toner", desc:"Mild och återfuktande koreansk toner.", store:"Lyko", price:149.25,
+    links:[["Toner",LYKO+"hudvard/ansikte/toner/pyunkang-yul-essence-toner-100-ml"]]},
+  cleanse:{brand:"Dr. Ceuracle + NIVEA", name:"Rengöringsduo", desc:"Rengöringsbalm som smälter bort sminket, plus servetter för de sena kvällarna.", store:"Lyko", price:281.9,
+    links:[["Balm",LYKO+"hudvard/ansikte/ansiktsrengoring/rengoringsbalm/dr.ceuracle-hyal-reyouth-melting-foaming-balm-100ml"],["Servetter",LYKO+"nivea/nivea-refreshing-cleansing-wipes"]]},
+  exuviance:{brand:"Exuviance", name:"Gentle Daily Exfoliating Pads", desc:"Färdiga pads för mild exfoliering och en jämnare yta.", store:"Lyko", price:426.75,
+    links:[["Pads",LYKO+"exuviance/exuviance-gentle-daily-exfoliating-pads-55-ml"]]},
+  paula:{brand:"Paula's Choice", name:"Exfoliation Icons Kit", desc:"Provkit med BHA och AHA för klarare och jämnare hud.", store:"Lyko", price:232,
+    links:[["Kit",LYKO+"paulas-choice/paula-s-choice-skin-perfecting-the-exfoliation-icons-kit"]]},
+  masks:{brand:"Biodance + L'Oréal", name:"Maskpaket med fyra ansiktsmasker", desc:"Fyra kvällar med ansiktsmask, filt och te: kollagen, havstång, ceramider och glass skin.", store:"Lyko", price:254.35,
+    links:[["Bio-Collagen",LYKO+"hudvard/ansikte/ansiktsmask/sheet-mask/biodance-bio-collagen-real-deep-mask-34-g"],["Sea Kelp",LYKO+"biodance/biodance-refreshing-sea-kelp-real-deep-mask"],["Hydro Cera-nol",LYKO+"hudvard/ansikte/ansiktsmask/sheet-mask/biodance-hydro-cera-nol-real-deep-mask-34-g"],["L'Oréal",LYKO+"hudvard/ansikte/ansiktsmask/sheet-mask/l-or-al-paris-revitalift-filler-glass-skin-mask"]]},
+  marianila:{brand:"Maria Nila", name:"Head & Hair Heal: schampo, balsam och hårmask", desc:"Hela hårrutinen i ett paket.", store:"Lyko", price:789,
+    links:[["Paket",LYKO+"maria-nila/maria-nila-head-hair-heal-bundle-shampoo-350-ml-conditioner-300-ml-masque-250-ml"]]},
+  repeats:{brand:"Repeats", name:"Vitaminer", desc:"Kosttillskott för hud, hår eller vardagen. Du väljer sort.", store:"Repeats", price:299, variants:["SKIN","HAIR","HER DAILY"],
+    links:[["Repeats","https://repeats.com/"]]},
+  parfym:{brand:"Doftstigen", name:"Parfym", desc:"", store:"Valfri butik", price:null, links:[]}
+};
+
+const WORLDS = [
+  {id:"smink", emoji:"💄", label:"Smink", sub:"Färg, glow och finish", q:"Vad vill du lyfta fram?", options:[
+    {id:"kinder", label:"Kinderna", sub:"Rosiga kinder och solkysst glow", products:["blush","bronzer"]},
+    {id:"blick", label:"Blicken", sub:"Pigg och vaken, även i december", products:["mascara","wakeme"]},
+    {id:"lappar", label:"Läpparna och finishen", sub:"Definierade läppar och en daggig finish", products:["lip","spray"]}
+  ]},
+  {id:"hud", emoji:"🧴", label:"Hudvård", sub:"Lyster och omsorg för ansiktet", q:"Vad behöver huden mest just nu?", options:[
+    {id:"fukt", label:"Fukt och lugn", sub:"Mjuk, återfuktad och lugn hud", products:["kiehls","erborian","pyunkang"]},
+    {id:"ren", label:"Ren och strålande", sub:"Rengöring och mild exfoliering", products:["cleanse","exuviance","paula"]}
+  ]},
+  {id:"mys", emoji:"🛁", label:"Mys och omsorg", sub:"Masker, hår och lite vitaminer", products:["masks","marianila","repeats"]},
+  {id:"doft", emoji:"🌷", label:"Doft", sub:"En parfym du tycker om", from:3, products:["parfym"]}
+];
+
+const FAMILIES = [
+  {id:"blommig", label:"Blommig och mjuk", sub:"Ros, jasmin, pion"},
+  {id:"frasch", label:"Fräsch och ren", sub:"Citrus, te, nytvättat"},
+  {id:"sot", label:"Söt och varm", sub:"Vanilj, mandel, karamell"},
+  {id:"traig", label:"Träig och mystisk", sub:"Sandelträ, ceder, mysk"},
+  {id:"vetej", label:"Vet inte riktigt", sub:"Låt tomten nosa runt"}
+];
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const DAYS = ["sön","mån","tis","ons","tors","fre","lör"];
+const MONTHS = ["jan","feb","mars","apr","maj","juni","juli","aug","sep","okt","nov","dec"];
+function parseDate(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+function todayStr(){ const d = new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function fmtDate(s){ const d = parseDate(s); return DAYS[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]; }
+function daysUntil(s){ const n = new Date(); const t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return Math.round((parseDate(s) - t0)/864e5); }
+function kr(v){ return v == null ? "–" : v.toLocaleString("sv-SE",{maximumFractionDigits:2})+" kr"; }
+function famLabel(id){ const f = FAMILIES.find(x => x.id === id); return f ? f.label : ""; }
+
+/* ---------- State ---------- */
+let testMode = false, testChoices = {};
+const ENDPOINT = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : null;
+const LS_KEY = "adventsstig-val";
+function lsGet(){ try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch(e){ return {}; } }
+function lsSet(obj){ try { localStorage.setItem(LS_KEY, JSON.stringify(obj)); } catch(e){} }
+let localChoices = lsGet();
+const clean = s => String(s || "").replace(/[<>{}]/g, "").trim();
+
+function choices(){ return testMode ? testChoices : localChoices; }
+function isOpen(a){ return testMode || todayStr() >= a.date; }
+function takenFor(n){
+  const ch = choices(), s = new Set();
+  for (const k in ch) if (Number(k) !== n && ch[k] && ch[k].productId) s.add(ch[k].productId);
+  return s;
+}
+function availProducts(list, n){ const t = takenFor(n); return list.filter(id => !t.has(id)); }
+function worldProducts(w){ return w.options ? w.options.flatMap(o => o.products) : w.products; }
+function giftName(c){
+  if (!c) return "";
+  if (c.productId === "parfym") return c.perfumeWish ? "Parfym: " + c.perfumeWish : "Parfym som tomten väljer";
+  const p = P[c.productId];
+  return p ? p.brand + " " + p.name : (c.productName || "");
+}
+function extrasText(c){
+  const parts = [];
+  if (c.variant) parts.push("sort: " + c.variant);
+  if (c.shade) parts.push("nyans: " + c.shade);
+  if (c.perfumeFamily) parts.push("doft: " + famLabel(c.perfumeFamily).toLowerCase());
+  return parts.join(", ");
+}
+
+/* ---------- Candles ---------- */
+function renderCandles(){
+  let s = '<rect class="c-holder" x="8" y="104" width="224" height="14" rx="7"/>';
+  ADVENTS.forEach((a,i) => {
+    const x = 26 + i*52, lit = isOpen(a), cx = x + 13;
+    s += '<rect class="c-wax" x="'+x+'" y="48" width="26" height="56" rx="4"/>';
+    s += '<line class="c-wick" x1="'+cx+'" y1="48" x2="'+cx+'" y2="41"/>';
+    if (lit){
+      s += '<circle class="c-halo" cx="'+cx+'" cy="30" r="17"/>';
+      s += '<path class="c-flame" style="animation-delay:'+(i*0.4)+'s" d="M'+cx+' 16 C'+(cx+8)+' 27 '+(cx+7)+' 37 '+cx+' 41 C'+(cx-7)+' 37 '+(cx-8)+' 27 '+cx+' 16 Z"/>';
+    }
+    s += '<text class="c-num" x="'+cx+'" y="128">'+a.n+'</text>';
+  });
+  $("candles").innerHTML = s;
+  const lit = ADVENTS.filter(isOpen).length;
+  $("candles").setAttribute("aria-label", "Adventsljusstake med " + lit + " av 4 ljus tända");
+}
+
+/* ---------- Trail ---------- */
+function renderTrail(){
+  const ch = choices();
+  let html = "";
+  ADVENTS.forEach((a,i) => {
+    const open = isOpen(a), c = ch[a.n];
+    const state = c ? "chosen" : open ? "open" : "locked";
+    let pill, body;
+    if (c){
+      pill = c.unsent ? '<span class="pill warn">Inte skickad än</span>' : '<span class="pill ok">Önskan skickad</span>';
+      body = '<p class="gift"><span class="tag">Du önskade dig</span>' + esc(giftName(c)) + '</p>';
+      const ex = extrasText(c);
+      if (ex) body += '<p class="muted">' + esc(ex) + '</p>';
+      if (c.unsent) body += '<button class="btn small" type="button" data-resend="'+a.n+'">Skicka önskan till tomten</button>';
+    } else if (open){
+      pill = '<span class="pill now">Öppen nu</span>';
+      body = '<p>' + a.Name + ' väntar på dig vid stigen.</p><button class="btn" type="button" data-open="'+a.n+'">Följ med ' + a.name + '</button>';
+    } else {
+      const d = daysUntil(a.date);
+      pill = '<span class="pill">Låst</span>';
+      body = '<p class="muted">Öppnas ' + fmtDate(a.date) + ', ' + (d === 1 ? "i morgon" : "om " + d + " dagar") + '.</p>';
+    }
+    html += '<article class="station '+state+'"><div class="mark" aria-hidden="true">'+((open||c) ? a.animal : "❄️")+'</div>'
+         +  '<div class="card"><div class="card-head"><h2>'+a.label+'</h2>'+pill+'</div><p class="when">'+fmtDate(a.date)+'</p>'+body+'</div></article>';
+    if (i < ADVENTS.length - 1) html += '<div class="tracks" aria-hidden="true"><div class="p"><span>🐾</span><span>🐾</span></div><div></div></div>';
+  });
+  $("trail").innerHTML = html;
+}
+
+/* ---------- Walk ---------- */
+let walk = null;
+const walkEl = $("walk"), walkBody = $("walkBody");
+function advent(n){ return ADVENTS[n-1]; }
+function cur(){ return walk.stack[walk.stack.length-1]; }
+function openWalk(n){
+  walk = {n, stack:[{step:"hello"}]};
+  walkEl.hidden = false; document.body.classList.add("locked");
+  renderWalk();
+  $("walkClose").focus();
+}
+function closeWalk(){
+  walk = null; walkEl.hidden = true; document.body.classList.remove("locked");
+  renderAll();
+}
+function go(step){ walk.stack.push(step); renderWalk(); walkEl.scrollTop = 0; }
+function back(){ if (walk.stack.length <= 1 || cur().step === "done") return closeWalk(); walk.stack.pop(); renderWalk(); walkEl.scrollTop = 0; }
+
+function speech(a, html){ return '<div class="speech"><div class="critter" aria-hidden="true">'+a.animal+'</div><div class="bubble">'+html+'</div></div>'; }
+function totalSteps(s){
+  if (!s.world) return 5;
+  if (s.world === "mys") return 4;
+  return 5;
+}
+function stepIndex(s){ return {hello:1, world:2, option:3, family:3, products: s.world === "mys" ? 3 : 4, wish:4, confirm: s.world === "mys" ? 4 : 5, done: totalSteps(s)}[s.step] || 1; }
+
+function renderWalk(){
+  if (!walk) return;
+  const a = advent(walk.n), s = cur();
+  const tot = totalSteps(s), idx = stepIndex(s);
+  $("paws").innerHTML = Array.from({length:tot}, (_,i) => '<span class="'+(i < idx ? "on" : "")+'">🐾</span>').join("");
+  $("paws").setAttribute("aria-label", "Steg " + idx + " av " + tot);
+  $("walkBack").style.visibility = (s.step === "hello" || s.step === "done") ? "hidden" : "visible";
+  let h = "";
+
+  if (s.step === "hello"){
+    h = speech(a, esc(a.hello))
+      + '<div class="actions"><button class="btn" type="button" data-act="start">Ja, vi går in i skogen</button></div>';
+  }
+  else if (s.step === "world"){
+    h = speech(a, "Vad längtar du mest efter till <strong>"+a.label+"</strong>?");
+    h += '<div class="opts two">';
+    WORLDS.forEach(w => {
+      const locked = w.from && walk.n < w.from;
+      const has = availProducts(worldProducts(w), walk.n).length > 0;
+      if (!locked && !has) return;
+      h += '<button class="opt" type="button" data-world="'+w.id+'"'+(locked ? " disabled" : "")+'>'
+        +  '<span class="opt-emoji" aria-hidden="true">'+w.emoji+'</span><span class="opt-text"><strong>'+w.label+'</strong><span>'+(locked ? "Öppnas 3:e advent" : w.sub)+'</span></span>'
+        +  (locked ? '<span class="lock" aria-hidden="true">🔒</span>' : "") + '</button>';
+    });
+    h += '</div>';
+  }
+  else if (s.step === "option"){
+    const w = WORLDS.find(x => x.id === s.world);
+    h = speech(a, esc(w.q)) + '<div class="opts">';
+    w.options.forEach(o => {
+      if (!availProducts(o.products, walk.n).length) return;
+      h += '<button class="opt" type="button" data-option="'+o.id+'"><span class="opt-text"><strong>'+o.label+'</strong><span>'+o.sub+'</span></span></button>';
+    });
+    h += '</div>';
+  }
+  else if (s.step === "products"){
+    const w = WORLDS.find(x => x.id === s.world);
+    const list = s.option ? w.options.find(o => o.id === s.option).products : w.products;
+    const av = availProducts(list, walk.n);
+    h = speech(a, av.length === 1 ? "Jag hittade en sak åt dig. Är det den du vill ha?" : "Jag hittade de här i skogen. Vilken vill du ha?");
+    h += '<div class="opts">';
+    av.forEach(id => {
+      const p = P[id];
+      h += '<button class="prod" type="button" data-product="'+id+'"><span class="brand">'+esc(p.brand)+'</span><span class="pname">'+esc(p.name)+'</span><span class="pdesc">'+esc(p.desc)+'</span><span class="pick">Välj den här →</span></button>';
+    });
+    h += '</div>';
+  }
+  else if (s.step === "family"){
+    h = speech(a, "Vilken sorts doft gör dig glad?") + '<div class="opts">';
+    FAMILIES.forEach(f => { h += '<button class="opt" type="button" data-family="'+f.id+'"><span class="opt-text"><strong>'+f.label+'</strong><span>'+f.sub+'</span></span></button>'; });
+    h += '</div>';
+  }
+  else if (s.step === "wish"){
+    h = speech(a, "Har du en favoritparfym, eller en du länge har velat ha?");
+    h += '<div class="field"><label for="wish">Parfymens namn</label><input type="text" id="wish" maxlength="120" autocomplete="off" placeholder="Till exempel märke och namn"><small>Lämna tomt om tomten får välja själv.</small></div>';
+    h += '<div class="actions"><button class="btn" type="button" data-act="wish">Det här är min önskan</button></div>';
+  }
+  else if (s.step === "confirm"){
+    const p = P[s.product];
+    const verb = a.move;
+    h = speech(a, "Ska jag " + verb + " till tomten med den här önskan?");
+    if (s.product === "parfym"){
+      h += '<div class="summary"><span class="brand">Doftstigen</span><span class="pname">'+esc(s.wish ? s.wish : "Parfym som tomten väljer")+'</span><span class="pdesc">Doftkänsla: '+esc(famLabel(s.family))+'</span></div>';
+    } else {
+      h += '<div class="summary"><span class="brand">'+esc(p.brand)+'</span><span class="pname">'+esc(p.name)+'</span><span class="pdesc">'+esc(p.desc)+'</span></div>';
+      if (p.variants){
+        h += '<div class="field"><span class="lbl" id="variantLbl">Vilken sort?</span><div class="chips" role="radiogroup" aria-labelledby="variantLbl">'
+          + p.variants.map((v,i) => '<label><input type="radio" name="variant" id="variant-'+i+'" value="'+esc(v)+'"'+(i === 0 ? " checked" : "")+'><span>'+esc(v)+'</span></label>').join("")
+          + '</div></div>';
+      }
+      if (p.shade){
+        h += '<div class="field"><label for="shade">Har du en nyans du vill ha?</label><input type="text" id="shade" maxlength="80" autocomplete="off" placeholder="Valfritt"><small>Annars väljer tomten en som passar dig.</small></div>';
+      }
+    }
+    h += '<div class="actions"><button class="btn" type="button" data-act="confirm">Ja, skicka min önskan</button><button class="btn quiet" type="button" data-act="back">Jag vill titta igen</button></div>';
+  }
+  else if (s.step === "done"){
+    const c = s.rec, next = ADVENTS[walk.n];
+    const nextTxt = next ? "Nästa ljus tänds " + fmtDate(next.date) + ". Då väntar " + next.name + "." : "Nu är alla fyra ljus tända. God jul, Filippa!";
+    h = '<div class="done"><div class="critter" aria-hidden="true">'+a.animal+'</div>';
+    if (s.saved){
+      h += '<h2>'+(s.test ? "Provval klart" : "Önskan skickad!")+'</h2>'
+        +  '<p>' + a.Name + ' ' + (a.move === "flyga" ? "flyger" : a.move === "trava" ? "travar" : a.move === "skutta" ? "skuttar" : "springer") + ' till tomten med din önskan.</p>';
+    } else {
+      h += '<h2>Nästan klart</h2><p>' + a.Name + ' hittade inte vägen till tomten den här gången. Skicka önskan själv, så kommer den fram.</p>';
+    }
+    h += '<div class="giftcard"><span class="brand">'+a.label+'</span><span class="pname">'+esc(giftName(c))+'</span>'+(extrasText(c) ? '<span class="pdesc">'+esc(extrasText(c))+'</span>' : "")+'</div>';
+    if (!s.saved) h += copyBox(c);
+    h += '<p class="note">'+nextTxt+'</p>';
+    h += '<button class="btn" type="button" data-act="close">Tillbaka till stigen</button></div>';
+  }
+  walkBody.innerHTML = h;
+  walkBody.style.animation = "none"; void walkBody.offsetWidth; walkBody.style.animation = "";
+}
+
+function copyText(c){
+  const a = advent(c.advent), ex = extrasText(c);
+  return "Hej tomten! Till " + a.label + " önskar jag mig: " + giftName(c) + (ex ? " (" + ex + ")" : "") + ". /Filippa";
+}
+function copyBox(c){
+  return '<div class="copybox"><label for="copyText"><strong>Skicka det här till tomten</strong></label>'
+    + '<textarea id="copyText" rows="3" readonly>'+esc(copyText(c))+'</textarea>'
+    + '<div class="actions"><button class="btn small" type="button" data-act="copy">Kopiera texten</button><span class="muted" id="copyMsg" aria-live="polite"></span></div></div>';
+}
+
+walkBody.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || !walk || b.disabled) return;
+  const s = cur();
+  if (b.dataset.act === "start") return go({step:"world"});
+  if (b.dataset.world){
+    const w = WORLDS.find(x => x.id === b.dataset.world);
+    if (w.id === "doft") return go({step:"family", world:"doft"});
+    if (w.options) return go({step:"option", world:w.id});
+    return go({step:"products", world:w.id});
+  }
+  if (b.dataset.option) return go({step:"products", world:s.world, option:b.dataset.option});
+  if (b.dataset.product) return go({step:"confirm", world:s.world, option:s.option, product:b.dataset.product});
+  if (b.dataset.family) return go({step:"wish", world:"doft", family:b.dataset.family});
+  if (b.dataset.act === "wish"){
+    const wish = clean($("wish").value);
+    return go({step:"confirm", world:"doft", family:s.family, product:"parfym", wish});
+  }
+  if (b.dataset.act === "back") return back();
+  if (b.dataset.act === "close") return closeWalk();
+  if (b.dataset.act === "copy"){
+    const ta = $("copyText"), msg = $("copyMsg");
+    try { await navigator.clipboard.writeText(ta.value); msg.textContent = "Kopierad!"; }
+    catch(err){ ta.focus(); ta.select(); msg.textContent = "Markerad. Kopiera den och skicka till tomten."; }
+    return;
+  }
+  if (b.dataset.act === "confirm"){
+    b.disabled = true; b.textContent = "Skickar…";
+    const w = WORLDS.find(x => x.id === s.world);
+    const opt = w.options && s.option ? w.options.find(o => o.id === s.option) : null;
+    const p = P[s.product];
+    const rec = {
+      advent: walk.n,
+      productId: s.product,
+      productName: p.brand + " " + p.name,
+      world: w.label,
+      path: opt ? opt.label : (s.family ? famLabel(s.family) : ""),
+      chosenAt: new Date().toISOString()
+    };
+    if (p.variants){ const r = walkBody.querySelector('input[name="variant"]:checked'); rec.variant = r ? r.value : p.variants[0]; }
+    if (p.shade){ const v = clean($("shade").value); if (v) rec.shade = v; }
+    if (s.product === "parfym"){ rec.perfumeFamily = s.family; if (s.wish) rec.perfumeWish = s.wish; }
+    const res = await saveChoice(walk.n, rec);
+    walk.stack = [{step:"done", world:s.world, rec, saved:res.ok, test:res.test}];
+    renderWalk(); renderAll(); walkEl.scrollTop = 0;
+  }
+});
+
+async function send(rec){
+  if (!ENDPOINT) return false;
+  const body = JSON.stringify({a:"save", advent:rec.advent, json:JSON.stringify(rec)});
+  for (let attempt = 0; attempt < 2; attempt++){
+    try {
+      const res = await fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json"}, body});
+      if (res.ok){
+        const data = await res.json().catch(() => null);
+        if (data && data.ok) return true;
+      }
+    } catch(e){}
+    await new Promise(r => setTimeout(r, 800 + Math.random()*900));
+  }
+  return false;
+}
+async function saveChoice(n, rec){
+  if (testMode){ testChoices[n] = rec; return {ok:true, test:true}; }
+  const ok = await send(rec);
+  localChoices[n] = Object.assign({}, rec, {unsent:!ok}); lsSet(localChoices);
+  return {ok};
+}
+
+$("walkBack").addEventListener("click", back);
+$("walkClose").addEventListener("click", closeWalk);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && walk) closeWalk(); });
+
+$("trail").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.open) openWalk(Number(b.dataset.open));
+  if (b.dataset.resend){
+    const n = Number(b.dataset.resend), c = choices()[n];
+    if (!c) return;
+    b.disabled = true; b.textContent = "Skickar…";
+    send(Object.assign({}, c, {unsent:undefined})).then(ok => {
+      localChoices[n] = Object.assign({}, c, {unsent:!ok}); lsSet(localChoices);
+      walk = {n, stack:[{step:"done", rec:localChoices[n], saved:ok}]};
+      walkEl.hidden = false; document.body.classList.add("locked"); renderWalk(); renderAll();
+    });
+  }
+});
+
+/* ---------- Santa page ---------- */
+function renderSanta(){
+  let pool = "";
+  WORLDS.forEach(w => {
+    const ids = worldProducts(w);
+    ids.forEach((id,i) => {
+      const p = P[id];
+      const opt = w.options ? w.options.find(o => o.products.includes(id)) : null;
+      pool += '<tr><td>'+(i === 0 ? '<strong>'+w.label+'</strong>' : "")+'</td><td>'+esc(p.brand+" "+p.name)+(opt ? '<br><span class="muted">'+opt.label+'</span>' : "")+(p.note ? ' <span class="muted">('+esc(p.note)+')</span>' : "")+'</td><td>'+esc(p.store)+'</td><td class="num">'+kr(p.price)+'</td></tr>';
+    });
+  });
+  $("poolTable").innerHTML = '<thead><tr><th>Kategori</th><th>Present</th><th>Butik</th><th class="num">Pris</th></tr></thead><tbody>'+pool+'</tbody>';
+}
+$("startTest").addEventListener("click", () => { testMode = true; testChoices = {}; location.hash = ""; route(); window.scrollTo(0,0); });
+$("exitTest").addEventListener("click", () => { testMode = false; testChoices = {}; renderAll(); });
+$("backToTrail").addEventListener("click", e => { e.preventDefault(); location.hash = ""; route(); });
+
+/* ---------- Routing ---------- */
+function route(){
+  const santa = location.hash === "#tomte";
+  $("santa").hidden = !santa;
+  $("trailView").hidden = santa;
+  $("hero").hidden = santa;
+  renderAll();
+}
+function renderAll(){
+  $("testbar").hidden = !testMode;
+  renderCandles();
+  renderTrail();
+  if (location.hash === "#tomte") renderSanta();
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- Snow ---------- */
+(function snow(){
+  const cv = $("snow"), ctx = cv.getContext && cv.getContext("2d");
+  if (!ctx) return;
+  const reduce = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : {matches:false};
+  let W = 0, H = 0, flakes = [], color = "#fff", frame = 0;
+  function resize(){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count = Math.round(Math.min(90, W*H/14000));
+    flakes = Array.from({length:count}, () => ({x:Math.random()*W, y:Math.random()*H, r:.8+Math.random()*2.2, s:.25+Math.random()*.7, d:Math.random()*6.28}));
+  }
+  function readColor(){ color = getComputedStyle(document.documentElement).getPropertyValue("--snow").trim() || "#fff"; }
+  function draw(){
+    ctx.clearRect(0,0,W,H); ctx.fillStyle = color; ctx.beginPath();
+    for (const f of flakes){ ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283); }
+    ctx.fill();
+  }
+  function tick(){
+    if (++frame % 90 === 0) readColor();
+    for (const f of flakes){ f.y += f.s; f.d += .01; f.x += Math.sin(f.d)*.3; if (f.y > H + 4){ f.y = -4; f.x = Math.random()*W; } }
+    draw(); requestAnimationFrame(tick);
+  }
+  addEventListener("resize", () => { resize(); if (reduce.matches) draw(); });
+  readColor(); resize();
+  if (reduce.matches) draw(); else requestAnimationFrame(tick);
+})();
+
+route();
+})();
+</script>
+</body>
+</html>
