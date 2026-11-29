@@ -46,7 +46,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,label:focus-within{outl
 a{color:var(--lingon)}
 
 /* Hero */
-.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:30px;border-bottom:1.5px solid var(--ink);margin-bottom:28px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:28px}
+.parade{grid-column:1/-1;margin-top:6px}
+.parade svg{display:block;width:100%;height:auto}
+.p-ink{fill:var(--ink)} .p-red{fill:var(--lingon)} .p-grey{fill:#9aa3a0} .p-gold{fill:var(--flame)} .p-paper{fill:var(--card)}
+.p-ink-s{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round}
+.p-grey-s{fill:none;stroke:#9aa3a0;stroke-width:7;stroke-linecap:round}
+.p-gold-s{fill:none;stroke:var(--flame);stroke-width:4;stroke-linecap:round}
+.p-paper-s{fill:none;stroke:var(--card);stroke-width:1.4;stroke-linecap:round}
 @media (min-width:720px){.hero{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:end;column-gap:40px}}
 .kicker{font-family:var(--f-type);font-size:1rem;letter-spacing:.02em}
 .hero h1{font-size:clamp(3rem,13vw,5.6rem);letter-spacing:-.01em}
@@ -72,7 +79,7 @@ a{color:var(--lingon)}
 .num{font-family:var(--f-display);font-size:clamp(4.2rem,17vw,5.4rem);line-height:.9}
 .lbl{font-weight:700;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;margin-top:6px}
 .date{font-family:var(--f-type);font-size:.88rem;margin-top:auto;color:var(--ink-soft)}
-.seal{position:absolute;right:14px;bottom:44px;width:58px;height:58px;border-radius:50%;background:var(--lingon);color:var(--print-paper);display:grid;place-items:center;font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-14deg);box-shadow:inset 0 0 0 4px var(--lingon),inset 0 0 0 5.5px rgba(255,255,255,.55)}
+.seal{position:absolute;right:14px;bottom:44px;width:60px;height:60px;border-radius:50%;background:var(--lingon);color:var(--print-paper);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-14deg);box-shadow:inset 0 0 0 4px var(--lingon),inset 0 0 0 5.5px rgba(255,255,255,.55)}
 .cell.open .num{color:var(--lingon)}
 .cell.open .door:hover{transform:rotateY(-12deg)}
 .cell.locked .door{cursor:default;box-shadow:none;background:transparent;border-style:solid}
@@ -80,6 +87,7 @@ a{color:var(--lingon)}
 .cell.locked .lbl{color:var(--ink-soft)}
 .cell.opening .door,.cell.chosen .door{transform:rotateY(-80deg);box-shadow:0 0 0 var(--ink)}
 .cell.chosen .door{pointer-events:none}
+.cell.chosen .recess{padding-left:28px;padding-right:12px}
 .who{font-weight:700;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase}
 .wish{font-family:var(--f-type);font-size:.85rem;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
 .linkbtn{background:none;border:0;padding:2px 0;border-bottom:1.5px solid var(--lingon);color:var(--lingon);font-weight:700;font-size:.85rem}
@@ -89,7 +97,18 @@ a{color:var(--lingon)}
 .stamp svg{width:80%;height:auto;display:block}
 .stamp.sm{width:68px}
 .stamp.lg{width:150px}
-.a-ink{fill:var(--print-ink)} .a-red{fill:var(--print-red)} .a-paper{fill:var(--print-paper)} .a-flame{fill:#e2a03a}
+.a-ink{fill:var(--print-ink)} .a-red{fill:var(--print-red)} .a-paper{fill:var(--print-paper)} .a-flame{fill:#e2a03a} .a-grey{fill:#9aa3a0}
+.a-grey-s{fill:none;stroke:#9aa3a0;stroke-width:11;stroke-linecap:round}
+.a-ink-thin{fill:none;stroke:var(--print-ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.emboss{position:absolute;right:12px;bottom:52px;width:46%;opacity:.55;pointer-events:none}
+.emboss svg{width:100%;height:auto;display:block}
+.emboss svg *{fill:var(--rule)!important;stroke:var(--rule)!important}
+.seal{flex-direction:column;gap:1px}
+.seal svg{width:17px;height:17px;fill:var(--print-paper);display:block}
+.where{display:grid;justify-items:center;gap:4px}
+.paws{display:flex;gap:5px}
+.paws svg{width:12px;height:12px;display:block;fill:var(--rule)}
+.paws .on svg{fill:var(--lingon)}
 .a-ink-s{fill:none;stroke:var(--print-ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .a-paper-s{fill:none;stroke:var(--print-paper);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 
@@ -176,6 +195,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-family:var(--f-type)}
       <p class="lede">Varje advent öppnas en ny lucka. Bakom den sitter ett djur som hjälper dig att önska dig en julklapp. <strong>På tredje advent händer något extra.</strong></p>
     </div>
     <svg id="candles" viewBox="0 0 260 120" role="img" aria-label="Adventsljusstake"></svg>
+    <div class="parade" id="parade"></div>
   </header>
 
   <div id="testbar" class="testbar" hidden>
@@ -227,25 +247,34 @@ td.num,th.num{text-align:right;white-space:nowrap;font-family:var(--f-type)}
 "use strict";
 
 /* ---------- Illustrations: two-ink stamps ---------- */
+const PAW = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16.2" rx="5.6" ry="4.6"/><ellipse cx="5" cy="10" rx="2.2" ry="2.9"/><ellipse cx="9.4" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="14.6" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="19" cy="10" rx="2.2" ry="2.9"/></svg>';
 const ART = {
-  fox:'<svg viewBox="0 0 100 100" aria-hidden="true">'
-    +'<polygon class="a-red" points="17,46 25,9 46,33"/><polygon class="a-red" points="83,46 75,9 54,33"/>'
-    +'<polygon class="a-ink" points="24,37 27,19 37,31"/><polygon class="a-ink" points="76,37 73,19 63,31"/>'
-    +'<polygon class="a-red" points="12,42 50,30 88,42 50,93"/>'
-    +'<polygon class="a-paper" points="12,42 50,93 37,59"/><polygon class="a-paper" points="88,42 50,93 63,59"/>'
-    +'<ellipse class="a-ink" cx="37" cy="51" rx="3.3" ry="4.4"/><ellipse class="a-ink" cx="63" cy="51" rx="3.3" ry="4.4"/>'
-    +'<polygon class="a-ink" points="44,84 56,84 50,93"/>'
+  dog:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path class="a-ink" d="M24 28 C9 30 6 56 13 67 C20 72 27 62 29 50 Z"/>'
+    +'<path class="a-ink" d="M76 28 C91 30 94 56 87 67 C80 72 73 62 71 50 Z"/>'
+    +'<path class="a-flame" d="M50 19 C70 19 78 33 78 50 C78 70 66 84 50 84 C34 84 22 70 22 50 C22 33 30 19 50 19 Z"/>'
+    +'<path class="a-paper" d="M50 30 C46 30 45 40 46 50 L54 50 C55 40 54 30 50 30 Z"/>'
+    +'<ellipse class="a-paper" cx="50" cy="66" rx="16" ry="12.5"/>'
+    +'<path class="a-ink" d="M42.5 57.5 C42.5 53 57.5 53 57.5 57.5 C57.5 61.5 53.5 64.5 50 64.5 C46.5 64.5 42.5 61.5 42.5 57.5 Z"/>'
+    +'<path class="a-ink-thin" d="M50 64.5 L50 69.5 M43.5 70 Q50 75 56.5 70"/>'
+    +'<path class="a-red" d="M46.5 72.5 L53.5 72.5 L53.5 77.5 C53.5 81 46.5 81 46.5 77.5 Z"/>'
+    +'<circle class="a-ink" cx="38.5" cy="45" r="3.8"/><circle class="a-ink" cx="61.5" cy="45" r="3.8"/>'
+    +'<circle class="a-paper" cx="39.8" cy="43.6" r="1.1"/><circle class="a-paper" cx="62.8" cy="43.6" r="1.1"/>'
+    +'<path class="a-red" d="M30 80 Q50 92 70 80 L70 87 Q50 99 30 87 Z"/>'
+    +'<circle class="a-flame" cx="50" cy="94" r="4"/>'
     +'</svg>',
-  squirrel:'<svg viewBox="0 0 100 100" aria-hidden="true">'
-    +'<path class="a-red" d="M46 92 C14 96 3 68 11 49 C17 35 13 23 5 18 C22 9 42 22 37 43 C34 58 31 71 46 78 Z"/>'
-    +'<path class="a-paper-s" d="M14 52 C20 42 22 32 16 24"/>'
-    +'<ellipse class="a-red" cx="59" cy="71" rx="19" ry="23"/>'
-    +'<ellipse class="a-paper" cx="66" cy="75" rx="8.5" ry="14"/>'
-    +'<circle class="a-red" cx="66" cy="39" r="14"/><ellipse class="a-red" cx="77" cy="42" rx="8" ry="6"/>'
-    +'<polygon class="a-red" points="57,30 59,11 68,26"/><polygon class="a-ink" points="58,14 56,5 63,10"/>'
-    +'<circle class="a-ink" cx="70" cy="36" r="2.7"/><circle class="a-ink" cx="84" cy="41" r="2"/>'
-    +'<ellipse class="a-ink" cx="74" cy="59" rx="6.5" ry="7.5"/><path class="a-paper-s" d="M69 56 L79 56"/>'
-    +'<ellipse class="a-red" cx="64" cy="94" rx="11" ry="4"/>'
+  elephant:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path class="a-grey" d="M35 30 C17 16 2 28 4 50 C6 69 21 76 33 64 Z"/>'
+    +'<path class="a-grey" d="M65 30 C83 16 98 28 96 50 C94 69 79 76 67 64 Z"/>'
+    +'<path class="a-red" d="M31 36 C19 29 10 37 11 50 C12 61 21 65 29 58 Z"/>'
+    +'<path class="a-red" d="M69 36 C81 29 90 37 89 50 C88 61 79 65 71 58 Z"/>'
+    +'<ellipse class="a-grey" cx="50" cy="43" rx="22" ry="24"/>'
+    +'<path class="a-paper-s" style="stroke-width:4" d="M41 62 Q36 71 41 76 M59 62 Q64 71 59 76"/>'
+    +'<path class="a-grey-s" d="M50 58 C50 74 47 84 55 90 C59 93 64 91 64 86"/>'
+    +'<path class="a-paper-s" d="M45.5 72 L54 72.5 M45.5 79 L53.5 80.5"/>'
+    +'<path class="a-red" d="M37 24 Q50 15 63 24 L59 31 Q50 27 41 31 Z"/>'
+    +'<circle class="a-flame" cx="45" cy="24.5" r="1.7"/><circle class="a-flame" cx="50" cy="22.5" r="1.7"/><circle class="a-flame" cx="55" cy="24.5" r="1.7"/>'
+    +'<circle class="a-ink" cx="41" cy="43" r="2.9"/><circle class="a-ink" cx="59" cy="43" r="2.9"/>'
     +'</svg>',
   owl:'<svg viewBox="0 0 100 100" aria-hidden="true">'
     +'<polygon class="a-ink" points="21,32 25,7 41,24"/><polygon class="a-ink" points="79,32 75,7 59,24"/>'
@@ -257,30 +286,72 @@ const ART = {
     +'<polygon class="a-red" points="44,55 56,55 50,66"/>'
     +'<rect class="a-red" x="37" y="92" width="9" height="5" rx="2.5"/><rect class="a-red" x="54" y="92" width="9" height="5" rx="2.5"/>'
     +'</svg>',
-  reindeer:'<svg viewBox="0 0 100 100" aria-hidden="true">'
-    +'<path class="a-ink-s" d="M41 30 L31 7 M35 19 L22 14 M32 11 L38 3 M59 30 L69 7 M65 19 L78 14 M68 11 L62 3"/>'
-    +'<ellipse class="a-ink" cx="26" cy="41" rx="12" ry="5.5" transform="rotate(-24 26 41)"/>'
-    +'<ellipse class="a-ink" cx="74" cy="41" rx="12" ry="5.5" transform="rotate(24 74 41)"/>'
-    +'<ellipse class="a-red" cx="26" cy="41" rx="6" ry="2.4" transform="rotate(-24 26 41)"/>'
-    +'<ellipse class="a-red" cx="74" cy="41" rx="6" ry="2.4" transform="rotate(24 74 41)"/>'
-    +'<path class="a-ink" d="M37 30 C38 25 62 25 63 30 L66 60 C66 77 60 89 50 89 C40 89 34 77 34 60 Z"/>'
-    +'<ellipse class="a-paper" cx="50" cy="79" rx="11.5" ry="8.5"/>'
-    +'<ellipse class="a-ink" cx="50" cy="76" rx="5" ry="3.4"/>'
-    +'<circle class="a-paper" cx="43" cy="50" r="2.7"/><circle class="a-paper" cx="57" cy="50" r="2.7"/>'
-    +'<path class="a-red" d="M33 88 Q50 97 67 88 L67 94 Q50 103 33 94 Z"/>'
+  bullfinch:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path class="a-ink-thin" style="stroke-width:3.2" d="M6 84 L94 74 M72 76 L83 63"/>'
+    +'<circle class="a-red" cx="84" cy="60" r="4.2"/><circle class="a-red" cx="90" cy="66" r="3.6"/>'
+    +'<path class="a-ink" d="M24 56 L5 66 L9 72 L30 64 Z"/>'
+    +'<ellipse class="a-grey" cx="47" cy="54" rx="26" ry="22"/>'
+    +'<path class="a-red" d="M52 40 C72 40 79 57 72 68 C65 78 46 78 40 71 C51 65 56 53 52 40 Z"/>'
+    +'<path class="a-ink" d="M23 50 C33 41 48 45 53 56 C44 62 31 62 23 50 Z"/>'
+    +'<path class="a-paper-s" d="M29 51 C37 48 44 50 48 55"/>'
+    +'<circle class="a-grey" cx="67" cy="35" r="14.5"/>'
+    +'<path class="a-red" d="M64 39 C70 35 79 37 80 43 C77 49 68 49 64 45 Z"/>'
+    +'<path class="a-ink" d="M53 33 C53 20 73 16 81 29 C75 31 71 35 67 37 C61 37 55 36 53 33 Z"/>'
+    +'<path class="a-ink" d="M79 30 L88 34.5 L79 39 Z"/>'
+    +'<circle class="a-paper" cx="72" cy="31.5" r="1.7"/>'
+    +'<path class="a-ink-thin" d="M45 74 L45 80 M53 74 L53 79"/>'
     +'</svg>'
 };
+const PARADE = '<svg viewBox="0 0 400 72" aria-hidden="true">'
+  +'<path class="p-ink-s" d="M0 64 L400 64"/>'
+  +'<path class="p-ink-s" style="stroke-width:1.2" d="M8 64 l3 -5 M14 64 l-2 -6 M356 64 l3 -5 M362 64 l-2 -6 M384 64 l3 -5"/>'
+  +'<path class="p-ink-s" style="stroke-width:2.4" d="M28 36 Q20 42 23 49"/>'
+  +'<ellipse class="p-grey" cx="60" cy="40" rx="32" ry="19"/>'
+  +'<rect class="p-grey" x="38" y="48" width="9" height="16" rx="3"/><rect class="p-grey" x="51" y="50" width="9" height="14" rx="3"/>'
+  +'<rect class="p-grey" x="68" y="50" width="9" height="14" rx="3"/><rect class="p-grey" x="81" y="48" width="9" height="16" rx="3"/>'
+  +'<path class="p-red" d="M44 24 Q60 15 76 24 L74 36 Q60 31 46 36 Z"/>'
+  +'<circle class="p-gold" cx="53" cy="26" r="1.6"/><circle class="p-gold" cx="60" cy="24" r="1.6"/><circle class="p-gold" cx="67" cy="26" r="1.6"/>'
+  +'<circle class="p-grey" cx="96" cy="32" r="15"/>'
+  +'<ellipse class="p-red" cx="90" cy="33" rx="7" ry="10"/>'
+  +'<path class="p-grey-s" d="M108 36 C114 44 112 54 120 54"/>'
+  +'<path class="p-paper-s" d="M104 42 Q110 46 108 50"/>'
+  +'<circle class="p-ink" cx="101" cy="28" r="1.7"/>'
+  +'<g class="p-ink" opacity=".45"><ellipse cx="132" cy="61" rx="2.2" ry="1.6"/><ellipse cx="140" cy="57" rx="2.2" ry="1.6"/><ellipse cx="149" cy="61" rx="2.2" ry="1.6"/></g>'
+  +'<path class="p-gold-s" d="M160 40 Q150 30 155 22"/>'
+  +'<rect class="p-gold" x="158" y="35" width="46" height="16" rx="8"/>'
+  +'<rect class="p-gold" x="162" y="46" width="5.5" height="18" rx="2.5"/><rect class="p-gold" x="171" y="47" width="5.5" height="17" rx="2.5"/>'
+  +'<rect class="p-gold" x="187" y="47" width="5.5" height="17" rx="2.5"/><rect class="p-gold" x="196" y="46" width="5.5" height="18" rx="2.5"/>'
+  +'<rect class="p-red" x="201" y="33" width="6" height="11" rx="2"/>'
+  +'<circle class="p-gold" cx="212" cy="30" r="11"/>'
+  +'<rect class="p-gold" x="216" y="29" width="14" height="9" rx="4.5"/>'
+  +'<circle class="p-ink" cx="230" cy="31" r="2.3"/>'
+  +'<path class="p-ink" d="M206 22 Q201 35 207 41 Q212 32 210 22 Z"/>'
+  +'<circle class="p-ink" cx="216" cy="27" r="1.5"/>'
+  +'<path class="p-ink-s" style="stroke-width:1.6" d="M276 58 L276 64 M282 58 L282 64"/>'
+  +'<path class="p-ink" d="M271 49 L254 45 L256 57 L271 56 Z"/>'
+  +'<ellipse class="p-red" cx="278" cy="52" rx="12" ry="9"/>'
+  +'<circle class="p-ink" cx="289" cy="44" r="6"/>'
+  +'<path class="p-ink" d="M294 42 L301 45 L294 48 Z"/>'
+  +'<circle class="p-paper" cx="291" cy="42.5" r="1.1"/>'
+  +'<path class="p-ink-s" style="stroke-width:1.6" d="M322 60 L322 64 M327 60 L327 64"/>'
+  +'<path class="p-ink" d="M318 52 L304 49 L306 59 L318 58 Z"/>'
+  +'<ellipse class="p-grey" cx="324" cy="55" rx="10" ry="7.5"/>'
+  +'<path class="p-red" d="M328 50 C334 52 335 58 330 61 C326 60 326 54 328 50 Z"/>'
+  +'<circle class="p-ink" cx="333" cy="48" r="5"/>'
+  +'<path class="p-ink" d="M337 46.5 L343 49 L337 51.5 Z"/>'
+  +'<path class="p-ink-s" style="stroke-width:1.8" d="M352 18 q5 -5 10 0 q5 -5 10 0"/>'
+  +'</svg>';
 
 /* ---------- Content ---------- */
 const ADVENTS = [
-  {n:1, date:"2026-11-29", label:"första advent", key:"fox", Name:"Räven",
-   hello:"Hej Filippa! Jag är räven, och jag har vaktat första ljuset hela natten. Följ med in i skogen, så letar vi upp din första julklapp."},
-  {n:2, date:"2026-12-06", label:"andra advent", key:"squirrel", Name:"Ekorren",
-   hello:"Där är du ju! Jag har gömt saker i varenda trädhål hela hösten, och några av dem är till dig."},
+  {n:1, date:"2026-11-29", label:"första advent", key:"dog", Name:"Hunden",
+   hello:"Voff! Hej Filippa! Jag har nosat mig fram till första luckan. Följ med, så letar vi upp din första julklapp."},
+  {n:2, date:"2026-12-06", label:"andra advent", key:"elephant", Name:"Elefanten",
+   hello:"Hej igen! Elefanter glömmer aldrig, så jag har kommit ihåg allt du tycker om. Ska vi se vad jag har sparat åt dig?"},
   {n:3, date:"2026-12-13", label:"tredje advent", key:"owl", Name:"Ugglan",
    hello:"Uhu! I natt hittade jag en ny stig i skogen, och den doftar alldeles underbart. Vi kan ta den eller någon av de vanliga."},
-  {n:4, date:"2026-12-20", label:"fjärde advent", key:"reindeer", Name:"Renen",
-   hello:"Nu brinner alla fyra ljusen. Hoppa upp på ryggen, så tar jag dig sista biten fram till jul."}
+  {n:4, date:"2026-12-20", label:"fjärde advent", key:"bullfinch", Name:"Domherren",
+   hello:"Nu brinner alla fyra ljusen, och jag har flugit hela vägen hit för att hjälpa dig med den sista julklappen."}
 ];
 
 const CAIA = "https://caiacosmetics.se/sv/";
@@ -419,7 +490,8 @@ function renderDoors(){
       + '<button class="door" type="button" data-open="'+a.n+'"'+attrs+'>'
       + '<span class="num">'+a.n+'</span><span class="lbl">'+a.label+'</span>'
       + '<span class="date">'+(state === "locked" ? "öppnas " : "")+fmtDate(a.date)+'</span>'
-      + (state === "open" ? '<span class="seal">Öppna</span>' : "")
+      + (state === "open" ? '<span class="seal">'+PAW+'<span>Öppna</span></span>' : "")
+      + (state === "locked" ? '<span class="emboss" aria-hidden="true">'+ART[a.key]+'</span>' : "")
       + '</button></div>';
   }).join("");
 }
@@ -464,7 +536,8 @@ function renderWalk(){
   if (!walk) return;
   const a = advent(walk.n), s = cur();
   const lab = a.label.charAt(0).toUpperCase() + a.label.slice(1);
-  $("where").textContent = s.step === "done" ? lab : lab + " · " + stepIndex(s) + "/" + totalSteps(s);
+  const tot = totalSteps(s), idx = stepIndex(s);
+  $("where").innerHTML = s.step === "done" ? lab : lab + '<span class="paws" role="img" aria-label="Steg '+idx+' av '+tot+'">' + Array.from({length:tot}, (_,i) => '<span class="'+(i < idx ? "on" : "")+'">'+PAW+'</span>').join("") + '</span>';
   $("walkBack").style.visibility = (s.step === "hello" || s.step === "done") ? "hidden" : "visible";
   let h = "";
 
@@ -620,6 +693,7 @@ function route(){
 }
 function renderAll(){
   $("testbar").hidden = !testMode;
+  if (!$("parade").firstChild) $("parade").innerHTML = PARADE;
   renderCandles(); renderDoors();
   if (location.hash === "#tomte") renderSanta();
 }
