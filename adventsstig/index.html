@@ -173,19 +173,19 @@ td.num,th.num{text-align:right;white-space:nowrap;font-family:var(--f-type)}
     <div style="display:grid;gap:14px;min-width:0">
       <p class="kicker">Till Filippa</p>
       <h1>Fyra luckor <em>till jul</em></h1>
-      <p class="lede">En lucka öppnas varje advent. Bakom den väntar ett djur som hjälper dig att välja en present. <strong>Parfym finns med från tredje advent.</strong></p>
+      <p class="lede">Varje advent öppnas en ny lucka. Bakom den sitter ett djur som hjälper dig att önska dig en julklapp. <strong>På tredje advent händer något extra.</strong></p>
     </div>
     <svg id="candles" viewBox="0 0 260 120" role="img" aria-label="Adventsljusstake"></svg>
   </header>
 
   <div id="testbar" class="testbar" hidden>
-    <span>Provläge. Alla luckor är öppna och inget sparas.</span>
+    <span>Provläge: alla luckor är öppna och inget sparas.</span>
     <button id="exitTest" type="button">Avsluta provläget</button>
   </div>
 
   <main id="trailView">
     <div class="doors" id="doors"></div>
-    <p class="foot-note">Luckorna öppnas på söndagarna i advent: 29 november, 6, 13 och 20 december.</p>
+    <p class="foot-note">Luckorna öppnas på adventssöndagarna, 29 november och 6, 13 och 20 december.</p>
   </main>
 
   <section id="santa" hidden>
@@ -195,16 +195,16 @@ td.num,th.num{text-align:right;white-space:nowrap;font-family:var(--f-type)}
     </div>
     <div class="sec">
       <h2>Så får du veta vad hon valt</h2>
-      <p>När Filippa har valt visas en presentlapp med presenten, önskemål om nyans eller sort och länken till produkten. Hon trycker på ”Skicka till tomten” och skickar lappen till dig som sms, iMessage eller Messenger. Stigen kommer ihåg hennes val i hennes webbläsare, så samma present visas inte igen.</p>
+      <p>När Filippa har valt får hon en presentlapp med julklappen, eventuell nyans eller sort och en länk till produkten. Hon trycker på ”Skicka till tomten” och skickar lappen till dig som sms, iMessage eller Messenger. Sidan kommer ihåg vad hon har valt, så samma julklapp dyker inte upp igen.</p>
     </div>
     <div class="sec">
       <h2>Prova luckorna själv</h2>
-      <p>Öppnar alla fyra luckor så att du kan gå igenom stigen. Inget du väljer i provläget sparas.</p>
+      <p>Öppnar alla fyra luckor så att du kan klicka dig igenom dem. Inget du väljer i provläget sparas.</p>
       <div><button class="btn" id="startTest" type="button">Prova luckorna</button></div>
     </div>
     <div class="sec">
       <h2>Det här kan hon välja mellan</h2>
-      <p>Priser från 29 november 2026. Parfym visas först från tredje advent. En present som redan är vald visas inte igen.</p>
+      <p>Priserna är från 29 november 2026. Parfym går att välja från tredje advent. En julklapp som redan är vald visas inte igen.</p>
       <div class="tbl-wrap"><table id="poolTable"></table></div>
     </div>
     <p><a href="#" id="backToTrail">← Tillbaka till luckorna</a></p>
@@ -273,63 +273,63 @@ const ART = {
 
 /* ---------- Content ---------- */
 const ADVENTS = [
-  {n:1, date:"2026-11-29", label:"1:a advent", key:"fox", Name:"Räven",
-   hello:"Hej Filippa. Jag håller koll på första ljuset. Följ med en bit in i skogen, så letar vi fram din första present."},
-  {n:2, date:"2026-12-06", label:"2:a advent", key:"squirrel", Name:"Ekorren",
-   hello:"Där är du! Jag har gömt saker i varenda trädstam hela hösten. Något av det är till dig."},
-  {n:3, date:"2026-12-13", label:"3:e advent", key:"owl", Name:"Ugglan",
-   hello:"Ho-ho. I natt hittade jag en ny stig som doftar gott. Vi kan gå den, eller någon av de gamla."},
-  {n:4, date:"2026-12-20", label:"4:e advent", key:"reindeer", Name:"Renen",
-   hello:"Sista ljuset brinner. Jag bär dig den sista biten fram till jul."}
+  {n:1, date:"2026-11-29", label:"första advent", key:"fox", Name:"Räven",
+   hello:"Hej Filippa! Jag är räven, och jag har vaktat första ljuset hela natten. Följ med in i skogen, så letar vi upp din första julklapp."},
+  {n:2, date:"2026-12-06", label:"andra advent", key:"squirrel", Name:"Ekorren",
+   hello:"Där är du ju! Jag har gömt saker i varenda trädhål hela hösten, och några av dem är till dig."},
+  {n:3, date:"2026-12-13", label:"tredje advent", key:"owl", Name:"Ugglan",
+   hello:"Uhu! I natt hittade jag en ny stig i skogen, och den doftar alldeles underbart. Vi kan ta den eller någon av de vanliga."},
+  {n:4, date:"2026-12-20", label:"fjärde advent", key:"reindeer", Name:"Renen",
+   hello:"Nu brinner alla fyra ljusen. Hoppa upp på ryggen, så tar jag dig sista biten fram till jul."}
 ];
 
 const CAIA = "https://caiacosmetics.se/sv/";
 const LYKO = "https://lyko.com/sv/";
 const P = {
-  blush:{brand:"CAIA", name:"Soft Melt Blush Balm + Stippling Brush F25", desc:"Krämig rouge som smälter in i huden, och en borste som duttar ut den jämnt.", store:"Caia", price:364, shade:true,
+  blush:{brand:"CAIA", name:"Soft Melt Blush Balm + Stippling Brush F25", desc:"Krämig rouge som smälter in i huden, och en borste att dutta ut den med.", store:"Caia", price:364, shade:true,
     links:[["Rouge",CAIA+"smink/ansiktssmink/blush-/soft-melt-blush-balm"],["Borste",CAIA+"borstar-tillbehor/borstar/sminkborstar-/stippling-brush-f25"]]},
-  bronzer:{brand:"CAIA", name:"Glow Bronzer", desc:"Värme och glow i ett, för solkysst hy mitt i december.", store:"Caia", price:316, shade:true,
+  bronzer:{brand:"CAIA", name:"Glow Bronzer", desc:"Ger huden värme och lyster, som en solkysst sommar mitt i december.", store:"Caia", price:316, shade:true,
     links:[["Bronzer",CAIA+"smink/ansiktssmink/bronzer/glow-bronzer"]]},
   mascara:{brand:"Lancôme", name:"Lash Idole Mascara, brun", desc:"Brun mascara för en mjukare och mer naturlig blick.", store:"Lyko", price:277.5,
     links:[["Mascara",LYKO+"lancome/lancome-lash-idole-mascara-02-brown-8ml"]]},
-  wakeme:{brand:"CAIA", name:"Wake Me Up Cream", desc:"Krämig concealer som lyser upp under ögonen.", store:"Caia", price:295, shade:true,
+  wakeme:{brand:"CAIA", name:"Wake Me Up Cream", desc:"Krämig concealer som lyser upp under ögonen, perfekt de morgnar du sovit för lite.", store:"Caia", price:295, shade:true,
     links:[["Wake Me Up",CAIA+"smink/ansiktssmink/concealer/wake-me-up-cream"]]},
-  lip:{brand:"CAIA", name:"Lip Pencil", desc:"Läppenna som ramar in och fyller i.", store:"Caia", price:156, shade:true,
+  lip:{brand:"CAIA", name:"Lip Pencil", desc:"Läppenna att rama in och fylla i läpparna med.", store:"Caia", price:156, shade:true,
     links:[["Läppenna",CAIA+"smink/lappsmink/lappennor/lip-pencil"]]},
-  spray:{brand:"CAIA", name:"That Dewy Look Setting Spray", desc:"Låser sminket och ger en daggig lyster. Sista sprayen innan festen.", store:"Caia", price:156, note:"55 ml",
+  spray:{brand:"CAIA", name:"That Dewy Look Setting Spray", desc:"Får sminket att sitta hela kvällen och ger en fräsch lyster.", store:"Caia", price:156, note:"55 ml",
     links:[["Setting spray",CAIA+"smink/ansiktssmink/setting-spray/that-dewy-look-luminous-setting-spray"]]},
   kiehls:{brand:"Kiehl's", name:"Ultra Facial Cream", desc:"En klassisk fuktkräm för varje dag, året om.", store:"Lyko", price:318.75,
     links:[["Kräm",LYKO+"kiehls/kiehls-ultra-facial-cream-50ml"]]},
-  erborian:{brand:"Erborian", name:"Centella Red Serum", desc:"Lugnande serum med centella, för hud som behöver lite extra omtanke.", store:"Lyko", price:366.75,
+  erborian:{brand:"Erborian", name:"Centella Red Serum", desc:"Lugnande serum med centella, för hud som behöver lite extra kärlek.", store:"Lyko", price:366.75,
     links:[["Serum",LYKO+"hudvard/ansikte/serum/erborian-centella-red-serum-30ml"]]},
   pyunkang:{brand:"Pyunkang Yul", name:"Essence Toner", desc:"Mild och återfuktande koreansk toner.", store:"Lyko", price:149.25,
     links:[["Toner",LYKO+"hudvard/ansikte/toner/pyunkang-yul-essence-toner-100-ml"]]},
-  cleanse:{brand:"Dr. Ceuracle + NIVEA", name:"Rengöringsduo", desc:"Rengöringsbalm som smälter bort sminket, plus servetter för de sena kvällarna.", store:"Lyko", price:281.9,
+  cleanse:{brand:"Dr. Ceuracle + NIVEA", name:"Rengöringsduo", desc:"Rengöringsbalm som smälter bort sminket, och servetter för kvällarna när du inte orkar.", store:"Lyko", price:281.9,
     links:[["Balm",LYKO+"hudvard/ansikte/ansiktsrengoring/rengoringsbalm/dr.ceuracle-hyal-reyouth-melting-foaming-balm-100ml"],["Servetter",LYKO+"nivea/nivea-refreshing-cleansing-wipes"]]},
-  exuviance:{brand:"Exuviance", name:"Gentle Daily Exfoliating Pads", desc:"Färdiga pads för mild exfoliering och en jämnare yta.", store:"Lyko", price:426.75,
+  exuviance:{brand:"Exuviance", name:"Gentle Daily Exfoliating Pads", desc:"Färdiga pads som ger mjukare och jämnare hud.", store:"Lyko", price:426.75,
     links:[["Pads",LYKO+"exuviance/exuviance-gentle-daily-exfoliating-pads-55-ml"]]},
   paula:{brand:"Paula's Choice", name:"Exfoliation Icons Kit", desc:"Provkit med BHA och AHA för klarare och jämnare hud.", store:"Lyko", price:232,
     links:[["Kit",LYKO+"paulas-choice/paula-s-choice-skin-perfecting-the-exfoliation-icons-kit"]]},
-  masks:{brand:"Biodance + L'Oréal", name:"Fyra ansiktsmasker", desc:"Fyra kvällar med mask, filt och te. Kollagen, havstång, ceramider och glass skin.", store:"Lyko", price:254.35,
+  masks:{brand:"Biodance + L'Oréal", name:"Fyra ansiktsmasker", desc:"Fyra mysiga kvällar med ansiktsmask, filt och te.", store:"Lyko", price:254.35,
     links:[["Bio-Collagen",LYKO+"hudvard/ansikte/ansiktsmask/sheet-mask/biodance-bio-collagen-real-deep-mask-34-g"],["Sea Kelp",LYKO+"biodance/biodance-refreshing-sea-kelp-real-deep-mask"],["Hydro Cera-nol",LYKO+"hudvard/ansikte/ansiktsmask/sheet-mask/biodance-hydro-cera-nol-real-deep-mask-34-g"],["L'Oréal",LYKO+"hudvard/ansikte/ansiktsmask/sheet-mask/l-or-al-paris-revitalift-filler-glass-skin-mask"]]},
-  marianila:{brand:"Maria Nila", name:"Head & Hair Heal: schampo, balsam och hårmask", desc:"Hela hårrutinen i ett paket.", store:"Lyko", price:789,
+  marianila:{brand:"Maria Nila", name:"Head & Hair Heal", desc:"Schampo, balsam och hårmask i ett paket.", store:"Lyko", price:789,
     links:[["Paket",LYKO+"maria-nila/maria-nila-head-hair-heal-bundle-shampoo-350-ml-conditioner-300-ml-masque-250-ml"]]},
-  repeats:{brand:"Repeats", name:"Vitaminer", desc:"Kosttillskott för hud, hår eller vardagen. Du väljer sort.", store:"Repeats", price:299, variants:["SKIN","HAIR","HER DAILY"],
+  repeats:{brand:"Repeats", name:"Vitaminer", desc:"Vitaminer för hud, hår eller vardagen. Du väljer själv vilka.", store:"Repeats", price:299, variants:["SKIN","HAIR","HER DAILY"],
     links:[["Repeats","https://repeats.com/"]]},
-  parfym:{brand:"Doftstigen", name:"Parfym", desc:"", store:"Valfri butik", price:null, links:[]}
+  parfym:{brand:"Parfym", name:"Parfym", desc:"", store:"Valfri butik", price:null, links:[]}
 };
 
 const WORLDS = [
-  {id:"smink", label:"Smink", sub:"Färg, glow och finish", q:"Vad vill du lyfta fram?", options:[
-    {id:"kinder", label:"Kinderna", sub:"Rosiga kinder och solkysst glow", products:["blush","bronzer"]},
-    {id:"blick", label:"Blicken", sub:"Pigg och vaken, även i december", products:["mascara","wakeme"]},
-    {id:"lappar", label:"Läpparna och finishen", sub:"Definierade läppar och en daggig finish", products:["lip","spray"]}
+  {id:"smink", label:"Smink", sub:"Lite färg och lyster", q:"Vad vill du lyfta fram?", options:[
+    {id:"kinder", label:"Kinderna", sub:"Rosiga kinder och solkysst lyster", products:["blush","bronzer"]},
+    {id:"blick", label:"Ögonen", sub:"En pigg blick, även i decembermörkret", products:["mascara","wakeme"]},
+    {id:"lappar", label:"Läpparna", sub:"Fina läppar och ett smink som håller hela kvällen", products:["lip","spray"]}
   ]},
-  {id:"hud", label:"Hudvård", sub:"Lyster och omsorg för ansiktet", q:"Vad behöver huden mest just nu?", options:[
-    {id:"fukt", label:"Fukt och lugn", sub:"Mjuk, återfuktad och lugn hud", products:["kiehls","erborian","pyunkang"]},
-    {id:"ren", label:"Ren och strålande", sub:"Rengöring och mild exfoliering", products:["cleanse","exuviance","paula"]}
+  {id:"hud", label:"Hudvård", sub:"Något skönt för ansiktet", q:"Vad behöver huden mest just nu?", options:[
+    {id:"fukt", label:"Fukt", sub:"Mjuk och lugn hud, även när det är kallt ute", products:["kiehls","erborian","pyunkang"]},
+    {id:"ren", label:"Rengöring", sub:"Ren hud och en jämnare yta", products:["cleanse","exuviance","paula"]}
   ]},
-  {id:"mys", label:"Mys och omsorg", sub:"Masker, hår och lite vitaminer", products:["masks","marianila","repeats"]},
+  {id:"mys", label:"Ompyssling", sub:"Ansiktsmasker, hårvård och vitaminer", products:["masks","marianila","repeats"]},
   {id:"doft", label:"Doft", sub:"En parfym du tycker om", from:3, products:["parfym"]}
 ];
 
@@ -337,8 +337,8 @@ const FAMILIES = [
   {id:"blommig", label:"Blommig och mjuk", sub:"Ros, jasmin, pion"},
   {id:"frasch", label:"Fräsch och ren", sub:"Citrus, te, nytvättat"},
   {id:"sot", label:"Söt och varm", sub:"Vanilj, mandel, karamell"},
-  {id:"traig", label:"Träig och mystisk", sub:"Sandelträ, ceder, mysk"},
-  {id:"vetej", label:"Vet inte riktigt", sub:"Tomten får nosa runt"}
+  {id:"traig", label:"Varm och träig", sub:"Sandelträ, ceder, mysk"},
+  {id:"vetej", label:"Vet inte", sub:"Tomten får lukta sig fram"}
 ];
 
 /* ---------- Helpers ---------- */
@@ -350,6 +350,9 @@ const MONTHS = ["jan","feb","mars","apr","maj","juni","juli","aug","sep","okt","
 function parseDate(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
 function todayStr(){ const d = new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function fmtDate(s){ const d = parseDate(s); return DAYS[d.getDay()]+" "+d.getDate()+" "+MONTHS[d.getMonth()]; }
+const LONG_DAYS = ["söndag","måndag","tisdag","onsdag","torsdag","fredag","lördag"];
+const LONG_MONTHS = ["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"];
+function longDate(s){ const d = parseDate(s); return LONG_DAYS[d.getDay()]+" "+d.getDate()+" "+LONG_MONTHS[d.getMonth()]; }
 function kr(v){ return v == null ? "–" : v.toLocaleString("sv-SE",{maximumFractionDigits:2})+" kr"; }
 function famLabel(id){ const f = FAMILIES.find(x => x.id === id); return f ? f.label : ""; }
 const reduceMotion = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)").matches : false;
@@ -407,14 +410,14 @@ function renderDoors(){
     let recess = "";
     if (open || c){
       recess = '<div class="stamp">'+ART[a.key]+'</div><p class="who">'+a.Name+'</p>';
-      if (c) recess += '<p class="wish">'+esc(giftName(c))+'</p><button class="linkbtn" type="button" data-resend="'+a.n+'">Visa presentlappen</button>';
+      if (c) recess += '<p class="wish">'+esc(giftName(c))+'</p><button class="linkbtn" type="button" data-resend="'+a.n+'">Visa lappen</button>';
     }
     const attrs = state === "open" ? ' aria-label="Öppna luckan för '+a.label+'"' :
                   state === "locked" ? ' disabled aria-label="'+a.label+', öppnas '+fmtDate(a.date)+'"' :
                   ' tabindex="-1" aria-hidden="true"';
     return '<div class="cell '+state+'"><div class="recess">'+recess+'</div>'
       + '<button class="door" type="button" data-open="'+a.n+'"'+attrs+'>'
-      + '<span class="num">'+a.n+'</span><span class="lbl">advent</span>'
+      + '<span class="num">'+a.n+'</span><span class="lbl">'+a.label+'</span>'
       + '<span class="date">'+(state === "locked" ? "öppnas " : "")+fmtDate(a.date)+'</span>'
       + (state === "open" ? '<span class="seal">Öppna</span>' : "")
       + '</button></div>';
@@ -460,7 +463,8 @@ function row(attr, title, sub, disabled){
 function renderWalk(){
   if (!walk) return;
   const a = advent(walk.n), s = cur();
-  $("where").textContent = s.step === "done" ? a.label : a.label + " · " + stepIndex(s) + "/" + totalSteps(s);
+  const lab = a.label.charAt(0).toUpperCase() + a.label.slice(1);
+  $("where").textContent = s.step === "done" ? lab : lab + " · " + stepIndex(s) + "/" + totalSteps(s);
   $("walkBack").style.visibility = (s.step === "hello" || s.step === "done") ? "hidden" : "visible";
   let h = "";
 
@@ -472,7 +476,7 @@ function renderWalk(){
     WORLDS.forEach(w => {
       const locked = w.from && walk.n < w.from;
       if (!locked && !availProducts(worldProducts(w), walk.n).length) return;
-      h += row('data-world="'+w.id+'"', w.label, locked ? "Öppnas tredje advent" : w.sub, locked);
+      h += row('data-world="'+w.id+'"', w.label, locked ? "Öppnas på tredje advent" : w.sub, locked);
     });
     h += '</div>';
   }
@@ -485,7 +489,7 @@ function renderWalk(){
   else if (s.step === "products"){
     const w = WORLDS.find(x => x.id === s.world);
     const av = availProducts(s.option ? w.options.find(o => o.id === s.option).products : w.products, walk.n);
-    h = guide(a, av.length === 1 ? "Den här hittade jag. Vill du ha den?" : "De här hittade jag. Vilken vill du ha?") + '<div class="prods">';
+    h = guide(a, av.length === 1 ? "Titta vad jag hittade! Vill du ha den?" : "Titta vad jag hittade! Vilken vill du ha?") + '<div class="prods">';
     av.forEach(id => {
       const p = P[id];
       h += '<button class="prod" type="button" data-product="'+id+'"><span class="brand">'+esc(p.brand)+'</span><span class="pname">'+esc(p.name)+'</span><span class="pdesc">'+esc(p.desc)+'</span><span class="pick">Välj den här →</span></button>';
@@ -499,14 +503,14 @@ function renderWalk(){
   }
   else if (s.step === "wish"){
     h = guide(a, "Finns det en parfym du längtar efter?");
-    h += '<div class="field"><label for="wish">Parfymens namn</label><input type="text" id="wish" maxlength="120" autocomplete="off" placeholder="Märke och namn"><small>Lämna tomt om tomten får välja själv.</small></div>';
-    h += '<div class="actions"><button class="btn" type="button" data-act="wish">Gå vidare</button></div>';
+    h += '<div class="field"><label for="wish">Parfymens namn</label><input type="text" id="wish" maxlength="120" autocomplete="off" placeholder="Märke och namn"><small>Lämna tomt så får tomten välja.</small></div>';
+    h += '<div class="actions"><button class="btn" type="button" data-act="wish">Nästa</button></div>';
   }
   else if (s.step === "confirm"){
     const p = P[s.product];
     h = guide(a, "Är det här din önskan?");
     if (s.product === "parfym"){
-      h += '<div class="prod"><span class="brand">Doftstigen</span><span class="pname">'+esc(s.wish ? s.wish : "Parfym som tomten väljer")+'</span><span class="pdesc">'+esc(famLabel(s.family))+'</span></div>';
+      h += '<div class="prod"><span class="brand">Parfym</span><span class="pname">'+esc(s.wish ? s.wish : "Parfym som tomten väljer")+'</span><span class="pdesc">Doft: '+esc(famLabel(s.family).toLowerCase())+'</span></div>';
     } else {
       h += '<div class="prod"><span class="brand">'+esc(p.brand)+'</span><span class="pname">'+esc(p.name)+'</span><span class="pdesc">'+esc(p.desc)+'</span></div>';
       if (p.variants){
@@ -515,17 +519,17 @@ function renderWalk(){
           + '</div></div>';
       }
       if (p.shade){
-        h += '<div class="field"><label for="shade">Har du en nyans du vill ha?</label><input type="text" id="shade" maxlength="80" autocomplete="off" placeholder="Valfritt"><small>Annars väljer tomten en som passar dig.</small></div>';
+        h += '<div class="field"><label for="shade">Vilken nyans vill du ha?</label><input type="text" id="shade" maxlength="80" autocomplete="off"><small>Valfritt. Annars väljer tomten en som passar dig.</small></div>';
       }
     }
-    h += '<div class="actions"><button class="btn" type="button" data-act="confirm">Ja, det är min önskan</button><button class="btn line-btn" type="button" data-act="back">Titta igen</button></div>';
+    h += '<div class="actions"><button class="btn" type="button" data-act="confirm">Ja, det är min önskan</button><button class="btn line-btn" type="button" data-act="back">Jag vill titta igen</button></div>';
   }
   else if (s.step === "done"){
     const c = s.rec, next = ADVENTS[walk.n];
-    const nextTxt = next ? "Nästa lucka öppnas " + fmtDate(next.date) + "." : "Alla fyra luckor är öppnade. God jul, Filippa.";
+    const nextTxt = next ? "Nästa lucka öppnas " + longDate(next.date) + "." : "Nu är alla luckor öppnade. God jul, Filippa!";
     h = '<div class="done"><div class="stamp lg">'+ART[a.key]+'</div>'
-      + '<h2>'+(s.test ? "Provval klart" : "Din önskan är klar")+'</h2>'
-      + '<p>Nu återstår bara att skicka lappen till tomten.</p>'
+      + '<h2>'+(s.test ? "Provvalet är klart" : "Nu är det bestämt!")+'</h2>'
+      + '<p>Skicka lappen till tomten, så vet han vad han ska leta efter.</p>'
       + '<div class="tagwrap"><div class="tag"><span class="hole" aria-hidden="true"></span><p class="tag-to">Till tomten</p><p class="tag-msg" id="tagMsg">'+esc(copyText(c))+'</p></div></div>'
       + '<div class="actions">'
       + (canShare ? '<button class="btn" type="button" data-act="share">Skicka till tomten</button>' : "")
@@ -541,7 +545,7 @@ function renderWalk(){
 function copyText(c){
   const a = advent(c.advent), ex = extrasText(c), p = P[c.productId];
   const links = p && p.links.length ? "\n" + p.links.map(l => l[1]).join("\n") : "";
-  return "Hej tomten! Till " + a.label + " önskar jag mig: " + giftName(c) + (ex ? " (" + ex + ")" : "") + "." + links + "\n/Filippa";
+  return "Hej tomten! Till " + a.label + " önskar jag mig " + giftName(c) + (ex ? " (" + ex + ")" : "") + "." + links + "\nKram, Filippa";
 }
 const canShare = typeof navigator.share === "function";
 async function copyFallback(){
