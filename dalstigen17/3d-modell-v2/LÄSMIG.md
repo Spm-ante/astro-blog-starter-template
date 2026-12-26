@@ -18,6 +18,10 @@ Hela huset, möblerna och tomten byggs av kod. Alla bilder, 3D-vyn, solstudien o
 | `nav.py`, `navcheck.py` | var man kan gå, trappan och snittade väggar i planvyn |
 | `export.py`, `web/build.mjs` | packar modellen för webbsidan |
 | `stills.py`, `web/stills.mjs` | stillbilder med samma kamera och ljus som kapitlen på sidan |
+| `foto.py`, `film.py` | fotorealistiska bilder: `foto.py` räknar ljuset, `film.py` framkallar som en kamera |
+| `lapp.py` | lägger in en omräknad del av ett foto, så att hela bilden inte behöver räknas om |
+| `svart.py` | letar efter svarta fläckar i fotona |
+| `bakedel.py`, `delkarta.py`, `delmatch.py` | räknar om ljuset bara där modellen har ändrats |
 | `web/prov.mjs`, `web/klick.mjs`, `web/vagtest.mjs` | testar sidan: bilder av varje kapitel, klick och gång |
 
 Själva sidan ligger i `../visning/`.
