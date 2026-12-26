@@ -6,9 +6,9 @@ W, H, SPP, OUT, IDS = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.
 # lens mm, eye (x, y, z), target, f-stop, focus distance (m), exposure, white balance K, lamps
 ST = json.load(open(f'{HERE}/stills.json'))   # same date and time of day as the chapters in the web view
 VY = {
- 'kok-a': dict(f=25, p=(3.16, 1.35, 1.36), m=(8.0, 3.62), s=-.045, N=5.6, d=3.4, ev=-.12, wb=4750, lk=.35, k='koket'),
- 'kok-b': dict(f=27, p=(3.16, 3.85, 1.34), m=(8.2, 1.78), s=-.04, N=5.6, d=3.2, ev=-.15, wb=4800, lk=.35, k='koket'),
- 'kok-nara': dict(f=50, p=(5.55, 1.55, 1.27), m=(6.75, 3.15, 1.01), s=0, N=2.8, d=1.17, ev=-.25, wb=4800, lk=.35, k='koket'),
+ 'kok-a': dict(f=25, p=(3.16, 1.35, 1.36), m=(8.0, 3.68), s=-.016, N=5.6, d=3.4, key=.23, wb=4550, lk=.35, k='koket'),
+ 'kok-b': dict(f=27, p=(3.16, 3.85, 1.34), m=(8.2, 1.78), s=-.04, N=5.6, d=3.2, key=.23, wb=4550, lk=.35, k='koket'),
+ 'kok-nara': dict(f=50, p=(5.55, 1.55, 1.27), m=(6.75, 3.15, 1.01), s=0, N=2.8, d=1.17, key=.205, wb=4500, lk=.35, k='koket'),
  'oversikt': dict(f=35, p=(-17, 7, 12), m=(4.4, -3.4, 1.0), N=8, d=24, wb=5700, lk=0, sun=.9, key=.17),
  'ankomsten': dict(f=35, p=(7.4, 15.6, 1.5), m=(4.3, 5.5), s=.07, N=8, d=10, wb=5700, lk=0, sun=.9, key=.17),
  'vintertradgarden': dict(f=24, p=(4.15, -5.05, 1.40), m=(7.9, -.7), s=.05, N=5.6, d=3.4, wb=5500, lk=.9, sun=.7, key=.18),
@@ -23,7 +23,8 @@ VY = {
 os.makedirs(OUT, exist_ok=True); reset()
 def lantern(x, y, z, r, top, squash=.92, ribs=11, group='g'):   # rice paper lamp, 40 cm in the bedrooms, wire ribs, small opening at the top
     r = min(r, .20) if group in ('sov', 'b1', 'b2') else r; n = 21; q = np.linspace(-1.40, 1.40, n * 4 + 1); w = np.abs(np.sin(np.linspace(0, n * np.pi, len(q)))); lathe('paper', [(r * math.cos(t) * (.985 + .015 * (1 - k) ** 1.5 + .004 * k), r * squash * math.sin(t)) for t, k in zip(q, w)], x, y, z, 96, sharp=70); lib.tube('iron', [(x, y, z + r * squash * .98), (x, y, top)], .0022, 6); lib.cyl('white', x, y, top - .035, top, .045, seg=24); furn.LAMPS.append((*furn.wpos((x, y, z)), r, group))
-furn.lantern = lantern; house.build(); furn.build(); site_.build()
+furn.lantern = lantern; pl0 = furn.pleatlamp; furn.pleatlamp = lambda x, y, z, r0, r1, h, top, **k: pl0(x, y, z, r0, r1, h, 2.201 if k.get('group') == 'kok' else top, **k)   # hung from the underside of the beam
+house.build(); furn.build(); site_.build()
 def cut(key, lo, hi):
     b = BUCKETS[key]; bV, bN, bU, bF = b.arrays(); q = bV[bF]; bad = (q.min(1) >= np.array(lo)).all(1) & (q.max(1) <= np.array(hi)).all(1); b.V, b.N, b.U, b.F, b.n = [bV], [bN], [bU], [bF[~bad]], len(bV); return int(bad.sum())
 print('porch tiles', cut(('R_old', 'clay'), (-9, 4.1, -9), (99, 5.4, 2.33)))
@@ -116,7 +117,7 @@ def rik(name):
             mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; L.new(f, mx.inputs[0]); L.new(c1, mx.inputs[6]); (L.new(c2, mx.inputs[7]) if not isinstance(c2, tuple) else setattr(mx.inputs[7], 'default_value', (*lin(c2), 1))); return mx.outputs[2]
         fl = rng_(sp.outputs[1], .12, .80, 0, .95); fl = mt('MULTIPLY', fl, rng_(noise(240, 5, rough=.7), .34, .62, .25, 1.0)); ear = rng_(sp.outputs[1], 1.0, 1.9, 0, .8); c1 = blend(cr.outputs[0], (.90, .85, .76), fl); c2 = blend(c1, (.24, .12, .06), ear)
         c0 = N.new('ShaderNodeValToRGB'); L.new(noise(95, 6, rough=.65), c0.inputs[0]); q = c0.color_ramp.elements; q[0].position, q[0].color = .34, (*lin((.60, .36, .17)), 1); q[1].position, q[1].color = .68, (*lin((.88, .68, .42)), 1); L.new(blend(c2, c0.outputs[0], rng_(sp.outputs[0], .10, .55, 0, 1)), b.inputs['Base Color'])
-        vo = nd('ShaderNodeTexVoronoi', Scale=95.0); vo.feature = 'DISTANCE_TO_EDGE'; L.new(geo.outputs['Position'], vo.inputs['Vector']); bump(rng_(vo.outputs[0], 0, .10, 0, 1), .0007, .6); bump(noise(210, 7, rough=.7), .0016, .9); b.inputs['Roughness'].default_value = .72
+        vo = nd('ShaderNodeTexVoronoi', Scale=95.0); vo.feature = 'DISTANCE_TO_EDGE'; L.new(geo.outputs['Position'], vo.inputs['Vector']); bump(rng_(vo.outputs[0], 0, .10, 0, 1), .0004, .18); bump(noise(210, 7, rough=.7), .0016, .9); b.inputs['Roughness'].default_value = .72
     elif name == 'crumb': scale_col(rng_(noise(70, 6), .3, .7, .78, 1.05)); bump(noise(260, 6), .0022, 1.0)
     elif name == 'paper': bump(noise(60, 5), .0008, .4); b.inputs['Roughness'].default_value = .95
     elif name in ('apple', 'lemon'):
@@ -126,23 +127,12 @@ def rik(name):
     elif name.startswith(('linen', 'curtain', 'rug', 'check', 'throw')): scale_col(rng_(noise(5, 4), .3, .7, .94, 1.04)); bump(noise(420, 2), .0005, .5)
 if not os.environ.get('RAK'): [rik(m) for m in [m.name for m in bpy.data.materials]]
 
-# ---- film: linear picture -> lens bloom, halation, corner falloff, a hair of colour fringing -> AgX -> grain
-from scipy.ndimage import gaussian_filter as G, zoom, map_coordinates
-def film(raw, den, path, seed=1):
-    h, w = den.shape[:2]; L_ = den + np.clip(raw - den, -.10 * den - .002, .10 * den + .002) * .35; k = w / 1800; lum = L_ @ np.array([.2126, .7152, .0722]); wh = np.percentile(lum, 97); hi = L_ * np.clip((lum / wh - .75) / 1.5, 0, 1)[..., None]
-    hi = np.minimum(hi, wh * 12); bl = sum(a * np.stack([G(hi[..., c], s * k) for c in range(3)], -1) for a, s in ((.045, 4), (.030, 16), (.018, 60))); bl[..., 0] *= 1.10; bl[..., 2] *= .92; L_ = L_ * .955 + bl
-    yy, xx = np.mgrid[0:h, 0:w]; u, v = (xx - w / 2) / (w / 2), (yy - h / 2) / (w / 2); r2 = u * u + v * v; L_ = L_ * (1 - .17 * r2 - .05 * r2 * r2)[..., None]
-    for c, e in ((0, .00035), (2, -.00035)): L_[..., c] = map_coordinates(L_[..., c], [yy + v * r2 * e * w / 2, xx + u * r2 * e * w / 2], order=1, mode='nearest')
-    im = bpy.data.images.new('film', w, h, float_buffer=True, alpha=False); im.colorspace_settings.name = 'Linear Rec.709'; px = np.ones((h, w, 4), np.float32); px[..., :3] = L_[::-1]; im.pixels.foreach_set(px.ravel()); sc = bpy.context.scene; s_ = sc.render.image_settings; s_.file_format = 'PNG'; s_.color_depth = '16'; im.save_render(path + '.png', scene=sc); bpy.data.images.remove(im)
-    from PIL import Image
-    import cv2
-    a = cv2.imread(path + '.png', cv2.IMREAD_UNCHANGED).astype(np.float32)[..., :3][..., ::-1] / 65535
-    r = np.random.default_rng(seed); g = G(r.normal(size=(h, w)), .55 * max(k, .6)); g /= g.std(); gc = np.stack([G(r.normal(size=(h, w)), .7) for _ in range(3)], -1); gc /= gc.std(); y = a.mean(-1, keepdims=True); a = a + (.0068 * g[..., None] + .0026 * gc) * (.35 + 1.3 * np.sqrt(np.clip(y * (1 - y), 0, 1)))
-    Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(path + '.jpg', quality=94, subsampling=0); os.remove(path + '.png')
+from film import film
 def exr(p):
     i = bpy.data.images.load(p); w, h = i.size; a = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(a); bpy.data.images.remove(i); return a.reshape(h, w, 4)[::-1, :, :3].astype(np.float64)
 for l in furn.LAMPS: lamp(l[:3], 1.0, r=max(.03, l[3] * .9))
 for i in IDS:
+    if os.path.exists(f'{OUT}/{i}.jpg'): continue   # a stopped queue goes on where it was
     v = {'s': 0, 'sun': .5, 'k': i, **VY[i]}; el = ST[v['k']]['el']; sky(ST[v['k']]['az'], max(el, .05), size=1.2, sun=v['sun'])
     if el < .3: bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = math.exp(min(0, el) / 2.2); [setattr(n, 'sun_disc', el > -.2) for n in bpy.context.scene.world.node_tree.nodes if n.type == 'TEX_SKY']
     [setattr(o.data, 'energy', v['lk'] * ((34 if v['lk'] > 1 else 2.6) if o.data.shadow_soft_size > .15 else 20)) for o in bpy.data.objects if o.type == 'LIGHT']; [setattr(n.inputs[1], 'default_value', 1.5 + 4.5 * v['lk']) for n in bpy.data.materials['glow'].node_tree.nodes if n.type == 'EMISSION']
