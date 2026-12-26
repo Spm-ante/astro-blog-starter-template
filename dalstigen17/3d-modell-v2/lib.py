@@ -67,9 +67,10 @@ def box(x, y, z, m, b=0.003, grain=None, world=False, skip=()):
                 if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), _S[k]) < 0: t = t[::-1]
                 T.append(tuple(t))
     emit(m, V, N, U, T)
+TAT = 1   # denser cushions for the photographs
 def rbox(x, y, z, m, r=0.05, n=4, puff=0.0, wr=0.0, grain='x', seed=0):
     """Rounded, optionally puffed box for cushions and mattresses."""
-    x, y, z = sorted(x), sorted(y), sorted(z); lo = np.array([x[0], y[0], z[0]], float); hi = np.array([x[1], y[1], z[1]], float); c, h = (lo + hi) / 2, (hi - lo) / 2; r = min(r, h.min() * 0.98); inner = h - r; k = 7 if puff else 2
+    x, y, z = sorted(x), sorted(y), sorted(z); lo = np.array([x[0], y[0], z[0]], float); hi = np.array([x[1], y[1], z[1]], float); c, h = (lo + hi) / 2, (hi - lo) / 2; r = min(r, h.min() * 0.98); inner = h - r; k = (7 if puff else 2) * TAT; n = n * (2 if TAT > 1 and puff else 1)
     ang = np.linspace(0, math.pi / 4, n + 1); prs = [(-1, a, 0) for a in ()]
     for fi, (q, ax, sg) in enumerate(_FACES):
         u, v = [i for i in range(3) if i != ax]
@@ -79,7 +80,8 @@ def rbox(x, y, z, m, r=0.05, n=4, puff=0.0, wr=0.0, grain='x', seed=0):
         A, B = axis(u), axis(v); na, nb = len(A), len(B); D = np.zeros((na, nb, 3)); P = np.zeros((na, nb, 3)); D[..., ax] = sg; D[..., u] = A[:, 1][:, None]; D[..., v] = B[:, 1][None, :]
         D /= np.linalg.norm(D, axis=-1, keepdims=True); P[..., ax] = sg * inner[ax]; P[..., u] = A[:, 0][:, None]; P[..., v] = B[:, 0][None, :]; P = P + D * r
         if puff or wr:
-            uu, vv = P[..., u] / h[u], P[..., v] / h[v]; w = (1 - np.clip(uu ** 2, 0, 1)) * (1 - np.clip(vv ** 2, 0, 1)); bump = puff * np.sqrt(np.clip(w, 0, 1))
+            su, sv = [(q_[:, 0] + q_[:, 1] * r * .7071) / (inner[i] + r * .7071) for q_, i in ((A, u), (B, v))]; uu, vv = np.meshgrid(su, sv, indexing='ij')   # exactly +-1 on the seam, so neighbouring sides always meet
+            w = np.clip(1 - uu ** 2, 0, 1) * np.clip(1 - vv ** 2, 0, 1); bump = min(puff, .30 * min(h[u], h[v])) * w ** .6
             if wr: bump = bump + wr * w * (np.sin(7 * uu + seed) * np.sin(5 * vv + 2 * seed) + 0.6 * np.sin(13 * uu - 9 * vv + seed))
             P[..., ax] += sg * bump
         gu = {'x': 0, 'y': 1, 'z': 2}[grain]; o = [i for i in (u, v) if i != gu]; a0 = gu if gu in (u, v) else u; b0 = o[0] if gu in (u, v) else v

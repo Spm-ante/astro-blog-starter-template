@@ -103,7 +103,7 @@ def pinnstol(x, y, rz, m='oak', z=0, cushion=None):
         for xx in xs: b = np.array([xx, -d / 2 + .035 - .012 * (1 - (xx / .17) ** 2), sh + .008]); e = np.array([xx * 1.18, -d / 2 - rk * .55 - .030 * (1 - (xx / .17) ** 2), top]); tube(m, [b, b * .6 + e * .4 + [0, .004, 0], e], [.0065, .0085, .006], 6, caps=False)
         u = np.linspace(-1, 1, 13); c = np.stack([u * .225, -d / 2 - rk * .55 - .030 * (1 - (u * .95) ** 2), top + .030 - .012 * u ** 4], -1); hh = .036 - .010 * np.abs(u) ** 3; t = .011
         sec = [(-1, -1), (1, -1), (1, .6), (.4, 1), (-.4, 1), (-1, .6)]; V = np.stack([np.stack([c[:, 0], c[:, 1] + sy * t, c[:, 2] + sz * hh], -1) for sy, sz in sec + sec[:1]], 1); grid(m, V, np.stack([V[..., 0], V[..., 2]], -1))
-        for e, k in ((0, -1), (-1, 1)): q = V[e][:-1]; emit(m, q, np.repeat([[k, 0, 0.]], 6, 0), q[:, 1:], [(0, i, i + 1) if k < 0 else (0, i + 1, i) for i in range(1, 5)])
+        for e, k in ((0, -1), (-1, 1)): q = V[e][:-1]; emit(m, q, np.repeat([[k, 0, 0.]], 6, 0), q[:, 1:], [(0, i, i + 1) if k > 0 else (0, i + 1, i) for i in range(1, 5)])
         if cushion: rbox((-.18, .18), (-.17, .17), (sh + .008, sh + .045), cushion, r=.02, n=3, puff=.012)
 def pall(x, y, rz=0, m='red', z=0, h=.44, w=.38, d=.26):   # small stool
     with at(x, y, z, rz=rz):
@@ -127,9 +127,9 @@ def rattan(x, y, rz, z=0, cush='linen', pil=None):
         for k in range(13): t = -1.9 + k * .316; tube(m, [(*A(t, .90), .335), (*A(t + .15, .85), .22), (*A(t, .80), .11)], .0045, 5, caps=False)
         for k in range(9): yy = -.33 + .065 * k; q = .30 * math.sqrt(max(.05, 1 - ((yy + .05) / .34) ** 2)) if yy < -.05 else .285; tube(m, [(-q, yy, .335), (q, yy, .335)], .005, 5, caps=False)
         rbox((-.27, .27), (-.27, .26), (.345, .445), cush, r=.045, n=4, puff=.018, wr=.004, seed=x)
-        with at(0, -.262, .43, rx=108): rbox((-.235, .235), (.0, .40), (-.045, .045), cush, r=.04, n=4, puff=.03, wr=.004, seed=y)
+        with at(0, -.175, .435, rx=103): rbox((-.225, .225), (.0, .40), (-.045, .045), cush, r=.04, n=4, puff=.03, wr=.004, seed=y)
         if pil:
-            with at(.03, -.12, .44, rx=113, rz=6): rbox((-.19, .19), (0, .34), (-.03, .05), pil, r=.035, n=4, puff=.05)
+            with at(.03, -.045, .445, rx=108, rz=6): rbox((-.19, .19), (0, .34), (-.03, .05), pil, r=.035, n=4, puff=.05)
 def pillow(x, y, z, w, h, m, rx=-66, rz=0, t=.045):
     with at(x, y, z, rz=rz, rx=180 + rx if rx < 0 else rx): rbox((-w / 2, w / 2), (0, h), (-t, t), m, r=.03, n=4, puff=t * .9, wr=.005, seed=x + y)
 def sofa(x, y, rz, w=2.4, d=.92, m='linen'):
@@ -266,7 +266,7 @@ def kitchen():
     with at(8.13, 4.70, 0, rz=-90): body(.67, .588, .10, 2.24, s); front(0, .67, .105, .86, s, None); front(0, .67, .86, 2.235, s, None); pull(.60, .72, .20, vert=True); pull(.60, 1.10, .30, vert=True); box((-.60, .67), (-.045, .588), (2.24, 2.29), s, b=.012)
     box((8.13, 8.718), (4.70, 5.32), (.10, 2.24), s, b=0); [box((8.13, 8.73), (4.016, 4.03), (.10, 2.24), s + '_parl', b=0, grain='z')]
     # island with oak top, oven to the north, beaded panels to the south and at the ends
-    box((5.62, 7.78), (2.62, 3.505), (.0, .10), s, b=0); box((5.60, 7.80), (2.56, 3.528), (.10, .86), s, b=.002)
+    box((5.62, 7.78), (2.62, 3.505), (.0, .10), s, b=0); box((5.60, 7.80), (2.56, 3.55), (.10, .86), s, b=.002); [box((a, a + .022), (3.53, 3.572), (.105, .855), s, b=.002, grain='z') for a in (5.578, 7.80)]
     with at(7.80, 3.55, 0, rz=180): [front(0, .45, z0, z1, s, 'pull') for z0, z1 in ((.105, .36), (.36, .615), (.615, .855))]; front(.45, .90, .105, .855, s, 'vpull', side=1); front(1.50, 1.85, .105, .855, s, 'vpull', side=-1); front(1.85, 2.20, .105, .855, s, 'vpull', side=-1); box((.905, 1.495), (-.022, 0), (.17, .76), 'black', b=.003); box((.905, 1.495), (-.024, 0), (.765, .855), 'steel', b=.003); box((.905, 1.495), (-.022, 0), (.105, .165), s); pull(1.20, .70, .44, -.022, 'brass'); [knob(1.02 + .12 * k, .81, -.024, 'steel', 1.2) for k in range(4)]
     with at(5.60, 3.53, 0, rz=-90): front(0, .485, .105, .855, s, None, st=.07); front(.485, .97, .105, .855, s, None, st=.07)
     with at(7.80, 2.56, 0, rz=90): front(0, .485, .105, .855, s, None, st=.07); front(.485, .97, .105, .855, s, None, st=.07)

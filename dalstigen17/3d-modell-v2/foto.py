@@ -22,9 +22,9 @@ VY = {
 }
 os.makedirs(OUT, exist_ok=True); reset()
 def lantern(x, y, z, r, top, squash=.92, ribs=11, group='g'):   # rice paper lamp, 40 cm in the bedrooms, wire ribs, small opening at the top
-    r = min(r, .20) if group in ('sov', 'b1', 'b2') else r; n = 21; q = np.linspace(-1.40, 1.40, n * 4 + 1); w = np.abs(np.sin(np.linspace(0, n * np.pi, len(q)))); lathe('paper', [(r * math.cos(t) * (.985 + .015 * (1 - k) ** 1.5 + .004 * k), r * squash * math.sin(t)) for t, k in zip(q, w)], x, y, z, 96, sharp=70); lib.tube('iron', [(x, y, z + r * squash * .98), (x, y, top)], .0022, 6); lib.cyl('white', x, y, top - .035, top, .045, seg=24); furn.LAMPS.append((*furn.wpos((x, y, z)), r, group))
+    r = min(r, .20) if group in ('sov', 'b1', 'b2') else .172 if group == 'hall' and z < 3 else r; n = 21; q = np.linspace(-1.40, 1.40, n * 4 + 1); w = np.abs(np.sin(np.linspace(0, n * np.pi, len(q)))); lathe('paper', [(r * math.cos(t) * (.985 + .015 * (1 - k) ** 1.5 + .004 * k), r * squash * math.sin(t)) for t, k in zip(q, w)], x, y, z, 96, sharp=70); lib.tube('iron', [(x, y, z + r * squash * .98), (x, y, top)], .0022, 6); lib.cyl('white', x, y, top - .035, top, .045, seg=24); furn.LAMPS.append((*furn.wpos((x, y, z)), r, group))
 furn.lantern = lantern; pl0 = furn.pleatlamp; furn.pleatlamp = lambda x, y, z, r0, r1, h, top, **k: pl0(x, y, z, r0, r1, h, 2.201 if k.get('group') == 'kok' else top, **k)   # hung from the underside of the beam
-house.build(); furn.build(); site_.build()
+lib.TAT = 2; house.build(); furn.build(); site_.build()
 def cut(key, lo, hi):
     b = BUCKETS[key]; bV, bN, bU, bF = b.arrays(); q = bV[bF]; bad = (q.min(1) >= np.array(lo)).all(1) & (q.max(1) <= np.array(hi)).all(1); b.V, b.N, b.U, b.F, b.n = [bV], [bN], [bU], [bF[~bad]], len(bV); return int(bad.sum())
 print('porch tiles', cut(('R_old', 'clay'), (-9, 4.1, -9), (99, 5.4, 2.33)))
@@ -137,7 +137,8 @@ for i in IDS:
     if el < .3: bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = math.exp(min(0, el) / 2.2); [setattr(n, 'sun_disc', el > -.2) for n in bpy.context.scene.world.node_tree.nodes if n.type == 'TEX_SKY']
     [setattr(o.data, 'energy', v['lk'] * ((34 if v['lk'] > 1 else 2.6) if o.data.shadow_soft_size > .15 else 20)) for o in bpy.data.objects if o.type == 'LIGHT']; [setattr(n.inputs[1], 'default_value', 1.5 + 4.5 * v['lk']) for n in bpy.data.materials['glow'].node_tree.nodes if n.type == 'EMISSION']
     lv = len(v['m']) == 2; m = v['m'] + (v['p'][2],) if lv else v['m']; cam = camera(v['p'], m, v['f'], v['s'], level=lv, fstop=v['N'], focus=v['d']); cam.data.sensor_width = 36; cam.data.sensor_fit = 'HORIZONTAL'; cam.data.dof.aperture_blades = 9
-    setup(W, H, SPP, v.get('ev', 0), look='AgX - Base Contrast' if 0 else 'AgX - Medium High Contrast', bounces=10, noise=.008); sc = bpy.context.scene; vs = sc.view_settings; vs.use_white_balance = True; vs.white_balance_temperature = v['wb']; sc.cycles.sample_clamp_indirect = 12; sc.cycles.denoising_prefilter = 'ACCURATE'; vl = sc.view_layers[0]; vl.cycles.denoising_store_passes = True
+    RU = [float(a) for a in os.environ.get('RUTA', '0,0,1,1').split(',')]   # x0,y0,x1,y1 from the top left: render only that part (repairs)
+    setup(W, H, SPP, v.get('ev', 0), look='AgX - Base Contrast' if 0 else 'AgX - Medium High Contrast', bounces=10, noise=.008); sc = bpy.context.scene; vs = sc.view_settings; vs.use_white_balance = True; vs.white_balance_temperature = v['wb']; sc.cycles.sample_clamp_indirect = 12; sc.cycles.denoising_prefilter = 'ACCURATE'; sc.render.use_border = RU != [0, 0, 1, 1]; sc.render.use_crop_to_border = False; sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = RU[0], RU[2], 1 - RU[3], 1 - RU[1]; vl = sc.view_layers[0]; vl.cycles.denoising_store_passes = True
     s_ = sc.render.image_settings; t = time.time(); p = f'{OUT}/{i}'
     s_.media_type = 'MULTI_LAYER_IMAGE' if hasattr(s_, 'media_type') else None; s_.file_format = 'OPEN_EXR_MULTILAYER'; s_.color_depth = '16'; sc.render.filepath = p + '.exr'; bpy.ops.render.render(write_still=True); print(i, 'render', round(time.time() - t, 1), 's', flush=True)
     import OpenEXR
