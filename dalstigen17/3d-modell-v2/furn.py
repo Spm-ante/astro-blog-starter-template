@@ -171,7 +171,7 @@ def drape(m, x0, x1, y0, y1, z, dx0, dx1, dy0, dy1, wr=.012, r=.05, n=46, seed=0
 def bed(x, y, rz, w, l, frame='oak', duvet='linen', sheetm='linenw', pil=('linen', 'linenw'), throw=None, z=0, head=.98, hbw=0.0, drop=.28, legsm=None):
     """Local: head at -y, foot at +y, centred in x."""
     with at(x, y, z, rz=rz):
-        X, Y = w / 2, l / 2; box((-X - hbw, X + hbw), (-Y - .045, -Y - .005), (.05, head), frame, b=.006, grain='x'); [box((s * X, s * (X + .028)), (-Y, Y), (.18, .31), frame) for s in (-1, 1)]; box((-X - .028, X + .028), (Y, Y + .03), (.18, .34), frame)
+        X, Y = w / 2, l / 2; box((-X - hbw, X + hbw), (-Y - .045, -Y - .005), (.05, head), frame, b=.006, grain='x'); [box((s * X, s * (X + .028)), (-Y, Y), (.18, .31), frame) for s in (-1, 1)]; box((-X - .028, X + .028), (Y, Y + .03), (.18, .34), frame) if w < 1.2 else None   # the big duvet hangs over it
         for sx in (-1, 1): box((sx * (X + .028), sx * (X - .03)), (Y - .05, Y + .03), (0, .34), legsm or frame, b=.004)
         rbox((-X + .005, X - .005), (-Y + .005, Y - .005), (.27, .47), sheetm, r=.05, n=4, puff=.004); np_ = 2 if w > 1.2 else 1; pw = min(.64, w / np_ - .10)
         for k in range(np_):
@@ -278,7 +278,7 @@ def kitchen():
     herb(7.28, 3.20, .90, .075, .13, 'leafb', 260, 1.1, .20); herb(7.52, 3.05, .90, .06, .11, 'leaf', 200, 1.0, .17); bowl('ceramic', 7.05, 2.78, .90, .15, .08)
     for k in range(7): a = k * .95; ball('apple' if k % 3 else 'lemon', 7.05 + (.065 if k else 0) * math.cos(a), 2.78 + (.065 if k else 0) * math.sin(a), .965 + (.03 if not k else 0), .036, .92, 14, 8)
     box((5.95, 6.42), (2.40, 2.68), (.90, .922), 'walnut', b=.006); ball('bread', 6.12, 2.54, .967, .105, .55, 20, 9); box((6.24, 6.40), (2.515, 2.535), (.922, .928), 'steel', b=.002); box((6.14, 6.25), (2.512, 2.538), (.922, .936), 'walnut', b=.004) if False else None
-    for px in (6.25, 7.15): pleatlamp(px, 3.05, 1.56, .055, .185, .20, 2.30, group='kok')
+    for px in (6.25, 7.15): pleatlamp(px, 3.05, 1.56, .055, .185, .20, 2.201, group='kok')
     rug(5.65, 7.95, 3.78, 4.42, 'rug_natural', 0)
     # the sideboard below the east windows
     with at(8.36, 2.40, 0, rz=-90):
@@ -359,7 +359,7 @@ def hall():
     with at(0, -5.8, 0): sconce(7.75, 1.95, group='hall'); sconce(8.65, 2.75, group='hall')
     with at(9.1, -7.0, 0, rz=-90): sconce(0, 3.0, group='hall') if False else None
     basket(8.70, -9.44, 0, .16, .42); [tube(m, [(8.70 + a, -9.44 + b, .04), (8.70 + a * 2.2, -9.44 + b * 1.6, .88)], .009, 7) for a, b, m in ((.05, .03, 'walnut'), (-.05, .02, 'green'), (.0, -.04, 'red'))]
-    lantern(6.95, -8.0, 2.10, .20, 2.5, .8, 9, 'hall')
+    lantern(6.95, -8.0, 2.10, .172, 2.5, .8, 9, 'hall')
     # laundry
     P = 'white'; y0 = -11.40
     with at(6.10, y0 - .0, 0, rz=0): pass
@@ -381,7 +381,7 @@ def upstairs():
     for y0, k in ((-11.94, 0), (-9.955, 1)):
         with at(1.13, y0, Z): box((0, .36), (0, .36), (.14, .50), 'oak'); box((-.005, .375), (-.005, .365), (.50, .52), 'oak', b=.005); [box((a, a + .03), (b, b + .03), (0, .14), 'oak') for a in (.01, .32) for b in (.01, .32)]; box((.36, .378), (.015, .345), (.34, .485), 'oak', b=.003); lathe_x('brass', .39, .18, .41, .012); tablelamp(.17, .18, .52, 1.05, 'ceramic', 'sov')
     with at(1.1, 0, Z, rz=90): sconce(-11.72, 1.38, group='sov'); sconce(-9.76, 1.38, group='sov')
-    rug(2.35, 4.35, -11.95, -9.62 + .0, 'rug_pink', Z, 'y') if False else rug(2.30, 4.55, -11.85, -9.62, 'rug_pink', Z, 'x'); pall(3.62, -10.95, 80, 'red', Z); wardrobe(5.26, -9.55, -90, Z, 2.42, 2.12, .585, 'pink', 5); lantern(3.60, -10.45, Z + 2.12, .24, ru(-10.45), group='sov')
+    rug(2.35, 4.35, -11.95, -9.62 + .0, 'rug_pink', Z, 'y') if False else rug(2.30, 4.55, -11.85, -9.62, 'rug_pink', Z, 'x'); pall(3.62, -10.95, 80, 'red', Z); wardrobe(5.26, -9.55, -90, Z, 2.42, 2.12, .585, 'pink', 5); lantern(3.60, -10.45, Z + 2.12, .20, ru(-10.45), group='sov')
     with at(0, -11.99, Z): roman(2.5, 3.7, .85, 2.15)
     with at(1.11, 0, Z, rz=90): roman(-11.15, -10.05, .85, 2.15)
     with at(0, -9.5, Z): picture(3.25, 1.52, .50, .66, 'oak', 1); picture(2.62, 1.52, .42, .56, 'oak', 0)

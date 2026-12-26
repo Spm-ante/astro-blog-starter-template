@@ -51,7 +51,7 @@ function nasta(el, L) {
 export const panel = {
   visa(k, L, API) {
     const el = document.getElementById('innehall'); el.replaceChildren(); malar = null; bubbla.hidden = true; if (k.text) el.append(E('p', {}, k.text));
-    if (k.vaxla) { const g = E('div', { class: 'val', role: 'group', 'aria-label': 'Rum', style: 'margin-top:12px' }); k.vaxla.forEach(([n, v, b]) => g.append(E('button', { 'aria-pressed': L.bild === b, onclick: () => L.bild !== b && API.vy(v, b) }, n))); el.append(g); }
+    if (k.vaxla) { const g = E('div', { class: 'val', role: 'group', 'aria-label': 'Välj bild', style: 'margin-top:12px' }); k.vaxla.forEach(([n, v, b]) => g.append(E('button', { 'aria-pressed': L.bild === b, onclick: () => L.bild !== b && API.vy(v, b) }, n))); el.append(g); }
     ({ solen, planen, farger, nasta })[k.panel]?.(el, L, API);
   }, tid(L) { malar?.(L); },
 };

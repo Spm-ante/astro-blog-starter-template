@@ -40,11 +40,14 @@ def planar(P, n, grain=None, off=(0, 0)):
 # ---- chamfered box: 24 verts, normals continuous over the chamfer so edges catch light
 _S = np.array([[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], float)
 _FACES = [((0, 3, 2, 1), 2, -1), ((4, 5, 6, 7), 2, 1), ((0, 1, 5, 4), 1, -1), ((1, 2, 6, 5), 0, 1), ((2, 3, 7, 6), 1, 1), ((3, 0, 4, 7), 0, -1)]
+NBOX = [0]
 def box(x, y, z, m, b=0.003, grain=None, world=False, skip=()):
     x, y, z = sorted(x), sorted(y), sorted(z); lo = np.array([x[0], y[0], z[0]], float); hi = np.array([x[1], y[1], z[1]], float); d = hi - lo
     if d.min() < 1e-5: return
     if WEB[0] and b < .005: b = 0.0
-    b = min(b, d.min() * 0.32); c, h = (lo + hi) / 2, d / 2; g = grain or 'xyz'[int(np.argmax(d))]; off = (0, 0) if world else rng.random(2) * 7
+    b = min(b, d.min() * 0.32); c, h = (lo + hi) / 2, d / 2
+    if TAT > 1: NBOX[0] += 1; h = h + .00005 * (NBOX[0] * 7 % 11)   # photographs: up to half a millimetre apart, so two boards never share a plane (that turns black)
+    g = grain or 'xyz'[int(np.argmax(d))]; off = (0, 0) if world else rng.random(2) * 7
     V, N, U, F, idx = [], [], [], [], {}
     for fi, (q, ax, sg) in enumerate(_FACES):
         if fi in skip: continue
