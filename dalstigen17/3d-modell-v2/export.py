@@ -3,7 +3,7 @@ from lib import *; import prep, furn, site_, mats, json, os, sys
 from PIL import Image
 B, O = 'bake', 'web/data'; os.makedirs(O, exist_ok=True); os.makedirs('web/raw', exist_ok=True); SN = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5']; W, H, VW, VH, nv = np.load(f'{B}/meta.npy').astype(int); have = [s for s in SN if os.path.exists(f'{B}/{s}_vx.npy') and os.path.exists(f'{B}/{s}_lm.npy') and np.load(f'{B}/{s}_vx.npy', mmap_mode='r').shape[0] == nv]; pick = lambda s, k: np.load(f"{B}/{s if s in have else have[-1]}_{k}.npy"); print('sets', have)
 prep.model(); charts, vtx, h = prep.split(); assert h == H and sum(len(q['V']) for q in vtx) == nv, (h, H, nv)
-lumw = np.array([.2126, .7152, .0722]); LM = [pick(s, 'lm') for s in SN]; RAW = [pick(s, 'lm_raw') for s in SN]; VX = [np.nan_to_num(pick(s, 'vx')) for s in SN]
+lumw = np.array([.2126, .7152, .0722]); L2 = lambda s: (lambda q: np.load(q) if os.path.exists(q) and os.path.getmtime(q) > os.path.getmtime(q.replace('_lm2', '_lm_raw')) else pick(s, 'lm'))(f"{B}/{s if s in have else have[-1]}_lm2.npy"); LM = [L2(s).reshape(H, W, 3) for s in SN]; RAW = [pick(s, 'lm_raw') for s in SN]; VX = [np.nan_to_num(pick(s, 'vx')) for s in SN]
 # ---- lightmaps: per chart keep / cull, dilate, encode sqrt(E / R)
 tot = sum(r.sum(-1) for r in RAW); mask = np.zeros((H, W), bool); keep = []
 for c in charts:
@@ -30,11 +30,55 @@ VT = np.stack(VX, 1); lum = VT @ lumw; tint = [(VT[:, k][lum[:, k] < 50].mean(0)
 rel = VT / (np.array(tint)[None] * 1.0); num = rel.sum(1); L_ = np.maximum(num @ lumw, 1e-6)
 # ---- remove sampling noise: average with near neighbours on the same kind of surface; colour over a wider reach
 from scipy.spatial import cKDTree
+flip = []; TURN = {'porcelain', 'oak', 'pine', 'red', 'green', 'brass'}
+for q in vtx:
+    fl = np.zeros(len(q['V']), bool)
+    if q['m'] in TURN and q['l'] != 'X':
+        V, F = q['V'], q['F']; _, iv = np.unique(np.round(V, 4), axis=0, return_inverse=True); iv = iv.reshape(-1); c = prep.comps(iv[F], iv.max() + 1); P = V[F]; k = c.max() + 1; n_ = np.maximum(1, np.bincount(c, minlength=k)); cen = np.stack([np.bincount(c, P.mean(1)[:, i], k) / n_ for i in range(3)], 1); Q = P - cen[c][:, None]; vol = np.bincount(c, np.einsum('ij,ij->i', Q[:, 0], np.cross(Q[:, 1], Q[:, 2])) / 6, k); ar = np.bincount(c, np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) / 2, k); b = (vol < -.002 * ar ** 1.5) & (ar > .02)
+        if b.any(): f = b[c]; F = F.copy(); F[f] = F[f][:, ::-1]; fl[np.unique(F[f])] = True; q['F'] = F; q['N'] = np.where(fl[:, None], -q['N'], q['N']); print('turned', q['l'], q['m'], int(b.sum()))
+    flip.append(fl)
+flip = np.concatenate(flip)
 PV_ = np.concatenate([q['V'] for q in vtx]); NV_ = np.nan_to_num(np.concatenate([q['N'] for q in vtx])); NV_ /= np.linalg.norm(NV_, axis=1, keepdims=True) + 1e-9; skip = np.concatenate([np.full(len(q['V']), q['l'] == 'SITE' or q['m'] in prep.NOLIGHT) for q in vtx]); act = np.nonzero(~skip)[0]; tr = cKDTree(PV_[act]); dd, ii = tr.query(PV_[act], k=20, workers=2, distance_upper_bound=.30); ok = np.isfinite(dd); ii = np.where(ok, ii, 0); al = np.clip(np.einsum('ijk,ik->ij', NV_[act][ii], NV_[act]) - .55, 0, 1) * ok; lv = lum[act]; seen_ = (lv.sum(1) > 1e-6)
 wl = al * np.exp(-(dd / .05) ** 2) * seen_[ii]; wl = np.where(ok, wl, 0); s_ = wl.sum(1); lum[act] = np.where(s_[:, None] > 1e-3, np.einsum('ij,ijk->ik', wl, lv[ii]) / np.maximum(s_, 1e-9)[:, None], lv)
 for _ in range(3): na = num[act]; wc = np.where(ok, al * np.exp(-(dd / .16) ** 2), 0); s_ = wc.sum(1); num[act] = np.where(s_[:, None] > 1e-3, np.einsum('ij,ijk->ik', wc, na[ii]) / np.maximum(s_, 1e-9)[:, None], na)
+
+fi = np.nonzero(flip)[0]
+if len(fi):
+    ok_ = act[(~flip[act]) & (lum[act].sum(1) > 1e-6)]; t2 = cKDTree(PV_[ok_]); d2, i2 = t2.query(PV_[fi], k=400, distance_upper_bound=1.6); g2 = np.isfinite(d2); i2 = np.where(g2, i2, 0); w2 = np.exp(-(np.where(g2, d2, 9) / .5) ** 2) * (np.clip(np.einsum('ijk,ik->ij', NV_[ok_][i2], NV_[fi]), 0, 1) ** 2 + 1e-3) * g2; w2 /= w2.sum(1, keepdims=True) + 1e-9; lum[fi] = .8 * np.exp(np.einsum('ij,ijk->ik', w2, np.log(np.maximum(lum[ok_][i2], 1e-5)))); num[fi] = np.einsum('ij,ijk->ik', w2, num[ok_][i2])
+# 2. narrow wall strips between two pieces: take the light of the wall beside them
+grp = {}
+for c, k_ in zip(charts, keep): k_ and grp.setdefault((c['l'], c['m']), []).append(c)
+o1 = 0; LMs = [L.reshape(H, W, 3) for L in LM]; LS = sum(LMs); cnt_ = 0
+for q in vtx:
+    n = len(q['V']); cs = grp.get((q['l'], q['m'])) if q['m'] in ('lime', 'sage_parl', 'pink_parl', 'green_parl', 'ochreint_parl', 'ceilp') else None
+    if cs and q['l'] != 'SITE':
+        best = np.full(n, 1e9)
+        for c in cs:
+            nn = np.asarray(c['n'], float); s1 = (np.asarray(NV_[o1:o1 + n]) @ nn > .99) & (np.abs(q['V'] @ nn - c['d']) < .004)
+            if not s1.any(): continue
+            a, b = q['V'] @ np.asarray(c['e1'], float), q['V'] @ np.asarray(c['e2'], float); ca, cb = np.clip(a, c['a0'] + .03, max(c['a0'] + .03, c['a1'] - .03)), np.clip(b, c['b0'] + .03, max(c['b0'] + .03, c['b1'] - .03)); d_ = np.hypot(a - ca, b - cb); j = np.nonzero(s1 & (d_ < .14) & (d_ < best))[0]
+            if not len(j): continue
+            x = c['x'] + np.round((ca[j] - c['a0']) / max(1e-6, c['a1'] - c['a0']) * (c['pw'] - 1)).astype(int); y = c['y'] + np.round((cb[j] - c['b0']) / max(1e-6, c['b1'] - c['b0']) * (c['ph'] - 1)).astype(int); v_ = np.stack([L[y, x] @ lumw for L in LMs], 1); g_ = v_.sum(1) > 1e-6; j, x, y, v_ = j[g_], x[g_], y[g_], v_[g_]; best[j] = d_[j]; lum[o1 + j] = v_; num[o1 + j] = v_.sum(1)[:, None] * np.median(num[act] / np.maximum(num[act] @ lumw, 1e-6)[:, None], 0); cnt_ += len(j)
+    o1 += n
+print('strip vertices', cnt_)
 L_ = np.maximum(num @ lumw, 1e-6); chroma = num / L_[:, None]; mu = np.median(chroma[act], 0); kc = np.clip(L_ / (np.percentile(L_[act], 25) + 1e-9), 0, 1)[:, None]; chroma = mu + (chroma - mu) * (.25 + .6 * kc); chroma = np.clip(chroma, .25, 2.4); chroma /= (chroma @ lumw)[:, None]; o0 = 0; man = dict(meshes=[], lm=dict(w=int(W), h=int(H), tint=np.round(lt, 4).tolist(), rutor=rects), vx=dict(r=RV, tint=np.round(tint, 4).tolist()), inst={}); fid = 0; ntri = [0, 0]
 hx = lambda h: [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]; EXTRA = dict(barr=dict(c=hx('4F6A46'), t='barr', al=1, leaf=1, r=.75), tall=dict(c=hx('5E7650'), t='tall', al=1, leaf=1, r=.75), blad=dict(c=hx('93AE5C'), t='blad', al=1, leaf=1, r=.6), bladg=dict(c=hx('A5B05C'), t='blad', al=1, leaf=1, r=.6))
+def cut(c):
+    if not (c['V'][:, 1].min() > 4.2 and c['V'][:, 0].min() > 2.6 and c['V'][:, 0].max() < 6.4): return c
+    A = np.concatenate([c['V'], c['N'], c['U'], c['uv']], 1); out = []
+    def half(p, k, v, s):   # keep s * (p[k] - v) >= 0
+        r = []
+        for i in range(len(p)):
+            a, b = p[i], p[(i + 1) % len(p)]; da, db = s * (a[k] - v), s * (b[k] - v)
+            if da >= 0: r.append(a)
+            if da * db < 0: r.append(a + (b - a) * da / (da - db))
+        return r
+    for f in c['F']:
+        p = list(A[f])
+        for q in (half(p, 1, 5.46, 1), half(half(p, 1, 5.46, -1), 2, 2.46, 1)):
+            for i in range(1, len(q) - 1): out.append((q[0], q[i], q[i + 1]))
+    if not out: out = [(A[0], A[0], A[0])]
+    B_ = np.array(out).reshape(-1, A.shape[1]); d = dict(c); d.update(V=B_[:, :3], N=B_[:, 3:6], U=B_[:, 6:6 + c['U'].shape[1]], uv=B_[:, -2:], F=np.arange(len(B_)).reshape(-1, 3)); return d
 def put(name, a): global fid; fn = f'web/raw/{fid}.bin'; fid += 1; np.ascontiguousarray(a).tofile(fn); return [fn, str(a.dtype), int(a.shape[1]) if a.ndim > 1 else 1]
 def group(l, m, kind, V, N, U, F, **k):
     s = (1, 1) if m in EXTRA else mats.get(m).get('s'); U = U / np.array(s) if s else U * 0; U = U - np.round(U.mean(0)); assert np.abs(U).max() < 63 or l == 'SITE' or not s, (l, m, np.abs(U).max()); far = l == 'SITE' and m in ('grass', 'forest') or kind == 'inst'; n = np.nan_to_num(N); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; n[np.linalg.norm(n, axis=1) < .5] = [0, 0, 1]; yup = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1).astype(np.float32); e = dict(layer=l, mat=m, kind=kind, far=far, pos=put('p', yup(V)), nor=put('n', yup(n)), idx=put('i', F.astype(np.uint32)))
@@ -44,6 +88,7 @@ bych = {}
 for c, k in zip(charts, keep): ntri[1] += len(c['F']); k and bych.setdefault((c['l'], c['m']), []).append(c)
 for (l, m), cs in bych.items():
     k = 0; P = [[], [], [], [], []]
+    if l == 'R_old': cs = [cut(c) for c in cs]
     for c in cs: x = (c['x'] + .5 + c['uv'][:, 0] * (c['pw'] - 1)) / W; y = (c['y'] + .5 + c['uv'][:, 1] * (c['ph'] - 1)) / H; [p.append(q) for p, q in zip(P, (c['V'], c['N'], c['U'], np.stack([x, 1 - y], 1), c['F'] + k))]; k += len(c['V'])
     V, N, U, L2, F = map(np.concatenate, P); group(l, m, 'lm', V, N, U, F, uv1=(L2 * 65535).round().astype(np.uint16))
 for q in vtx:

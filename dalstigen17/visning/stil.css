@@ -67,10 +67,11 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; } td, th { padd
 details { margin-top: 12px; font-size: 15px; } summary { cursor: pointer; color: var(--text2); }
 .prover { display: flex; flex-wrap: wrap; gap: 8px; } .prover button { display: flex; align-items: center; gap: 8px; border-radius: 6px; background: var(--yta2); padding: 6px 10px 6px 6px; font-size: 14px; } .prover i { width: 26px; height: 26px; border-radius: 4px; border: 1px solid rgb(0 0 0 / .15); } .prover button[aria-pressed="true"] { background: var(--knapp); color: var(--knapptext); }
 ol, ul { padding-left: 20px; } li { margin: 5px 0; }
+body.gar #kort { display: none; }
 @media (max-width: 760px) {
   body { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
   #kort, #kort.bred { grid-area: 2 / 1; margin: 0; width: 100%; border-radius: 0; max-height: 46dvh; padding: 16px 16px 12px; } #kapitel { grid-area: 3 / 1; }
   h1 { font-size: 26px; margin-bottom: 6px; } .blad { margin: 6px -16px -12px; padding: 8px 16px 12px; bottom: -12px; } #verktyg { margin: 10px; flex-wrap: wrap; justify-content: end; } #verktyg button { padding: 8px 11px; font-size: 14px; } #stor { display: none; } #ljus { margin: 60px 10px 0; } #laddar { left: 12px; right: 12px; bottom: 12px; width: auto; } #tips { top: 60px; }
-  .strip { grid-template-columns: 112px minmax(0, 1fr); font-size: 13px; } body.gar #kort { display: none; } #etiketter span { font-size: 12px; padding: 2px 5px; }
+  .strip { grid-template-columns: 112px minmax(0, 1fr); font-size: 13px; } #etiketter span { font-size: 12px; padding: 2px 5px; }
 }
 @media (prefers-reduced-motion: reduce) { #still { transition: none; } }

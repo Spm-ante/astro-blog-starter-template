@@ -206,7 +206,7 @@ def veranda():
     with layer('R_old'):
         VE, ZR, XM = 2.33, 2.33 + 1.55 * T35, 4.5
         for s in (-1, 1):
-            xe = XM + s * 1.62; ze = ZR - 1.62 * T35; prism([(xe, ze), (XM, ZR), (XM, ZR - 0.09), (xe, ze - 0.09)], 'y', 4.3, 6.98, 'soffit', grain='y')
+            xe = XM + s * 1.62; ze = ZR - 1.62 * T35; prism([(xe, ze), (XM, ZR), (XM, ZR - 0.09), (xe, ze - 0.09)], 'y', 4.3 if WEB[0] else 5.46, 6.98, 'soffit', grain='y')
             with at(XM, 0, 0, rz=90 * s): tilesheet(*( (-6.98, -4.3) if s < 0 else (4.3, 6.98)), (-1.62, ze), (0, ZR), 'clay') if False else None
             # tile field: rotate the local frame so that tiles run along y
             with at(XM, 0, 0, rz=90): tilesheet(4.3, 6.98, (-s * 1.62, ze), (0, ZR), 'clay')

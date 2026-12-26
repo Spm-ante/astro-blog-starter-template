@@ -13,7 +13,13 @@ Hela huset, möblerna och tomten byggs av kod. Alla bilder, 3D-vyn, solstudien o
 | `scene.py`, `r.py` | Blender-scen och stillbilder: `r.py B H SAMPLES prefix vyer` |
 | `sun.py` | solstudie för Resarö och mängder ur modellen |
 | `prep.py`, `bake.py` | räknar ljuset i varje rum för fem tider på dygnet samt lampor |
+| `lmfix.py S0,S1,…` | jämnar ut ljuset över hela väggar efter `bake.py` |
+| `kvist.py`, `sky.py` | kvistar till träden och himlen i webbvyn |
 | `nav.py`, `navcheck.py` | var man kan gå, trappan och snittade väggar i planvyn |
 | `export.py`, `web/build.mjs` | packar modellen för webbsidan |
+| `stills.py`, `web/stills.mjs` | stillbilder med samma kamera och ljus som kapitlen på sidan |
+| `web/prov.mjs`, `web/klick.mjs`, `web/vagtest.mjs` | testar sidan: bilder av varje kapitel, klick och gång |
+
+Själva sidan ligger i `../visning/`.
 
 Kräver Python 3.13 med `bpy`, `numpy`, `pillow`, `scipy`, `pyoidn` och Node med paketen i `web/package.json`.

@@ -17,7 +17,7 @@ export const KAPITEL = [
   { id: 'nasta-steg', flik: 'Nästa steg', rubrik: 'Siffror och nästa steg', panel: 'nasta', vy: { p: [-16.0, -5.5, 2.6], m: [4.0, -3.2], f: 30, s: .06 }, dag: 'sep', tid: 17 },
 ];
 // exponering uppmätt i stillbilderna: zon -> (solriktning, solhöjd, steg)
-export const EXP = { kok: [258, 26, -.55], gamla: [258, 26, -.3], vinter: [265, 30, -2.5], vardag: [258, 26, -.35], hall: [262, 30, -.15], tvatt: [262, 30, .1], sovrum: [245, 26, -.4], barn1: [285, 20, -.2], barn2: [290, 20, .25], uhall: [262, 30, .1], dusch: [110, 25, .2], ute: [285, 14, -3.6] };
+export const EXP = { kok: [258, 26, -.55], gamla: [258, 26, -.3], vinter: [265, 30, -2.5], vardag: [258, 26, -.5], hall: [262, 30, -.15], tvatt: [262, 30, .1], sovrum: [245, 26, -.4], barn1: [285, 20, -.2], barn2: [290, 20, .95], uhall: [262, 30, .1], dusch: [110, 25, 1.25], ute: [285, 14, -3.6] };
 export const RUM = {
   g: [['Kök', 'ca 17 m²', 7.0, 2.6], ['Entré', '', 4.4, 4.6], ['Sovrum', 'befintligt', 1.3, 4.0], ['Vinterträdgård', 'ca 25 m²', 6.0, -2.9], ['Gård', 'ca 29 m²', .4, -3.0], ['Vardagsrum', 'ca 30 m²', 3.4, -9.2], ['Hall', '', 7.2, -8.4], ['Tvätt och teknik', 'ca 7 m²', 7.6, -11.0]],
   u: [['Sovrum', 'ca 12 m²', 3.4, -10.8], ['Barnrum 1', 'ca 8 m²', 2.2, -7.4], ['Barnrum 2', 'ca 9 m²', 5.2, -7.0], ['Dusch', 'ca 5 m²', 7.6, -11.3], ['Hall', 'ca 7 m²', 6.6, -9.4]],

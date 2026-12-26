@@ -35,7 +35,7 @@ function solen(el, L, API) {
 function planen(el, L, API) {
   const val = E('div', { class: 'val', role: 'group', 'aria-label': 'Våning' }), tab = E('div', { style: 'margin-top:12px' }), rita = v => { [...val.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); const u = v === 'u'; tab.replaceChildren(tabell(u ? [...RUM.u.map(r => [r[0], r[1]]), ['Nya huset, övre plan', 'ca 50 m²']] : [['Befintligt hus', 'ca 44 m²'], ['Nya huset, två plan', 'ca 99 m²'], ['Vinterträdgård', 'ca 25 m²'], ['Tillsammans', 'ca 168 m²']], true)); };
   for (const [v, n] of [['g', 'Entréplan'], ['u', 'Övervåning']]) val.append(E('button', { 'data-v': v, onclick: () => { rita(v); API.plan(v); } }, n));
-  el.append(val, tab, E('p', { class: 'dov', style: 'margin-top:12px' }, 'Rumshöjden är ca 2,5 m nere och 2,4 m uppe, öppet till nock i sovrummen. Dra i modellen för att luta och vrida den.'), E('label', { class: 'kryss' }, (() => { const c = E('input', { type: 'checkbox', checked: '' }); c.onchange = () => API.matt(c.checked); return c; })(), ' Visa mått')); rita('g');
+  el.append(val, tab, E('p', { class: 'dov', style: 'margin-top:12px' }, 'Rumshöjden är ca 2,5 m nere och 2,4 m uppe, öppet till nock i sovrummen. Klicka på ett rum för att ställa dig där. Dra i modellen för att luta och vrida den.'), E('label', { class: 'kryss' }, (() => { const c = E('input', { type: 'checkbox', checked: '' }); c.onchange = () => API.matt(c.checked); return c; })(), ' Visa mått')); rita('g');
 }
 function farger(el, L, API) {
   el.append(E('p', {}, 'Välj en kulör och se den i huset, i samma ljus. Ockra och salvia är det vi har ritat med hittills.')); for (const f of FARGER) {

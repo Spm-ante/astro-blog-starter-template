@@ -120,18 +120,25 @@ function placera() {
 }
 // ---------- inmatning ----------
 let drag = null, knip = null; const pek = new Map();
-duk.addEventListener('pointerdown', e => { if (!L.klar) return; spela(false); duk.setPointerCapture(e.pointerId); pek.set(e.pointerId, [e.clientX, e.clientY]); drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; if (pek.size === 2) { const [a, b] = [...pek.values()]; knip = Math.hypot(a[0] - b[0], a[1] - b[1]); } duk.classList.add('drar'); });
+duk.addEventListener('pointerdown', e => { if (!L.klar) return; spela(false); duk.setPointerCapture(e.pointerId); pek.set(e.pointerId, [e.clientX, e.clientY]); drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp }; if (pek.size === 2) { const [a, b] = [...pek.values()]; knip = Math.hypot(a[0] - b[0], a[1] - b[1]); } duk.classList.add('drar'); });
 duk.addEventListener('pointermove', e => {
   if (!pek.has(e.pointerId) || !drag) return; pek.set(e.pointerId, [e.clientX, e.clientY]);
   if (pek.size === 2) { const [a, b] = [...pek.values()], n = Math.hypot(a[0] - b[0], a[1] - b[1]); if (L.lage === 'docka') { D.dist = klamp(D.dist * knip / n, 14, 60); placera(); } else K.f = klamp(K.f * n / knip, 14, 60); knip = n; ror(); return; }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY; if (L.lage === 'docka') { D.yaw -= dx * .3; D.pitch = klamp(D.pitch + dy * .25, 12, 89); placera(); } else { if (fard) { fard = null; fotHar(); } if (L.foto) fotoAv(); const v = 2 * Math.atan(Math.tan(cam.fov * Math.PI / 360)) / duk.clientHeight * 1.15; K.yaw -= dx * v; K.pitch = klamp(K.pitch + dy * v, -1.2, 1.2); } ror();
 });
-const slapp = e => { if (!pek.delete(e.pointerId)) return; duk.classList.remove('drar'); const d = drag; if (pek.size) { const p = [...pek.values()][0]; drag = { x: p[0], y: p[1], x0: 1e9, y0: 0 }; return; } drag = null; if (d && L.gar && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6 && performance.now() - d.t < 450) klick(e); };
+const slapp = e => { if (!pek.delete(e.pointerId)) return; duk.classList.remove('drar'); const d = drag; if (pek.size) { const p = [...pek.values()][0]; drag = { x: p[0], y: p[1], x0: 1e9, y0: 0 }; return; } drag = null; if (d && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6 && e.timeStamp - d.t < 450) { if (L.lage === 'docka') klickPlan(e); else if (L.gar || KAPITEL[L.nu].gang) klick(e); } };
 duk.addEventListener('pointerup', slapp); duk.addEventListener('pointercancel', slapp);
 duk.addEventListener('wheel', e => { if (!L.klar) return; e.preventDefault(); const q = Math.exp(klamp(e.deltaY, -120, 120) * .0012); if (L.lage === 'docka') { D.dist = klamp(D.dist * q, 14, 60); placera(); } else K.f = klamp(K.f / q, 14, 60); ror(); }, { passive: false });
 const straal = new THREE.Raycaster(); function klick(e) {
   const b = duk.getBoundingClientRect(); stallKamera(); straal.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); straal.near = .3; straal.far = 30; const t = straal.intersectObjects(Object.entries(S.lager).filter(([l]) => l !== 'TRAD').flatMap(([, m]) => m).filter(m => m.renderOrder !== 5), false)[0]; if (!t) return;
-  const m = G.golv(t.point.x, -t.point.z, t.point.y), w = m && G.vag(fot.l, fot.x, fot.y, m.l, m.x, m.y); if (!w) { tips('Dit går det inte att gå. Prova en annan punkt på golvet.'); return; } gavag = { w, s: 0 };
+  const m = G.golv(t.point.x, -t.point.z, t.point.y); if (!L.gar) { if (!m) return; gaSjalv(true); } const w = m && G.vag(fot.l, fot.x, fot.y, m.l, m.x, m.y); if (!w) { tips('Dit går det inte att gå. Prova en annan punkt på golvet.'); return; } gavag = { w, s: 0 };
+}
+// klick i planen: ställ dig i det rummet, vänd åt det håll där man ser längst
+function klickPlan(e) {
+  if (KAPITEL[L.nu].panel !== 'planen' || !L.plan) return; const b = duk.getBoundingClientRect(), uppe = L.plan.toLowerCase() === 'u', z = uppe ? S.man.vaning ?? 2.88 : 0; stallKamera(); straal.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam);
+  const o = straal.ray.origin, d = straal.ray.direction, t = (z - o.y) / d.y, m = G.golv(o.x + d.x * t, -(o.z + d.z * t), z); if (!m) return; let bast = 0, yaw = 0;
+  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; let s = 0; while (s < 9 && G.fri[m.l][G.ix(m.x + Math.sin(a) * (s + .1), m.y + Math.cos(a) * (s + .1))]) s += .1; if (s > bast) { bast = s; yaw = a; } }
+  E.frys(); L.lage = 'vy'; S.visaPlan(null); Object.assign(K, { x: m.x, y: m.y, z: G.hojd[m.l][G.ix(m.x, m.y)] + 1.6, yaw, pitch: -.04, f: 19, s: 0 }); exp = null; sattTid(); gaSjalv(true);
 }
 addEventListener('keydown', e => {
   if (e.target.matches('input, summary') || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { if (L.gar) gaSjalv(false); else ljus(false); return; }
@@ -156,7 +163,7 @@ const halton = (i, b) => { let f = 1, s = 0; while (i) { f /= b; s += f * (i % b
 function ruta(nu) {
   requestAnimationFrame(ruta); if (!L.klar) return; const dt = Math.min(.1, (nu - sist) / 1000 || .016); sist = nu;
   if (fard) { stegFard(dt); ror(); } if (tidMal) { const m = tidMal; m.t = Math.min(1, m.t + dt / m.T); L.tid = m.a + (m.b - m.a) * mjuk(m.t); if (m.t >= 1) { tidMal = null; sattTid(); } else if (bildNr % (liten ? 4 : 2) === 0) sattTid(true); } if (L.gar) stegGang(dt); if (L.spela) stegSpel(dt);
-  const e = Math.log(malExp(zonVid())); if (exp === null) exp = e; const d = e - exp; if (Math.abs(d) > .004) { exp += d * Math.min(1, dt * 2.6); if (Math.abs(d) < .02) exp = e; }
+  const zn = zonVid(), e = Math.log(malExp(zn)); S.U.uInne.value = /ute|vinter|docka/.test(zn) ? 1 : .1; if (exp === null) exp = e; const d = e - exp; if (Math.abs(d) > .004) { exp += d * Math.min(1, dt * 2.6); if (Math.abs(d) < .02) exp = e; }
   const still = E.n >= (liten ? 8 : 24), rorde = Math.abs(d) > .004 || E.fade > 0; if (E.fade > 0) E.fade = lugn.matches ? 0 : Math.max(0, E.fade - dt / .7);
   if (still && !rorde && !S.ko.length) return; if (S.ko.length && !fard && E.n > 1 && !drag) { S.probeSteg(); if (!S.ko.length) ror(); }
   if (!still) { stallKamera(E.n ? halton(E.n, 2) - .5 : 0, E.n ? halton(E.n, 3) - .5 : 0); E.rita(S.scene, cam, Math.exp(exp)); bildNr++; } else E.visa(Math.exp(exp));
