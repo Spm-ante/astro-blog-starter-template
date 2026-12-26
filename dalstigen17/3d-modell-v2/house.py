@@ -351,7 +351,7 @@ def new_house():
         # sloped board ceilings, open to the ridge in the bedrooms; flat over passage, stair and shower
         def slope(x0, x1, ya, yb): prism([(ya, ru(ya)), (yb, ru(yb)), (yb, ru(yb) + 0.03), (ya, ru(ya) + 0.03)], 'x', x0, x1, 'ceil', grain='x')
         slope(IX0, 3.85, IYA, yn0); slope(3.85, 5.85, IYA, ys0); slope(IX0, 4.85, yn1, RY); slope(IX0, 4.85, RY, IYB); slope(4.95, 8.1, ys1, RY); slope(4.95, 8.1, RY, IYB)
-        yf = RY - (ru(RY) - 5.28) / T32; slope(5.95, IX1, IYA, yf); plan((5.95, IX1), (yf, ys0), (5.28, 5.34), 'ceil', grain='x'); plan((3.9, 8.1), (ys1, yn0), (LOFT - 0.012, LOFT + 0.02), 'ceil', grain='x'); plan((8.1, IX1), (ys1, -6.7), (5.28, 5.34), 'ceil', grain='x')
+        yf = RY - (ru(RY) - 5.28) / T32; slope(5.95, IX1, IYA, yf); plan((5.95, IX1), (yf, ys0), (5.28, 5.34), 'ceil', grain='x'); plan((3.9, 8.1), (ys1, yn0), (LOFT - 0.012, LOFT + 0.02), 'ceil', grain='x'); plan((8.15, IX1), (ys1, -6.75), (5.28, 5.34), 'ceil', grain='x')
         box((IX0, 8.1), (RY - 0.08, RY + 0.08), (ru(RY) - 0.30, ru(RY) - 0.02), 'pine', b=0.008)
         # gable wall up to the ridge, inside
         prism([(IYA, HW), (IYB, HW), (IYB, ru(IYB) + 0.02), (2 * RY - yf, 5.32), (yf, 5.32), (IYA, ru(IYA) + 0.02)], 'x', IX1, IX1 + 0.03, 'lime', 'y')

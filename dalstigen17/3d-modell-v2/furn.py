@@ -178,8 +178,9 @@ def bed(x, y, rz, w, l, frame='oak', duvet='linen', sheetm='linenw', pil=('linen
             cx = (k - (np_ - 1) / 2) * (w / np_)
             with at(cx, -Y + .34, .49, rz=180, rx=38): rbox((-pw / 2, pw / 2), (0.0, .42), (-.05, .075), pil[0], r=.05, n=4, puff=.055, wr=.010, seed=k)
             with at(cx + .02, -Y + .54, .50, rz=180 + 3 * (1 - 2 * k), rx=26): rbox((-pw / 2, pw / 2), (0, .44), (-.045, .065), pil[1], r=.05, n=4, puff=.05, wr=.010, seed=k + 3)
-        drape(duvet, -X - .01, X + .01, -Y + .62, Y + .012,   .515, drop, drop, 0, drop * .8, wr=.019, r=.06, n=52, seed=x); tube(duvet, [(-X + .02, -Y + .64, .515), (0, -Y + .635, .53), (X - .02, -Y + .64, .515)], .028, 10)
-        if throw: drape(throw, -X - .035, X + .035, Y - .78, Y - .20, .572, drop + .02, drop + .02, 0, 0, wr=.010, r=.085, n=40, seed=y)
+        o = .06 if w < 1.2 else .01   # a single duvet hangs clear outside the side rails
+        drape(duvet, -X - o, X + o, -Y + .62, Y + (.065 if w < 1.2 else .012),   .515, drop, drop, 0, drop * .8, wr=.019, r=.06, n=52, seed=x); tube(duvet, [(-X + .02, -Y + .64, .515), (0, -Y + .635, .53), (X - .02, -Y + .64, .515)], .028, 10)
+        if throw: drape(throw, -X - o - .025, X + o + .025, Y - .78, Y - .20, .572, drop + .02, drop + .02, 0, 0, wr=.010, r=.085, n=40, seed=y)
 def nightstand(x, y, rz, z, m='oak', w=.42):
     with at(x, y, z, rz=rz): d = .34; box((0, w), (0, d), (.14, .50), m); box((-.01, w + .01), (-.012, d), (.50, .522), m, b=.005); front(.01, w - .01, .33, .49, m, 'knob', bead=False); [box((a, a + .035), (b, b + .035), (0, .14), m) for a in (.01, w - .045) for b in (.01, d - .045)]; box((.03, w - .03), (-.002, .02), (.16, .31), 'poche', b=0)
 def wardrobe(x, y, rz, z, w, h, d, m, n, corn=True):
@@ -411,7 +412,7 @@ def upstairs():
     with at(1.11, 0, Z, rz=90): roman(-7.75, -6.65, .75, 2.05, .24)
     pelargon(2.88, -5.68, Z + .774, .055, .09, .9, 'petalp')
     # child 1: loft over the passage, ladder, red chest, desk by the wide window, cupboard above the stair
-    bed(7.62, -8.12, 0, .90, 1.98, 'pine', 'check_red', pil=('linenw', 'check_red'), z=Z, head=.80, drop=.24); lo, hi, yf = 5.20, 5.34, -8.05
+    bed(7.62, -8.12, 0, .90, 1.98, 'pine', 'check_red', pil=('linenw', 'check_red'), z=Z, head=.80, drop=.22); lo, hi, yf = 5.20, 5.34, -8.05
     box((4.95, 8.1), (-10.35, yf), (hi - .028, hi), 'pine', b=0, world=True); [box((4.95, 8.1), (a, a + .06), (lo + .012, hi - .028), 'pine') for a in (-9.18, -8.80, -8.42)]; box((4.95, 8.1), (yf, yf + .04), (lo - .02, hi + .02), 'pine', b=.006); plan_('ceil', 4.95, 8.1, -9.2, yf, lo - .012, lo)
     rbox((5.02, 7.00), (-9.62, -8.72), (hi + .002, hi + .15), 'linenw', r=.04, n=3, puff=.004); drape('linenochre', 5.45, 7.01, -9.62, -8.72, hi + .165, .10, .10, .10, .10, wr=.02, r=.04, n=40, seed=3); pillow(5.24, -9.17, hi + .2, .40, .60, 'linenw', 8, 90)
     gap = (6.02, 6.70)
@@ -427,9 +428,9 @@ def upstairs():
     with at(0, -5.81, Z): roman(5.6, 7.1, .75, 1.85, .20)
     with at(8.1, 0, Z, rz=-90): picture(7.55, 1.42, .36, .48, 'oak', 1)
     with at(4.95, 0, Z, rz=90): box((-8.34, -7.50), (-.18, 0), (1.42, 1.448), 'pine', b=.004); [prism([(0, 1.42), (-.16, 1.42), (0, 1.28)], 'x', a, a + .02, 'ochreint') for a in (-8.24, -7.62)]; books(-8.30, -7.85, -.17, 1.448, .24, .16, fill=.95); ball('art2', -7.66, -.10, 1.49, .045)
-    lantern(7.05, -6.95, Z + 1.98, .19, ru(-6.95), group='b1')
+    lantern(6.90, -7.32, Z + 1.98, .19, ru(-7.32), group='b1')
     # child 2: bed in the arched nook, desk by the south window, sage wardrobe
-    bed(4.80, -11.49, 90, .90, 1.98, 'sage', 'linen', pil=('linensage', 'linenw'), throw='check_green', z=Z, head=.92, drop=.24)
+    bed(4.80, -11.49, 90, .90, 1.98, 'sage', 'linen', pil=('linensage', 'linenw'), throw='check_green', z=Z, head=.92, drop=.22)
     with at(5.85, 0, Z, rz=-90): sconce(10.86, 1.30, group='b2')
     with at(0, -10.45, Z): box((4.40, 5.70), (-.18, 0), (1.42, 1.448), 'pine', b=.004); [prism([(0, 1.42), (-.14, 1.42), (0, 1.28)], 'x', a, a + .02, 'sage') for a in (4.55, 5.53)]; books(4.45, 5.20, -.17, 1.448, .24, .15, fill=.95); vase('ceramico', 5.36, -.09, 1.448, .05, .14); ball('art2', 5.55, -.09, 1.49, .045)
     table(2.42, 3.72, -11.96, -11.36, .73, 'pine', top=.028, leg=.045, apron=.07, z=Z); pinnstol(3.02, -11.02, 184, 'red', Z); cup('ceramic', 2.72, -11.72, Z + .73, .045, .10); tablelamp(3.50, -11.76, Z + .73, 1.05, 'ceramicg', 'b2'); bookstack(3.10, -11.74, Z + .73, 2, 5); rug(1.75, 3.55, -10.88, -10.05, 'rug_green', Z, 'x'); wardrobe(1.13, -9.885, 0, Z, 1.80, 2.10, .585, 'sage', 3); lantern(2.30, -10.75, Z + 2.02, .20, ru(-10.75), group='b2')

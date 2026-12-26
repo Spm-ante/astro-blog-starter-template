@@ -10,7 +10,7 @@ const SOLTEXT = {
   jun: 'Gården har sol på förmiddagen, skugga av nya huset mitt på dagen och full sol från halv fem till halv tio. Vinterträdgården ligger i skugga mellan halv tre och fem, när det är som varmast.',
   sep: 'Vinterträdgården får sin sol före lunch. Gården får den från klockan tre till solnedgången.',
   mar: 'Som i september, men med vintertid: vinterträdgården före lunch, gården från klockan två till solnedgången.',
-  dec: 'Solen når bara sju grader över horisonten. Vinterträdgården får förmiddagssol och släpper den vidare till köket. Gården får en knapp timme.',
+  dec: 'Solen når bara sju grader över horisonten. Vinterträdgården får förmiddagssol och släpper den vidare till köket. Gården får drygt en halvtimme.',
 };
 let studie = null, malar = null; const hamta = () => studie ??= fetch('data/solstudie.json').then(r => r.json());
 const bubbla = E('div', { id: 'pratbubbla', hidden: '' }); document.body.append(bubbla);

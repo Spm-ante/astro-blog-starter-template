@@ -119,6 +119,29 @@ for q in vtx:
             x = c['x'] + np.round((ca[j] - c['a0']) / max(1e-6, c['a1'] - c['a0']) * (c['pw'] - 1)).astype(int); y = c['y'] + np.round((cb[j] - c['b0']) / max(1e-6, c['b1'] - c['b0']) * (c['ph'] - 1)).astype(int); v_ = np.stack([L[y, x] @ lumw for L in LMs], 1); g_ = v_.sum(1) > 1e-6; j, x, y, v_ = j[g_], x[g_], y[g_], v_[g_]; best[j] = d_[j]; lum[o1 + j] = v_; num[o1 + j] = v_.sum(1)[:, None] * np.median(num[act] / np.maximum(num[act] @ lumw, 1e-6)[:, None], 0); cnt_ += len(j)
     o1 += n
 print('strip vertices', cnt_)
+# painted flat pieces too narrow for a chart (strips over an arch, trims, door frames): one smooth light over all pieces in the same plane, and no dark ends where they run in behind something
+PNT = ('lime', 'ceil', 'trimw', 'sage', 'pink', 'green', 'ochreint', 'nblue'); WHT = ('lime', 'ceil', 'trimw'); o1 = 0; key_ = {}
+for q in vtx:
+    n = len(q['V'])
+    if q['l'] != 'SITE' and q['m'].startswith(PNT): j = np.arange(o1, o1 + n); [key_.setdefault((q['l'], q['m'], *kk), []).append(i) for i, kk in zip(j, np.c_[np.round(NV_[j] * 20), np.round(np.einsum('ij,ij->i', NV_[j], q['V']) / .004)].astype(int).tolist())]
+    o1 += n
+np_ = 0; hid0 = np.zeros(len(lum), bool)
+for ids in key_.values():
+    if len(ids) < 3: continue
+    ids = np.array(ids); hid0[ids] = lum[ids].sum(1) < 1e-6; see = lum[ids].sum(1) > 2e-4
+    if not see.any(): continue
+    d_, i_ = cKDTree(PV_[ids[see]]).query(PV_[ids], k=min(90, int(see.sum())), distance_upper_bound=.6)
+    if d_.ndim == 1: d_, i_ = d_[:, None], i_[:, None]
+    g_ = np.isfinite(d_); w_ = np.where(g_, np.exp(-(np.where(g_, d_, 9) / .15) ** 2) + 1e-7, 0); t_ = w_.sum(1); h_ = t_ > 0; w_ = w_[h_] / t_[h_][:, None]; i_ = np.where(g_, i_, 0)[h_]; sl_, sn_ = lum[ids[see]], num[ids[see]]; lum[ids[h_]] = np.einsum('ij,ijk->ik', w_, sl_[i_]); num[ids[h_]] = np.einsum('ij,ijk->ik', w_, sn_[i_]); np_ += int(h_.sum())
+print('painted pieces smoothed', np_)
+# colour of the light on white pieces: from the white walls and ceilings around them, too few samples of their own
+pc_, cc_, pn_, pl_ = [], [], [], []
+for c, k_ in zip(charts, keep):
+    if not k_ or c['l'] == 'SITE' or not c['m'].startswith(WHT): continue
+    na_, nb_ = max(1, int((c['a1'] - c['a0']) / .3)), max(1, int((c['b1'] - c['b0']) / .3))
+    for a in (np.arange(na_) + .5) / na_:
+        for b in (np.arange(nb_) + .5) / nb_: pc_.append(np.asarray(c['e1']) * (c['a0'] + a * (c['a1'] - c['a0'])) + np.asarray(c['e2']) * (c['b0'] + b * (c['b1'] - c['b0'])) + np.asarray(c['n']) * (c['d'] + .05)); pn_.append(np.asarray(c['n'], float)); cc_.append(Cc[c['y'] + min(c['ph'] - 1, int(b * c['ph'])), c['x'] + min(c['pw'] - 1, int(a * c['pw']))]); pl_.append(cl[c['y'] + min(c['ph'] - 1, int(b * c['ph'])), c['x'] + min(c['pw'] - 1, int(a * c['pw']))])
+wh_ = np.nonzero(np.concatenate([np.full(len(q['V']), q['l'] != 'SITE' and q['m'].startswith(WHT)) for q in vtx]))[0]; pc_, pn_ = np.array(pc_), np.array(pn_); d_, i_ = cKDTree(pc_).query(PV_[wh_] + NV_[wh_] * .05, k=80); r_ = pc_[i_] - PV_[wh_][:, None]; fr_ = (np.einsum('ijk,ik->ij', r_, NV_[wh_]) > -.02) & (np.einsum('ijk,ijk->ij', r_, pn_[i_]) < .08); w_ = (np.exp(-(d_ / .5) ** 2) + 1e-5) * np.where(fr_, 1, 1e-6) * np.clip(np.array(pl_)[i_] / (.3 * np.median(pl_)), 1e-4, 1) ** 2; w_ /= w_.sum(1, keepdims=True); ck_ = np.einsum('ij,ijk->ik', w_, np.array(cc_)[i_]); Lw_ = np.maximum(num[wh_] @ lumw, 1e-6)[:, None]; num[wh_] = Lw_ * (.2 * num[wh_] / Lw_ + .8 * ck_)
 # cloth lying on cloth got black patches where the two layers touch: lift them to the light around them
 CL = ('throw', 'linen', 'check', 'curtain'); cl_ = np.concatenate([np.full(len(q['V']), q['l'] != 'SITE' and q['m'].startswith(CL)) for q in vtx]); ci = np.nonzero(cl_ & (NV_[:, 2] > .1))[0]; tc = cKDTree(PV_[ci]); d3, i3 = tc.query(PV_[ci], k=120, distance_upper_bound=.35); g3 = np.isfinite(d3); i3 = np.where(g3, i3, 0); g3 &= np.einsum('ijk,ik->ij', NV_[ci][i3], NV_[ci]) > .6; lc = lum[ci]; g3 &= lc[i3].sum(-1) > 1e-6
 for s_ in range(6): T_ = np.nanpercentile(np.where(g3, lc[..., s_][i3], np.nan), 60, axis=1); lum[ci, s_] = np.maximum(lc[:, s_], .75 * np.nan_to_num(T_))
@@ -153,7 +176,7 @@ for (l, m), cs in bych.items():
     for c in cs: x = (c['x'] + .5 + c['uv'][:, 0] * (c['pw'] - 1)) / W; y = (c['y'] + .5 + c['uv'][:, 1] * (c['ph'] - 1)) / H; [p.append(q) for p, q in zip(P, (c['V'], c['N'], c['U'], np.stack([x, 1 - y], 1), c['F'] + k))]; k += len(c['V'])
     V, N, U, L2, F = map(np.concatenate, P); group(l, m, 'lm', V, N, U, F, uv1=(L2 * 65535).round().astype(np.uint16))
 for q in vtx:
-    n = len(q['V']); sl = slice(o0, o0 + n); o0 += n; F = q['F']; ntri[1] += len(F); g = q['m'] in prep.NOLIGHT; l = lum[sl].copy(); ch = chroma[sl]; hid = l.sum(1) < 1e-6; mark = q['l'] == 'SITE' and q['m'] in ('grass', 'forest', 'granite', 'soil'); F = F if g or mark else F[~hid[F].all(1)]
+    n = len(q['V']); sl = slice(o0, o0 + n); o0 += n; F = q['F']; ntri[1] += len(F); g = q['m'] in prep.NOLIGHT; l = lum[sl].copy(); ch = chroma[sl]; hid = l.sum(1) < 1e-6; mark = q['l'] == 'SITE' and q['m'] in ('grass', 'forest', 'granite', 'soil'); F = F if g or mark else F[~(hid | hid0[sl])[F].all(1)]
     if not len(F): continue
     E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); 
     if q['m'] not in prep.LEAF:
