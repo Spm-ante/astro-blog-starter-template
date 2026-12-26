@@ -67,7 +67,7 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; } td, th { padd
 details { margin-top: 12px; font-size: 15px; } summary { cursor: pointer; color: var(--text2); }
 .prover { display: flex; flex-wrap: wrap; gap: 8px; } .prover button { display: flex; align-items: center; gap: 8px; border-radius: 6px; background: var(--yta2); padding: 6px 10px 6px 6px; font-size: 14px; } .prover i { width: 26px; height: 26px; border-radius: 4px; border: 1px solid rgb(0 0 0 / .15); } .prover button[aria-pressed="true"] { background: var(--knapp); color: var(--knapptext); }
 ol, ul { padding-left: 20px; } li { margin: 5px 0; }
-body.gar #kort { display: none; }
+body.gar #kort, body.utanbild #foto { display: none; }
 @media (max-width: 760px) {
   body { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
   #kort, #kort.bred { grid-area: 2 / 1; margin: 0; width: 100%; border-radius: 0; max-height: 46dvh; padding: 16px 16px 12px; } #kapitel { grid-area: 3 / 1; }

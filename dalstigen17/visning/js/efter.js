@@ -14,7 +14,10 @@ const rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, w | 0), Mat
 export class Efter {
   constructor(r, msaa) {
     this.r = r; this.msaa = msaa; this.n = 0; this.t = [];
-    this.blanda = new Pass('uniform sampler2D a, b; uniform float k; varying vec2 u; void main(){ gl_FragColor = mix( texture2D( a, u ), min( texture2D( b, u ), vec4( 4000. ) ), k ); }', { a: { value: null }, b: { value: null }, k: { value: 1 } });
+    // enstaka felaktiga bildpunkter (kritvita eller svarta) hålls inom grannarnas ljusstyrka innan bilderna läggs ihop
+    this.blanda = new Pass(`uniform sampler2D a, b; uniform float k; varying vec2 u; vec3 h( vec2 o ){ vec3 c = texture2D( b, u + o / vec2( textureSize( b, 0 ) ) ).rgb; return c.r >= 0. && c.g >= 0. && c.b >= 0. ? min( c, vec3( 4000. ) ) : vec3( 0. ); }
+      void main(){ vec3 c = h( vec2( 0. ) ), p = h( vec2( 2., 1. ) ), q = h( vec2( - 2., - 1. ) ), r = h( vec2( - 1., 2. ) ), s = h( vec2( 1., - 2. ) ); c = clamp( c, min( min( p, q ), min( r, s ) ) * .3, max( max( p, q ), max( r, s ) ) * 2.5 + 1e-5 );
+      gl_FragColor = vec4( k >= 1. ? c : mix( texture2D( a, u ).rgb, c, k ), 1. ); }`, { a: { value: null }, b: { value: null }, k: { value: 1 } });
     this.ner = new Pass('uniform sampler2D a; uniform vec2 p; varying vec2 u; void main(){ vec3 c = texture2D( a, u ).rgb * .25; for( int i = 0; i < 4; i ++ ){ vec2 o = vec2( i % 2 == 0 ? - 1. : 1., i < 2 ? - 1. : 1. ); c += texture2D( a, u + o * p ).rgb * .1875; } gl_FragColor = vec4( min( c, vec3( 400. ) ), 1. ); }', { a: { value: null }, p: { value: new THREE.Vector2() } });
     this.upp = new Pass('uniform sampler2D a; uniform vec2 p; uniform float k; varying vec2 u; void main(){ vec3 c = texture2D( a, u ).rgb * .2; for( int i = 0; i < 8; i ++ ){ float t = float( i ) * .785398; c += texture2D( a, u + vec2( cos( t ), sin( t ) ) * p ).rgb * .1; } gl_FragColor = vec4( c * k, 1. ); }', { a: { value: null }, p: { value: new THREE.Vector2() }, k: { value: .8 } }, { blending: THREE.AdditiveBlending, transparent: true });
     this.ut = new Pass(agx + `uniform sampler2D a, g, f; uniform vec3 vb; uniform float gk, fk, ex; varying vec2 u;

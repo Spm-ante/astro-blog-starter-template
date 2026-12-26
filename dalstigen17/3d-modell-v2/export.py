@@ -4,6 +4,15 @@ from PIL import Image
 B, O = 'bake', 'web/data'; os.makedirs(O, exist_ok=True); os.makedirs('web/raw', exist_ok=True); SN = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5']; W, H, VW, VH, nv = np.load(f'{B}/meta.npy').astype(int); have = [s for s in SN if os.path.exists(f'{B}/{s}_vx.npy') and os.path.exists(f'{B}/{s}_lm.npy') and np.load(f'{B}/{s}_vx.npy', mmap_mode='r').shape[0] == nv]; pick = lambda s, k: np.load(f"{B}/{s if s in have else have[-1]}_{k}.npy"); print('sets', have)
 prep.model(); charts, vtx, h = prep.split(); assert h == H and sum(len(q['V']) for q in vtx) == nv, (h, H, nv)
 lumw = np.array([.2126, .7152, .0722]); L2 = lambda s: (lambda q: np.load(q) if os.path.exists(q) and os.path.getmtime(q) > os.path.getmtime(q.replace('_lm2', '_lm_raw')) else pick(s, 'lm'))(f"{B}/{s if s in have else have[-1]}_lm2.npy"); LM = [L2(s).reshape(H, W, 3) for s in SN]; RAW = [pick(s, 'lm_raw') for s in SN]; VX = [np.nan_to_num(pick(s, 'vx')) for s in SN]
+# the porch soffit (cut away below) left a dark mark in the baked kitchen and bedroom ceilings: fill it from the ceiling around it
+from scipy.ndimage import distance_transform_edt, gaussian_filter
+for c in charts:
+    if c['l'] != 'S_old' or c['m'] not in ('ceil', 'ceilp', 'lime'): continue
+    sl = (slice(c['y'], c['y'] + c['ph']), slice(c['x'], c['x'] + c['pw'])); a = np.linspace(c['a0'], c['a1'], c['pw']); b = np.linspace(c['b0'], c['b1'], c['ph']); aa, bb = np.meshgrid(a, b); P_ = aa[..., None] * np.asarray(c['e1']) + bb[..., None] * np.asarray(c['e2']) + np.asarray(c['n']) * c['d']; x_, y_, z_ = P_[..., 0], P_[..., 1], P_[..., 2]
+    ms_ = (y_ > 4.12) & (y_ < 5.6) & (z_ > (2.12 if c['m'] != 'lime' else 2.17)) & ((np.abs(x_ - 6.0) < .45) | (np.abs(x_ - 3.0) < .45))
+    if not ms_.any() or ms_.mean() > .97: continue
+    ix_ = distance_transform_edt(ms_, return_distances=False, return_indices=True)
+    for L in LM + RAW: q = L.reshape(H, W, 3)[sl]; f_ = q[ix_[0], ix_[1]]; g_ = np.stack([gaussian_filter(f_[..., k], 4, mode='nearest') for k in range(3)], -1); L.reshape(H, W, 3)[sl] = np.where(ms_[..., None], g_, q)
 # ---- lightmaps: per chart keep / cull, dilate, encode sqrt(E / R)
 tot = sum(r.sum(-1) for r in RAW); mask = np.zeros((H, W), bool); keep = []
 for c in charts:

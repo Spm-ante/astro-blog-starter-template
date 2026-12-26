@@ -39,7 +39,7 @@ function malExp(z) {
   const n = z === 'gamla' ? 'old' : z; let E0 = refE[z]; return 50 * 2 ** EXP[z][2] * (E0 / Math.max(S.zE(n), 1e-5)) ** (z === 'ute' ? .78 : .8);
 }
 function sattTid(snabb) {
-  const s = sol(L.dag, L.tid); S.lampor = L.lampor ? (s.el < 6 ? 1.5 : 1) : 0; const p = S.plan; if (p) S.visaPlan(null); S.tid(s.az, s.el); if (p) { skuggor(); S.visaPlan(p); }
+  const s = sol(L.dag, L.tid); S.lampor = L.lampor ? 1 + 2.2 * klamp((6 - s.el) / 6, 0, 1) : 0; const p = S.plan; if (p) S.visaPlan(null); S.tid(s.az, s.el); if (p) { skuggor(); S.visaPlan(p); }
   if (!snabb) S.probeStart({ gamla: 'gamla', kok: 'gamla', vinter: 'vinter', ute: 'ute', docka: 'ute', vardag: 'nere', hall: 'nere', tvatt: 'nere' }[zonVid()] ?? 'uppe'); E.nollstall(); etiketter(); visaKlocka();
 }
 // i planvyn är taket borta, men solen ska ändå falla som om det satt kvar
@@ -98,6 +98,7 @@ const SISTA = KAPITEL.findIndex(k => k.id === 'kvallen');
 function stegSpel(dt) { if (fard || tidMal) return; L.spelT += dt; if (!lugn.matches && L.lage === 'vy' && KAPITEL[L.nu].vy) { K.yaw += dt * .014 * Math.sin(Math.min(1, L.spelT / 1.2) * Math.PI / 2) * (L.nu % 2 ? 1 : -1); ror(); } if (L.spelT > (L.nu ? 8 : 9)) L.nu >= SISTA ? spela(false) : visa(L.nu + 1, { spel: true }); }
 function plan(v) { L.plan = v; S.visaPlan(v); E.nollstall(); etiketter(); }
 // ---------- stillbilder ----------
+still.onerror = () => { still.hidden = true; document.body.classList.add('utanbild'); }; still.onload = () => document.body.classList.remove('utanbild');
 function visaStill() { const k = KAPITEL[L.nu]; still.src = `bilder/${k.vy && L.bild && !k.panel ? L.bild : 'kvallen'}.jpg`; still.alt = `Stillbild: ${k.rubrik}`; still.hidden = false; still.classList.remove('bort'); }
 function fotoAv() { if (L.foto) { L.foto = false; $('foto').setAttribute('aria-pressed', false); } if (!still.hidden) { still.classList.add('bort'); clearTimeout(still0); still0 = setTimeout(() => still.hidden = true, 650); } }
 function fotoPa() { const k = KAPITEL[L.nu]; if (!k.vy) return; spela(false); gaSjalv(false); clearTimeout(still0); L.foto = true; $('foto').setAttribute('aria-pressed', true); still.classList.add('bort'); visaStill(); still.classList.add('bort'); still.decode().catch(() => { }).then(() => { still.classList.remove('bort'); fard = null; tidMal = null; Object.assign(K, vyK(L.vy)); L.dag = k.dag; L.tid = k.tid; L.klar && sattTid(); }); }
@@ -163,7 +164,7 @@ const halton = (i, b) => { let f = 1, s = 0; while (i) { f /= b; s += f * (i % b
 function ruta(nu) {
   requestAnimationFrame(ruta); if (!L.klar) return; const dt = Math.min(.1, (nu - sist) / 1000 || .016); sist = nu;
   if (fard) { stegFard(dt); ror(); } if (tidMal) { const m = tidMal; m.t = Math.min(1, m.t + dt / m.T); L.tid = m.a + (m.b - m.a) * mjuk(m.t); if (m.t >= 1) { tidMal = null; sattTid(); } else if (bildNr % (liten ? 4 : 2) === 0) sattTid(true); } if (L.gar) stegGang(dt); if (L.spela) stegSpel(dt);
-  const zn = zonVid(), e = Math.log(malExp(zn)); S.U.uInne.value = /ute|vinter|docka/.test(zn) ? 1 : .1; if (exp === null) exp = e; const d = e - exp; if (Math.abs(d) > .004) { exp += d * Math.min(1, dt * 2.6); if (Math.abs(d) < .02) exp = e; }
+  const zn = zonVid(), e = Math.log(malExp(zn)); S.U.uInne.value = /ute|vinter|docka/.test(zn) ? .22 + .78 * klamp(S.el / 8, 0, 1) : .1; S.glasMiljo(zn === 'vinter' ? 'vinter' : 'ute'); if (exp === null) exp = e; const d = e - exp; if (Math.abs(d) > .004) { exp += d * Math.min(1, dt * 2.6); if (Math.abs(d) < .02) exp = e; }
   const still = E.n >= (liten ? 8 : 24), rorde = Math.abs(d) > .004 || E.fade > 0; if (E.fade > 0) E.fade = lugn.matches ? 0 : Math.max(0, E.fade - dt / .7);
   if (still && !rorde && !S.ko.length) return; if (S.ko.length && !fard && E.n > 1 && !drag) { S.probeSteg(); if (!S.ko.length) ror(); }
   if (!still) { stallKamera(E.n ? halton(E.n, 2) - .5 : 0, E.n ? halton(E.n, 3) - .5 : 0); E.rita(S.scene, cam, Math.exp(exp)); bildNr++; } else E.visa(Math.exp(exp));

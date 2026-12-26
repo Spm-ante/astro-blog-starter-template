@@ -7,7 +7,7 @@ import { riktning } from './sol.js';
 const LUM = [.2126, .7152, .0722], lum = a => a[0] * LUM[0] + a[1] * LUM[1] + a[2] * LUM[2], V3 = (...a) => new THREE.Vector3(...a);
 const klamp = (x, a, b) => Math.min(b, Math.max(a, x)), mjuk = (a, b, x) => { const t = klamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const tabell = (xs, ys, x) => { if (x <= xs[0]) return ys[0].slice(); for (let i = 1; i < xs.length; i++) if (x <= xs[i]) { const t = (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[i].map((v, k) => ys[i - 1][k] + (v - ys[i - 1][k]) * t); } return ys[ys.length - 1].slice(); };
-const TUNN = /^(leaf|petal|needle|linen|rug|check|paper|throw|grassb|cane|wicker|shade|sheer)/, LAMPA = .02, UTSIDA = /^(extold|ochre|soffit|concrete|brick|clay|white)$/;
+const TUNN = /^(lime|leaf|petal|needle|linen|rug|check|paper|throw|grassb|cane|wicker|shade|sheer)/, LAMPA = .02, UTSIDA = /^(extold|ochre|soffit|concrete|brick|clay|white)$/;
 const ZON = { S_old: 'gamla', F_old: 'gamla', S_win: 'vinter', F_win: 'vinter', G_new: 'nere', F_new: 'nere', U_new: 'uppe', F_up: 'uppe', R_old: 'ute', R_win: 'ute', R_new: 'ute', SITE: 'ute' };
 const PROB = { gamla: [6.2, 1.55, -2.4], vinter: [5.6, 1.5, 2.6], nere: [4.4, 1.5, 7.6], uppe: [6.6, 4.4, 8.2], ute: [-1.2, 1.7, 3.0] };
 const ANKARE = [[95, 28], [180, 46], [245, 36], [285, 16], [322, .6]];
@@ -77,7 +77,7 @@ export class Scen {
         s.vertexShader = v; s.fragmentShader = f.replace('#include <common>', '#include <common>\n' + uf).replace('#include <lights_fragment_maps>', gl + be + SLUT);
       }; m.customProgramCacheKey = () => slag + (blad ? 'b' : '');
     }
-    m.name = namn; m.zon = zon; if (zon !== 'ute' || slag === 'glass') m.clippingPlanes = [this.kap]; if (slag !== 'inst' && zon === 'ute' && !far) m.clippingPlanes = null; this.mat.set(key, m); (this.namn[namn] ??= []).push(m); return m;
+    m.name = namn; m.zon = zon; m.glas = slag === 'glass'; if (zon !== 'ute' || slag === 'glass') m.clippingPlanes = [this.kap]; if (slag !== 'inst' && zon === 'ute' && !far) m.clippingPlanes = null; this.mat.set(key, m); (this.namn[namn] ??= []).push(m); return m;
   }
   lagg(o) {
     const { l: lager, m: namn, k: slag } = o.userData.l ? o.userData : o.parent.userData, g = o.geometry; for (const [a, b] of [['uv1', 'lmuv'], ['_la', 'la'], ['_lb', 'lb']]) if (g.attributes[a]) { g.setAttribute(b, g.attributes[a]); g.deleteAttribute(a); }
@@ -101,7 +101,7 @@ export class Scen {
     const T = this.man, E = T.sky, H = e => { const s = Object.keys(T.sun).map(Number).sort((a, b) => a - b); return lum(tabell(E.els, E.e, Math.max(0, e))) + .5 * lum(tabell(s, s.map(k => T.sun[k]), e)) * Math.sin(Math.max(0, e) * Math.PI / 180) * mjuk(-.3, 1, e); }, w = new Array(6).fill(0);
     let i = ANKARE.findIndex(a => az <= a[0]); if (i === 0) w[0] = 1; else if (i < 0) w[4] = 1; else { const t = (az - ANKARE[i - 1][0]) / (ANKARE[i][0] - ANKARE[i - 1][0]); w[i - 1] = 1 - t; w[i] = t; }
     const sk = 1 - mjuk(.6, 6, el); for (let k = 0; k < 4; k++) w[k] *= 1 - sk; w[4] += (1 - w[4]) * sk; const sum = w.reduce((a, b) => a + b, 0), natt = el < 0 ? Math.exp(el / 2.2) : 1; for (let k = 0; k < 5; k++) w[k] = w[k] / sum * H(el) / H(ANKARE[k][1]) * natt; w[5] = LAMPA * this.lampor;
-    this.w = w; this.az = az; this.el = el; const U = this.U; for (let k = 0; k < 6; k++) { U.wv.value[k] = w[k] * T.vx.r[k]; U.tv.value[k].set(...T.vx.tint[k]); } U.uL.value = this.lampor;
+    this.w = w; this.az = az; this.el = el; const U = this.U; for (let k = 0; k < 6; k++) { U.wv.value[k] = w[k] * T.vx.r[k]; U.tv.value[k].set(...T.vx.tint[k]); } U.uL.value = Math.min(1.4, this.lampor);
     this.lmP.u.wl.value.set(w); this.lmP.render(this.r, this.lmT);
     const d = V3(...riktning(az, Math.max(el, .3))), ks = Object.keys(T.sun).map(Number).sort((a, b) => a - b), c = el > -.3 ? tabell(ks, ks.map(k => T.sun[k]), el).map(v => Math.max(0, v) * mjuk(-.3, .6, el)) : [0, 0, 0], mx = Math.max(...c, 1e-6);
     this.sol.color.setRGB(c[0] / mx, c[1] / mx, c[2] / mx, THREE.LinearSRGBColorSpace); this.sol.intensity = mx > 1e-5 ? mx : 0; this.sol.position.copy(this.sol.target.position).addScaledVector(d, 75); this.sol.shadow.needsUpdate = true;
@@ -116,7 +116,9 @@ export class Scen {
   probeStart(forst) { this.ko = [forst, ...this.pk.filter(k => k !== forst)].filter(Boolean); }
   probeSteg() {
     const k = this.ko.shift(); if (!k) return false; const plan = this.plan; this.visaPlan(null); const glas = []; this.scene.traverse(o => { if (o.renderOrder === 5 && o.visible) { o.visible = false; glas.push(o); } }); this.kc.position.set(...PROB[k]); this.kc.update(this.r, this.scene); glas.forEach(o => o.visible = true); this.visaPlan(plan);
-    const n = this.pm.fromCubemap(this.kub.texture), g = this.pr[k]; this.pr[k] = n; for (const m of this.mat.values()) if (m.zon === k && m.isMeshStandardMaterial) { if (!m.envMap) m.needsUpdate = true; m.envMap = n.texture; } g?.dispose(); return true;
+    const n = this.pm.fromCubemap(this.kub.texture), g = this.pr[k]; this.pr[k] = n; for (const m of this.mat.values()) if (m.zon === k && !m.glas && m.isMeshStandardMaterial) { if (!m.envMap) m.needsUpdate = true; m.envMap = n.texture; } g?.dispose(); return true;
   }
+  // rutorna speglar den sida man själv står på
+  glasMiljo(k) { const t = this.pr[k]?.texture; if (!t || this.gm === t) return; this.gm = t; for (const m of this.mat.values()) if (m.glas) { if (!m.envMap) m.needsUpdate = true; m.envMap = t; } }
   farg(namn, hex) { for (const n of [].concat(namn)) (this.namn[n] ?? []).forEach(m => m.color.set(hex)); }
 }
