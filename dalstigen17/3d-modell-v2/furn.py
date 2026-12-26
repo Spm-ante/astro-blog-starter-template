@@ -349,9 +349,35 @@ def living():
     with at(1.1, -8.92, 0, rz=90): sconce(0, 1.62, group='vard')
     with at(1.1, -8.92, 0, rz=90): pass
     pelargon(1.00, -7.0, .724, .06, .10, 1.0, 'petalp'); herb(1.0, -10.3, .724, .06, .10, 'leafb', 150, 1.0, .17)
-    # writing desk by the north wall
-    table(4.30, 5.50, -6.42, -5.86, .74, 'oak', top=.028, leg=.045, apron=.08); pinnstol(4.90, -6.72, 0, 'red'); tablelamp(5.28, -6.08, .74, 1.3, 'ceramicg', 'vard'); bookstack(4.55, -6.08, .74, 3, 8); 
-    with at(0, -5.8, 0): picture(4.68, 1.60, .42, .56, 'oak', 0); picture(5.16, 1.60, .36, .48, 'oak', 1)
+    # built-in storage wall with a writing niche
+    pinnstol(3.40, -6.62, 4, 'red'); tablelamp(3.84, -6.06, .772, 1.15, 'ceramicg', 'vard'); bookstack(3.10, -6.04, .772, 3, 8)
+    st = rng.bit_generator.state
+    with at(0, -5.8, 0): skapvagg(1.10, 5.80)
+    rng.bit_generator.state = st
+def skapvagg(X0, X1, d=.60, m='sage', n='ochreint'):   # wall at y=0, room is -y: six tall cupboards, overhead cupboards and a desk niche
+    N0, N1 = (X0 + X1) / 2 - .62, (X0 + X1) / 2 + .62; zu, zt = 1.90, 2.29
+    for a, b in ((X0, N0), (N1, X1)):
+        box((a, b), (-d, 0), (.10, 2.5), m, b=.001, world=True); box((a, b), (-d + .05, 0), (0, .10), m, b=0); q = (b - a) / 3
+        for k in range(3):
+            u0, u1 = a + k * q, a + (k + 1) * q; s = (k == 0) - (k != 0)
+            with at(0, -d, 0):
+                front(u0, u1, .10, zu - .01, m, st=.070); box((u0 + .07, u1 - .07), (-.022, 0), (.90, .97), m, b=.002); front(u0, u1, zu, zt, m, st=.060)
+                xh = u1 - .037 if s > 0 else u0 + .037; knob(xh, 1.06, s=1.15); knob(xh, zu + .06, s=1.0)
+                box((xh - .006, xh + .006), (-.0245, -.022), (.985, 1.015), 'brass', b=.002)
+    # niche: ochre inside, oak desk with two drawers, shelf, overhead cupboards, softly arched board
+    box((N0, N1), (-.016, 0), (0, zu), n + '_parl', b=0, grain='z')
+    for a, b in ((N0, N0 + .014), (N1 - .014, N1)): box((a, b), (-d + .002, -.016), (0, zu), n, b=.001, grain='z')
+    box((N0, N1), (-d, 0), (zu - .02, 2.5), m, b=.001, world=True); box((N0 + .014, N1 - .014), (-d + .03, -.016), (zu - .032, zu - .02), n, b=0)
+    box((N0 + .014, N1 - .014), (-d - .025, -.016), (.740, .772), 'oak', b=.005)
+    with at(0, -d, 0):
+        for k in (0, 1): w = (N1 - N0) / 2; front(N0 + k * w, N0 + (k + 1) * w, zu, zt, m, st=.060); knob(N0 + w + (-.034, .034)[k], zu + .06)
+        for k in (0, 1): w = (N1 - N0 - .028) / 2; a = N0 + .014 + k * w; box((a, a + w), (.02, .50), (.625, .738), m, b=.001); box((a + .003, a + w - .003), (0, .022), (.628, .736), m, b=.004); knob(a + w / 2, .682, 0)
+        K = 24; us = np.linspace(N0, N1, K + 1); h = lambda u: zu - .150 + .100 * math.cos((u - (N0 + N1) / 2) / (N1 - N0) * math.pi)
+        for k in range(K): prism([(us[k], h(us[k])), (us[k + 1], h(us[k + 1])), (us[k + 1], zu), (us[k], zu)], 'y', -.022, 0, m)
+        box((X0, X1), (-.030, 0), (zt, zt + .05), m, b=.004); box((X0, X1 + .0), (-.052, 0), (zt + .035, zt + .075), m, b=.012)
+    box((N0 + .014, N1 - .014), (-.235, -.016), (1.270, 1.296), 'oak', b=.004); [prism([(-.016, 1.27), (-.20, 1.27), (-.016, 1.10)], 'x', a, a + .02, n) for a in (N0 + .20, N1 - .22)]
+    books(N0 + .10, N0 + .58, -.21, 1.296, .24, .16, fill=.95); vase('ceramico', N0 + .76, -.12, 1.296, .055, .17, .45); bowl('ceramicg', N0 + 1.00, -.12, 1.296, .07, .06)
+    cup('ceramic', N0 + .60, -.20, .772); [cyl('oak', N0 + .60 + .012 * k, -.20 + .008 * k, .775, .90 + .01 * k, .0035, seg=6) for k in range(-1, 2)]; box((N0 + .42, N0 + .78), (-.52, -.27), (.772, .776), 'linenw', b=.001)
 IX_ = 1.1
 def hall():
     with at(0, -9.65, 0, rz=180): xs = pegrail(-7.0, -6.02, 1.62, 'ochreint', 6); [coat(xs[k], 1.605, m, L, .36) for k, m, L in ((1, 'linengreen', .9), (3, 'linenred', .78), (5, 'linengrey', .98))]; box((-7.02, -6.0), (-.22, 0), (1.76, 1.785), 'ochreint', b=.005); [prism([(0, 1.76), (-.17, 1.76), (0, 1.62)], 'x', a, a + .02, 'ochreint') for a in (-6.96, -6.08)]; basket(-6.78, -.11, 1.785, .10, .14); basket(-6.48, -.11, 1.785, .095, .12)

@@ -6,7 +6,7 @@ NX0, NX1, NYA, NYB = 0.8, 9.4, -12.3, -5.5; IX0, IX1, IYA, IYB = 1.1, 9.1, -12.0
 W = 5.5; GM = -W / 2; GZ0 = 2.42; GZR = GZ0 + W / 2 * T15
 def ru(y): return 7.225 - abs(y - RY) * T32                                   # underside of the open ceiling
 OLD_S = [(1.26, 2.14, 0.85, 2.0), (4.9, 7.6, -0.3, 2.05)]; OLD_N = [(2.04, 2.76, 1.2, 1.8), (4.08, 4.98, -0.3, 2.05), (6.69, 7.46, 1.05, 2.0)]; OLD_E = [(1.61, 2.61, 0.85, 2.0), (2.72, 3.78, 0.85, 2.0)]
-OPN = [(1.8, 3.4, -0.1, 2.1), (6.0, 7.2, -0.1, 2.1), (2.05, 3.15, 3.73, 5.03), (4.8, 5.8, 3.73, 5.03)]
+OPN = [(6.0, 7.2, -0.1, 2.1), (2.05, 3.15, 3.73, 5.03), (4.8, 5.8, 3.73, 5.03)]
 OPS = [(2.3, 4.3, 0.5, 2.2), (7.5, 8.1, 1.1, 2.1), (2.5, 3.7, 3.73, 5.03)]
 OPW = [(-11.2, -10.0, 0.7, 2.2), (-7.8, -6.6, 0.7, 2.2), (-11.15, -10.05, 3.73, 5.03), (-7.75, -6.65, 3.73, 5.03)]
 OPE = [(-11.4, -10.5, 1.1, 2.1), (-11.05, -10.4, 3.95, 4.75), (-8.5, -7.5, 1.6, 3.5)]
@@ -294,7 +294,6 @@ def new_house():
     with layer('G_new'):
         for u0, u1, z0, z1 in OPW[:2]: window('y', NX0, -1, NW, u0, u1, z0, z1, inner='sage', lining='pine', bars=2, **win)
         window('x', NYA, -1, NW, 2.3, 4.3, 0.5, 2.2, inner='sage', lining='pine', bars=0, **win); window('x', NYA, -1, NW, 7.5, 8.1, 1.1, 2.1, inner='trimw', lining='pine', nsash=1, bars=1, **win); window('y', NX1, 1, NW, -11.4, -10.5, 1.1, 2.1, inner='trimw', bars=1, **win)
-        window('x', NYB, 1, NW, 1.8, 3.4, 0.0, 2.1, inner='sage', lining='pine', bars=0, door=True, **win)
         window('y', NX1, 1, NW, -8.5, -7.5, 1.6, 3.5, inner='trimw', lining='pine', bars=3, **win)
         # opening to the winter garden: lined with pine
         for a, b in (((6.0, 6.03), (0, 2.1)), ((7.17, 7.2), (0, 2.1))): box(a, (IYB, NYB + 0.01), b, 'pine', grain='z')
@@ -311,12 +310,12 @@ def new_house():
         wall('x', 5.95, IX1, (-9.75, -9.65), 0, 2.5, 'lime', [(7.1, 7.9, 0, 2.05)], 'x'); box((5.95, 6.05), (IYA, -9.75), (0, 2.5), 'lime', b=0, world=True)
         door('x', -9.75, -9.65, 7.1, 7.9, 2.05, 'ochreint', 'ochreint', hinge=1)
         W1 = [(a, b, c, d) for a, b, c, d in OPW[:2]]; h = 0.95
-        wainscot('y', IX0, 1, IYA, IYB, 0, h, 'sage', W1); wainscot('x', IYA, 1, IX0, 5.95, 0, h, 'sage', [OPS[0]]); wainscot('x', IYB, -1, IX0, 5.86, 0, h, 'sage', [(1.8, 3.4, 0, 2.1)]); wainscot('y', 5.95, -1, IYA, -9.75, 0, h, 'sage'); pbox('y', (-9.75, -9.65), (5.90, 5.95), (0, h + 0.012), 'sage')
+        wainscot('y', IX0, 1, IYA, IYB, 0, h, 'sage', W1); wainscot('x', IYA, 1, IX0, 5.95, 0, h, 'sage', [OPS[0]]); wainscot('y', 5.95, -1, IYA, -9.75, 0, h, 'sage'); pbox('y', (-9.75, -9.65), (5.90, 5.95), (0, h + 0.012), 'sage')
         wainscot('x', IYB, -1, 7.285, IX1, 0, h, 'ochreint'); wainscot('x', -9.65, 1, 5.95, IX1, 0, h, 'ochreint', [(7.1, 7.9, 0, 2.05)]); wainscot('y', IX1, -1, -9.65, -9.2, 0, h, 'ochreint')
     with layer('G_new'): stair()
     with layer('U_new'):
         for u0, u1, z0, z1 in OPW[2:]: window('y', NX0, -1, NW, u0, u1, z0, z1, inner='pink' if u0 < -9 else 'ochreint', bars=1, **win)
-        for u0, u1, z0, z1 in OPN[2:]: window('x', NYB, 1, NW, u0, u1, z0, z1, inner='ochreint' if u0 < 3 else 'sage', bars=1, **win)
+        for u0, u1, z0, z1 in OPN[1:]: window('x', NYB, 1, NW, u0, u1, z0, z1, inner='ochreint' if u0 < 3 else 'sage', bars=1, **win)
         window('x', NYA, -1, NW, 2.5, 3.7, 3.73, 5.03, inner='pink', bars=1, **win); window('y', NX1, 1, NW, -11.05, -10.4, 3.95, 4.75, inner='trimw', bars=1, nsash=1, **win)
         hole = [(7.25, 8.2, -6.7, IYB), (8.2, IX1, -9.2, IYB)]
         plan((IX0, 5.95), (IYA, IYB), (2.62, FL2), 'floor', grain='x'); plan((5.95, IX1), (-10.4, IYB), (2.62, FL2), 'floor', hole, grain='x'); plan((5.95, IX1), (IYA, -10.4), (2.62, FL2), 'mosaic')
@@ -328,8 +327,8 @@ def new_house():
         door('x', -9.5, -9.4, 4.1, 4.9, 2.05, 'trimw', 'trimw', FL2, hinge=1, ang=88, swing=-1); door('y', 3.35, 3.45, -9.33, -8.55, 2.05, 'trimw', 'trimw', FL2, hinge=0, ang=86, swing=-1); door('x', -8.4, -8.3, 4.9, 5.7, 2.05, 'trimw', 'trimw', FL2, hinge=1, ang=88, swing=1); door('x', -10.45, -10.35, 7.4, 8.1, 2.05, 'trimw', 'trimw', FL2, hinge=0, ang=82, swing=1)
         h = 0.92; dp, dk1, dk2 = (4.1, 4.9, FL2, D), (-9.33, -8.55, FL2, D), (4.9, 5.7, FL2, D)
         wainscot('y', IX0, 1, IYA, -9.5, FL2, h, 'pink', [OPW[2]]); wainscot('x', IYA, 1, IX0, 5.85, FL2, h, 'pink', [OPS[2]]); wainscot('x', -9.5, -1, IX0, 5.85, FL2, h, 'pink', [dp])
-        wainscot('y', IX0, 1, -9.4, IYB, FL2, h, 'ochreint', [OPW[3]]); wainscot('x', IYB, -1, IX0, 3.35, FL2, h, 'ochreint', [OPN[2]]); wainscot('x', -9.4, 1, IX0, 3.35, FL2, h, 'ochreint'); wainscot('y', 3.35, -1, -9.4, IYB, FL2, h, 'ochreint', [dk1])
-        wainscot('x', IYB, -1, 3.45, 7.15, FL2, h, 'sage', [OPN[3]]); wainscot('y', 3.45, 1, -8.3, IYB, FL2, h, 'sage'); wainscot('y', 7.15, -1, -8.3, IYB, FL2, h, 'sage'); wainscot('x', -8.3, 1, 3.45, 7.15, FL2, h, 'sage', [dk2])
+        wainscot('y', IX0, 1, -9.4, IYB, FL2, h, 'ochreint', [OPW[3]]); wainscot('x', IYB, -1, IX0, 3.35, FL2, h, 'ochreint', [OPN[1]]); wainscot('x', -9.4, 1, IX0, 3.35, FL2, h, 'ochreint'); wainscot('y', 3.35, -1, -9.4, IYB, FL2, h, 'ochreint', [dk1])
+        wainscot('x', IYB, -1, 3.45, 7.15, FL2, h, 'sage', [OPN[2]]); wainscot('y', 3.45, 1, -8.3, IYB, FL2, h, 'sage'); wainscot('y', 7.15, -1, -8.3, IYB, FL2, h, 'sage'); wainscot('x', -8.3, 1, 3.45, 7.15, FL2, h, 'sage', [dk2])
         for a in (('x', -9.4, 1, 3.45, 5.95, [dp]), ('x', -8.4, -1, 3.45, 7.25, [dk2]), ('y', 5.95, 1, -10.35, -9.4, []), ('x', -10.35, 1, 5.95, IX1, [(7.4, 8.1, FL2, D)]), ('y', IX1, -1, -10.35, -9.2, [])): skirting(a[0], a[1], a[2], a[3], a[4], FL2, 'trimw', a[5])
         # sloped board ceilings, open to the ridge
         for s in (-1, 1):

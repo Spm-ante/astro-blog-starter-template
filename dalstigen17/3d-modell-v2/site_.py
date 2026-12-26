@@ -52,6 +52,18 @@ for k in range(64):
     a = k * 2 * math.pi / 64 + _r.uniform(-.04, .04); R = _r.uniform(31, 47); x, y = 4 + R * math.cos(a), -3 + R * math.sin(a)
     if not (150 < math.degrees(a) % 360 < 205 and R < 60): TREES.append((('spruce', 'pine', 'birch', 'spruce', 'pine')[k % 5], x, y, _r.uniform(.9, 1.35)))   # open towards the west: evening light over the courtyard
 for k in range(34): a = math.radians(146 + 64 * (k + _r.uniform(-.3, .3)) / 33); R = _r.uniform(62, 82); TREES.append((('birch', 'pine', 'spruce', 'birch', 'spruce')[k % 5], 4 + R * math.cos(a), -3 + R * math.sin(a), _r.uniform(.5, .72)))   # distant low tree line
+def espalje(x0, x1, y, z, HI):
+    """Green trellis with a climbing rose on the yellow wall. Own random sequence, so the rest of the garden stays the same."""
+    r = np.random.default_rng(17); st = rng.bit_generator.state; z0, z1 = z + .30, z + 2.42
+    for u in np.linspace(x0, x1, 7): box((u - .011, u + .011), (y, y + .018), (z0, z1), 'green', b=.002, grain='z')
+    for w in np.linspace(z0 + .10, z1 - .06, 9): box((x0 - .04, x1 + .04), (y + .018, y + .034), (w - .011, w + .011), 'green', b=.002)
+    tips = []
+    for k in range(5):
+        a = x0 + .10 + k * (x1 - x0 - .2) / 4; q = curve([(a, y + .07, z), (a + r.normal() * .06, y + .05, z + .7), (a + r.normal() * .16, y + .05, z + 1.4), (a + r.normal() * .22, y + .05, z + 1.75 + .5 * r.random())], 14); tube('stem', q, np.linspace(.013, .005, len(q)), 6, caps=False); tips += list(q[2:])
+    tips = np.array(tips); n = 1500 if HI else 420; P = tips[r.integers(0, len(tips), n)] + r.normal(size=(n, 3)) * [.15, .035, .13]; P[:, 1] = np.maximum(P[:, 1], y + .03); leafcards('leafb', P, rdir(n) + [0, .5, -.1], .055 if HI else .085, .038 if HI else .06)
+    m = 34 if HI else 20; F = tips[r.integers(0, len(tips), m)] + r.normal(size=(m, 3)) * [.14, .02, .12]; F[:, 1] = y + .09
+    for f in F: d = rdir(9) * .6 + [0, .6, .15]; leafcards('petalp', np.repeat(f[None], 9, 0) + d * .012, d, .036, .032)
+    rng.bit_generator.state = st
 def build(HI=True):
     with layer('SITE'):
         g = np.unique(np.concatenate([np.linspace(-170, -20, 18), np.linspace(-20, -12, 9), np.linspace(-12, 20, 81 if HI else 65), np.linspace(20, 32, 13), np.linspace(32, 170, 14)])); gy = np.unique(np.concatenate([np.linspace(-170, -26, 16), np.linspace(-26, -14, 13), np.linspace(-14, 14, 71 if HI else 57), np.linspace(14, 26, 13), np.linspace(26, 170, 16)])); X, Y = np.meshgrid(g, gy, indexing='ij'); Z, HL = H(X, Y); inn = (X > -2.2) & (X < 3.5) & (Y > -5.5) & (Y < -.3); Z = np.where(inn, np.minimum(Z, -.62), Z); ff = np.maximum(np.hypot((X - 3) / 1.12, Y + 2.5) + 3.2 * noise(X * .22, Y * .22) - 17.5, 0) * ((X > -9) | (Y > 12) | (Y < -14) | (X < -46)); field('grass', X, Y, Z, keep=ff <= .6); field('forest', X, Y, Z + .012 - .05 * (ff <= 0), keep=ff > 0)
@@ -62,13 +74,13 @@ def build(HI=True):
         # courtyard: flagstones, granite edge, steps
         T = -.15; box((-1.6, 3.62), (-5.46, -.62), (-.45, T), 'paving', b=.006, world=True, grain='x')
         for k in range(14): y0 = -5.46 + k * .3457; box((-1.78, -1.6), (y0 + .004, y0 + .342), (-.5, T + .012 + rng.normal() * .003), 'granite', b=.012)
-        box((-2.16, -1.80), (-4.3, -1.8), (-.6, -.30), 'granite', b=.015); box((3.18, 3.66), (-3.55, -1.95), (-.4, -.07), 'granite', b=.012); box((1.65, 3.55), (-5.48, -5.08), (-.4, -.07), 'granite', b=.012)
+        box((-2.16, -1.80), (-4.3, -1.8), (-.6, -.30), 'granite', b=.015); box((3.18, 3.66), (-3.55, -1.95), (-.4, -.07), 'granite', b=.012);
         box((-1.6, 3.62), (-.62, -.06), (-.6, -.17), 'soil', b=0); box((-1.6, 3.62), (-.68, -.60), (-.5, -.10), 'granite', b=.012)
         spikes(-1.4, 1.0, -.55, -.15, 34, .46, ('petalv',), -.17, 'leaf', .8); spikes(2.3, 3.5, -.55, -.15, 14, .42, ('petalv',), -.17, 'leaf', .8); bush(1.68, -.34, .34, .52, 'leaf', 420, .055, .036, 'petalp', 12, .036, -.17); bush(-.15, -.36, .30, .60, 'leafb', 340, .055, .034, 'petalw', 10, .036, -.17)
         # cafe table, two chairs, bench, pots
         cx, cy = .75, -2.95
         with at(cx, cy, T): lathe('green', [(0, .70), (.37, .70), (.38, .712), (.37, .724), (0, .724)], seg=36); tube('green', [(0, 0, .70), (0, 0, .28)], .018, 10); [tube('green', curve([(0, 0, .34), (.13 * math.cos(q), .13 * math.sin(q), .22), (.28 * math.cos(q), .28 * math.sin(q), .012)], 9), .011, 7) for q in (.5, 2.6, 4.7)]; cup('ceramic', .12, .05, .724); cup('ceramicg', -.14, -.08, .724); herb(.02, .20, .724, .05, .085, 'leafb', 90, .8, .12)
-        pinnstol(cx - .16, cy + .66, 170, 'green', T); pinnstol(cx + .14, cy - .68, 8, 'red', T); bench(1.0 - 1.9, 1.35 - .9, -5.38, -5.02, .44, 'oak', T)
+        pinnstol(cx - .16, cy + .66, 170, 'green', T); pinnstol(cx + .14, cy - .68, 8, 'red', T); bench(1.78, 3.18, -5.36, -5.00, .44, 'oak', T); espalje(1.72, 3.24, -5.47, T, HI)
         smalltree(3.18, -4.35, T, 1.95, .42, .23, .40, 'leafd', 1300 if HI else 420, .055 if HI else .09, .016 if HI else .034, stem=.56); pelargon(3.10, -1.55, T, .13, .22, 1.8, 'petalr', 46); pelargon(3.32, -3.80, T, .11, .19, 1.5, 'petalp', 36); herb(1.42, -5.22, T, .14, .24, 'leaf', 260, 1.7, .32); herb(-1.25, -4.9, T, .17, .30, 'leafb', 320, 2.0, .38); pelargon(-1.28, -1.05, T, .13, .22, 1.7, 'petalw', 40)
         # multi-stem serviceberry by the courtyard
         bx, by = -2.9, -.9; z0 = gz(bx, by); tips = []
