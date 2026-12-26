@@ -13,10 +13,59 @@ for c in charts:
     if not ms_.any() or ms_.mean() > .97: continue
     ix_ = distance_transform_edt(ms_, return_distances=False, return_indices=True)
     for L in LM + RAW: q = L.reshape(H, W, 3)[sl]; f_ = q[ix_[0], ix_[1]]; g_ = np.stack([gaussian_filter(f_[..., k], 4, mode='nearest') for k in range(3)], -1); L.reshape(H, W, 3)[sl] = np.where(ms_[..., None], g_, q)
+# cloth lying on cloth got black patches where the two layers touch: lift them to the light around them (pieces here, vertices further down)
+from scipy.spatial import cKDTree as KD_
+CL = ('throw', 'linen', 'check', 'curtain'); cP, cN, cL, o9 = [], [], [], 0
+for q in vtx:
+    n = len(q['V'])
+    if q['l'] != 'SITE' and q['m'].startswith(CL): cP.append(q['V']); cN.append(np.nan_to_num(q['N'])); cL.append(np.stack([v[o9:o9 + n] @ lumw for v in VX], 1))
+    o9 += n
+cP, cN, cL = map(np.concatenate, (cP, cN, cL)); cN /= np.linalg.norm(cN, axis=1, keepdims=True) + 1e-9; cT = KD_(cP); nc_ = 0; bed_ = [np.concatenate([v[o_:o_ + len(q['V'])] for q, o_ in zip(vtx, np.cumsum([0] + [len(q['V']) for q in vtx])) if q['l'] == 'F_up' and q['m'].startswith(CL)]).sum(0) for v in VX]; VXc = [b_ / max(1e-9, b_ @ lumw) for b_ in bed_]
+from scipy.ndimage import gaussian_filter as GF_, binary_erosion as BE_
+for c in charts:
+    if c['l'] == 'SITE' or not c['m'].startswith(CL): continue
+    j = np.array(cT.query_ball_point(np.asarray(c['V']).mean(0), .5), int); j = j[(cN[j] @ np.asarray(c['n'], float) > .6) & (cL[j].sum(1) > 1e-6)] if len(j) else j
+    if len(j) < 8: continue
+    sl = (slice(c['y'], c['y'] + c['ph']), slice(c['x'], c['x'] + c['pw'])); nc_ += 1; tot = sum(L.reshape(H, W, 3)[sl] @ lumw / max(1e-9, np.percentile(cL[j, s_], 60)) for s_, L in enumerate(LM)) / len(LM)
+    ok = BE_(tot > .3, border_value=1)   # texels that see the room; the rest gets the light of its neighbours
+    if ok.all(): continue
+    for s_, (L, Rw) in enumerate(zip(LM, RAW)):
+        q = L.reshape(H, W, 3)[sl]; T_ = .75 * np.percentile(cL[j, s_], 60) * VXc[s_]; w_ = ok[..., None].astype(float); num_, den_ = 1e-4 * T_[None, None], np.full(ok.shape + (1,), 1e-4)
+        for sg in (2, 5, 12): k_ = {2: 1, 5: .05, 12: .002}[sg]; num_ = num_ + k_ * np.stack([GF_(q[..., k] * ok, sg) for k in range(3)], -1); den_ = den_ + k_ * GF_(ok.astype(float), sg)[..., None]
+        m_ = GF_(ok.astype(float), 1.2)[..., None] * w_; L.reshape(H, W, 3)[sl] = q * m_ + num_ / den_ * (1 - m_); Rw.reshape(H, W, 3)[sl] = np.maximum(Rw.reshape(H, W, 3)[sl], 1e-3)
+print('cloth charts lifted', nc_)
+# a throw is lit partly per texel, partly per vertex: give both one smooth field so that no blocks show
+PL = ('throw', 'check'); o9 = 0; pls = {}
+for q in vtx:
+    n = len(q['V'])
+    if q['l'] != 'SITE' and q['m'].startswith(PL): pls.setdefault((q['l'], q['m']), []).append((slice(o9, o9 + n), q['V'], np.nan_to_num(q['N'])))
+    o9 += n
+for key, qs in pls.items():
+    idx = np.concatenate([np.arange(s.start, s.stop) for s, _, _ in qs]); P_ = np.concatenate([v for _, v, _ in qs]); N_ = np.concatenate([n for _, _, n in qs]); E_ = np.stack([np.nan_to_num(v[idx]) for v in VX], 1); y_ = (E_ @ lumw).mean(1); tr = KD_(P_)
+    d_, i_ = tr.query(P_, k=min(200, len(P_)), distance_upper_bound=.22); g_ = np.isfinite(d_); i_ = np.where(g_, i_, 0); top = np.nanpercentile(np.where(g_, y_[i_], np.nan), 85, axis=1); good = (N_[:, 2] > .2) & (y_ > .45 * top)
+    if good.sum() < 20: continue
+    tg = KD_(P_[good]); Eg = E_[good]; Ng = N_[good]
+    def field(X, n):
+        d, i = tg.query(X, k=min(60, len(Eg))); w = np.exp(-(d / .06) ** 2 / 2) * np.clip(np.einsum('ijk,ik->ij', Ng[i], n), .02, None) + 1e-9; return np.einsum('ij,ijsk->isk', w / w.sum(1, keepdims=True), Eg[i])
+    up = np.nonzero(N_[:, 2] > .2)[0]; f_ = field(P_[up], N_[up])
+    for s_, v in enumerate(VX): v[idx[up]] = f_[:, s_]
+    for c in charts:
+        if (c['l'], c['m']) != key or c['n'][2] < .2: continue
+        sl = (slice(c['y'], c['y'] + c['ph']), slice(c['x'], c['x'] + c['pw'])); uv, V_ = np.asarray(c['uv'], float), np.asarray(c['V'], float); yy, xx = np.mgrid[0:c['ph'], 0:c['pw']]; A_ = np.c_[uv, np.ones(len(uv))]; M_ = np.linalg.lstsq(A_, V_, rcond=None)[0]; X = np.c_[xx.ravel() / max(1, c['pw'] - 1), yy.ravel() / max(1, c['ph'] - 1), np.ones(xx.size)] @ M_
+        f_c = field(X, np.repeat(np.asarray(c['n'], float)[None], len(X), 0)).reshape(c['ph'], c['pw'], len(VX), 3)
+        for s_, L in enumerate(LM): L.reshape(H, W, 3)[sl] = f_c[:, :, s_]
+    print('throw field', key, len(up), 'good', int(good.sum()))
+nu_ = 0
+for q in vtx:   # the same for cloth undersides outside the charts (sheets only, closed cushions stay whole)
+    if q['l'] == 'SITE' or not q['m'].startswith(PL + ('linen',)) or not len(q['F']): continue
+    V, F = q['V'], q['F']; _, iv = np.unique(np.round(V, 4), axis=0, return_inverse=True); c_ = prep.comps(iv.reshape(-1)[F], iv.max() + 1); P = V[F]; n_ = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]) / 2; a_ = np.linalg.norm(n_, axis=1); k_ = c_.max() + 1
+    net = np.bincount(c_, n_[:, 2], k_) / np.maximum(1e-12, np.bincount(c_, a_, k_)); lo_, hi_ = np.full((k_, 3), 1e9), np.full((k_, 3), -1e9); np.minimum.at(lo_, c_, P.min(1)); np.maximum.at(hi_, c_, P.max(1)); big = q['m'].startswith(PL) | ((hi_ - lo_)[:, :2].min(1) > .8)   # pillows are smaller and stay whole
+    dn = (net[c_] < -.3) & big[c_] & ((n_[:, 2] < -.2 * a_) | ~np.array([q['m'].startswith(PL)])[0]); nu_ += int(dn.sum()); q['F'] = F[~dn]
+print('cloth undersides removed', nu_)
 # ---- lightmaps: per chart keep / cull, dilate, encode sqrt(E / R)
 tot = sum(r.sum(-1) for r in RAW); mask = np.zeros((H, W), bool); keep = []
 for c in charts:
-    sl = (slice(c['y'], c['y'] + c['ph']), slice(c['x'], c['x'] + c['pw'])); k = tot[sl].mean() > 2e-4; keep.append(k); mask[sl] = k
+    sl = (slice(c['y'], c['y'] + c['ph']), slice(c['x'], c['x'] + c['pw'])); k = tot[sl].mean() > 2e-4 and not (c['l'] != 'SITE' and c['m'].startswith(PL) and c['n'][2] < -.5); keep.append(k); mask[sl] = k
 print('charts kept', sum(keep), 'of', len(charts)); R = [round(float(max(.05, np.percentile(L[mask], 99.7) * 1.15)), 3) for L in LM]
 # luminance per set, scaled per chart, lossless (three sets per picture); one shared colour picture
 Ls = np.stack([np.clip(L @ lumw, 0, None) for L in LM], -1); lt = [(LM[k][mask].mean(0) / max(1e-9, (LM[k][mask] @ lumw).mean())).tolist() for k in range(6)]; cs_ = sum(LM[k] / np.array(lt[k]) for k in range(6)); cl = np.maximum(cs_ @ lumw, 1e-7)
@@ -70,6 +119,9 @@ for q in vtx:
             x = c['x'] + np.round((ca[j] - c['a0']) / max(1e-6, c['a1'] - c['a0']) * (c['pw'] - 1)).astype(int); y = c['y'] + np.round((cb[j] - c['b0']) / max(1e-6, c['b1'] - c['b0']) * (c['ph'] - 1)).astype(int); v_ = np.stack([L[y, x] @ lumw for L in LMs], 1); g_ = v_.sum(1) > 1e-6; j, x, y, v_ = j[g_], x[g_], y[g_], v_[g_]; best[j] = d_[j]; lum[o1 + j] = v_; num[o1 + j] = v_.sum(1)[:, None] * np.median(num[act] / np.maximum(num[act] @ lumw, 1e-6)[:, None], 0); cnt_ += len(j)
     o1 += n
 print('strip vertices', cnt_)
+# cloth lying on cloth got black patches where the two layers touch: lift them to the light around them
+CL = ('throw', 'linen', 'check', 'curtain'); cl_ = np.concatenate([np.full(len(q['V']), q['l'] != 'SITE' and q['m'].startswith(CL)) for q in vtx]); ci = np.nonzero(cl_ & (NV_[:, 2] > .1))[0]; tc = cKDTree(PV_[ci]); d3, i3 = tc.query(PV_[ci], k=120, distance_upper_bound=.35); g3 = np.isfinite(d3); i3 = np.where(g3, i3, 0); g3 &= np.einsum('ijk,ik->ij', NV_[ci][i3], NV_[ci]) > .6; lc = lum[ci]; g3 &= lc[i3].sum(-1) > 1e-6
+for s_ in range(6): T_ = np.nanpercentile(np.where(g3, lc[..., s_][i3], np.nan), 60, axis=1); lum[ci, s_] = np.maximum(lc[:, s_], .75 * np.nan_to_num(T_))
 L_ = np.maximum(num @ lumw, 1e-6); chroma = num / L_[:, None]; mu = np.median(chroma[act], 0); kc = np.clip(L_ / (np.percentile(L_[act], 25) + 1e-9), 0, 1)[:, None]; chroma = mu + (chroma - mu) * (.25 + .6 * kc); chroma = np.clip(chroma, .25, 2.4); chroma /= (chroma @ lumw)[:, None]; o0 = 0; man = dict(meshes=[], lm=dict(w=int(W), h=int(H), tint=np.round(lt, 4).tolist(), rutor=rects), vx=dict(r=RV, tint=np.round(tint, 4).tolist()), inst={}); fid = 0; ntri = [0, 0]
 hx = lambda h: [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]; EXTRA = dict(barr=dict(c=hx('4F6A46'), t='barr', al=1, leaf=1, r=.75), tall=dict(c=hx('5E7650'), t='tall', al=1, leaf=1, r=.75), blad=dict(c=hx('93AE5C'), t='blad', al=1, leaf=1, r=.6), bladg=dict(c=hx('A5B05C'), t='blad', al=1, leaf=1, r=.6))
 def cut(c):

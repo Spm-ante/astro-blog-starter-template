@@ -7,7 +7,7 @@ import { riktning } from './sol.js';
 const LUM = [.2126, .7152, .0722], lum = a => a[0] * LUM[0] + a[1] * LUM[1] + a[2] * LUM[2], V3 = (...a) => new THREE.Vector3(...a);
 const klamp = (x, a, b) => Math.min(b, Math.max(a, x)), mjuk = (a, b, x) => { const t = klamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const tabell = (xs, ys, x) => { if (x <= xs[0]) return ys[0].slice(); for (let i = 1; i < xs.length; i++) if (x <= xs[i]) { const t = (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[i].map((v, k) => ys[i - 1][k] + (v - ys[i - 1][k]) * t); } return ys[ys.length - 1].slice(); };
-const TUNN = /^(lime|leaf|petal|needle|linen|rug|check|paper|throw|grassb|cane|wicker|shade|sheer)/, LAMPA = .02, UTSIDA = /^(extold|ochre|soffit|concrete|brick|clay|white)$/;
+const TUNN = /^(lime|curtain|leaf|petal|needle|linen|rug|check|paper|throw|grassb|cane|wicker|shade|sheer)/, LAMPA = .02, UTSIDA = /^(extold|ochre|soffit|concrete|brick|clay|white)$/;
 const ZON = { S_old: 'gamla', F_old: 'gamla', S_win: 'vinter', F_win: 'vinter', G_new: 'nere', F_new: 'nere', U_new: 'uppe', F_up: 'uppe', R_old: 'ute', R_win: 'ute', R_new: 'ute', SITE: 'ute' };
 const PROB = { gamla: [6.2, 1.55, -2.4], vinter: [5.6, 1.5, 2.6], nere: [4.4, 1.5, 7.6], uppe: [6.6, 4.4, 8.2], ute: [-1.2, 1.7, 3.0] };
 const ANKARE = [[95, 28], [180, 46], [245, 36], [285, 16], [322, .6]];
