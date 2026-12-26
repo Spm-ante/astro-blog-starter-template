@@ -1,0 +1,8 @@
+import fs from 'fs'; import { Gang } from './js/gang.js'; import { KAPITEL } from './js/kapitel.js';
+const G = new Gang(JSON.parse(fs.readFileSync('data/modell.json')).nav), V = []; for (const k of KAPITEL) if (k.vy && !k.panel) for (const [id, v] of k.vaxla ? k.vaxla.map(x => [x[2], x[1]]) : [[k.id, k.vy]]) V.push([id, v.p]);
+for (let i = 1; i < V.length; i++) { const [a, p] = V[i - 1], [b, q] = V[i], t = performance.now(), w = G.vag(p[2] > 2.7 && p[2] < 5.2 ? 1 : 0, p[0], p[1], q[2] > 2.7 && q[2] < 5.2 ? 1 : 0, q[0], q[1]);
+  if (!w) { console.log(a, '->', b, 'INGEN VÄG'); continue; } let hop = 0, block = 0; for (let j = 1; j < w.p.length; j++) { hop = Math.max(hop, Math.abs(w.p[j][2] - w.p[j - 1][2])); if (!G.ar(w.p[j][3], w.p[j][0], w.p[j][1]) && !G.ar(1 - w.p[j][3], w.p[j][0], w.p[j][1])) block++; }
+  console.log(a, '->', b, w.L.toFixed(1), 'm', 'höjd', Math.min(...w.p.map(x => x[2])).toFixed(2), Math.max(...w.p.map(x => x[2])).toFixed(2), 'steg', hop.toFixed(2), 'i hinder', block, (performance.now() - t).toFixed(0), 'ms'); }
+// gå rakt fram och glid: aldrig in i hinder, och trappan bär upp
+const s = { l: 0, x: 7.0, y: -6.25, h: 0 }; for (let i = 0; i < 60; i++) G.steg(s, .05, 0); console.log('trappa nederst', JSON.stringify(s)); for (let i = 0; i < 90; i++) G.steg(s, 0, -.05); console.log('trappa överst', JSON.stringify(s));
+let fel = 0; for (let n = 0; n < 400; n++) { const u = { l: 0, x: 6, y: -8, h: 0 }; let a = n; for (let i = 0; i < 300; i++) { a += Math.sin(n * 7.1 + i * .7) * .5; G.steg(u, Math.cos(a) * .08, Math.sin(a) * .08); if (!G.ar(u.l, u.x, u.y)) fel++; } } console.log('slumpvandring, steg i hinder:', fel);

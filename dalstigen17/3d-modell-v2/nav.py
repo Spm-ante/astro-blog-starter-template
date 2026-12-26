@@ -38,9 +38,10 @@ def level(zf, inside, rng):
         for j in range(ny):
             x, y = X0 + (i + .5) * G, Y0 + (j + .5) * G; z = zf(x, y)
             if z is None: continue
-            h = bv.ray_cast(Vector((x, y, z + 1.75)), Vector((0, 0, -1)), 3)[0]
-            if h is None: continue
-            if h.z - z > .13 or z - h.z > .35: continue
+            for ox, oy in ((0, 0), (.027, .031), (-.029, -.027)):   # a ray may fall between two deck boards
+                h = bv.ray_cast(Vector((x + ox, y + oy, z + 1.75)), Vector((0, 0, -1)), 3)[0]
+                if h is not None and -.35 < h.z - z < .13: break
+            else: continue
             hgt[i, j] = h.z; o = Vector((x, y, h.z + .95)); o2 = Vector((x, y, h.z + .35)); free[i, j] = all(bv.ray_cast(p, Vector((math.cos(a), math.sin(a), 0)), .17)[0] is None for p in (o, o2) for a in np.linspace(0, 2 * np.pi, 8, endpoint=False))
     return free, hgt
 def z0(x, y):
@@ -55,15 +56,15 @@ f0, h0 = level(z0, None, None)
 # door openings: glazed / panelled leaves are open or pass-through in the walk
 def openx(f, h, xa, xb, ya, yb, z):
     i0, i1, j0, j1 = [round(v) for v in ((xa - X0) / G, (xb - X0) / G, (ya - Y0) / G, (yb - Y0) / G)]; f[i0:i1, j0:j1] = True; h[i0:i1, j0:j1] = z
-openx(f0, h0, 4.3, 4.8, 5.2, 5.75, 0); openx(f0, h0, 2.2, 3.0, -5.95, -5.1, 0); openx(f0, h0, 7.3, 7.7, -9.95, -9.45, 0); openx(f0, h0, 2.7, 3.2, 2.4, 2.8, 0); openx(f0, h0, 2.7, 3.2, 4.65, 5.05, 0); openx(f0, h0, 3.2, 3.9, -3.1, -2.4, -.02); openx(f0, h0, 6.4, 7.3, -.2, .35, 0); openx(f0, h0, 6.2, 7.0, -6.0, -5.3, 0)
+openx(f0, h0, 4.3, 4.8, 5.2, 5.75, 0); openx(f0, h0, 2.2, 3.0, -5.95, -5.1, 0); openx(f0, h0, 7.3, 7.7, -9.95, -9.45, 0); openx(f0, h0, 2.7, 3.2, 2.4, 2.8, 0); openx(f0, h0, 2.7, 3.2, 4.65, 5.05, 0); openx(f0, h0, 3.2, 3.9, -3.1, -2.4, -.02); openx(f0, h0, 6.4, 7.3, -.2, .35, 0); openx(f0, h0, 6.2, 7.0, -6.0, -5.3, 0); openx(f0, h0, 4.0, 5.1, 6.78, 7.05, -.13)
 f1, h1 = level(lambda x, y: 2.88 if 1.1 < x < 9.1 and -12 < y < -5.8 and not (x > 7.2 and y > -6.75 or x > 8.15 and y > -9.25) else None, None, None)
 openx(f1, h1, 4.25, 4.75, -9.7, -9.2, 2.88); openx(f1, h1, 3.2, 3.6, -9.15, -8.75, 2.88); openx(f1, h1, 5.05, 5.5, -8.6, -8.1, 2.88); openx(f1, h1, 7.55, 7.95, -10.65, -10.15, 2.88)
 # stair: shared by both levels, analytic height
 for i in range(nx):
     for j in range(ny):
         x, y = X0 + (i + .5) * G, Y0 + (j + .5) * G
-        if 7.1 < x < 8.9 and -6.45 < y < -6.05: z = 0 if x < 7.2 else min(.9, .18 * (math.floor((x - 7.2) / .25) + 1)); f0[i, j] = True; h0[i, j] = z
-        if 8.45 < x < 8.85 and -9.35 < y <= -6.05: z = .9 if y > -6.7 else min(2.88, .9 + .18 * (math.floor((-6.7 - y) / .25) + 1)); f0[i, j] = True; h0[i, j] = z; (z > 2.2) and (f1.__setitem__((i, j), True), h1.__setitem__((i, j), z))
+        if 7.1 < x < 8.96 and -6.45 < y < -6.0: z = 0 if x < 7.2 else min(.9, .18 * (math.floor((x - 7.2) / .25) + 1)); f0[i, j] = True; h0[i, j] = z
+        if 8.35 < x < 8.96 and -9.35 < y <= -6.0: z = .9 if y > -6.7 else min(2.88, .9 + .18 * (math.floor((-6.7 - y) / .25) + 1)); f0[i, j] = True; h0[i, j] = z; (z > 2.2) and (f1.__setitem__((i, j), True), h1.__setitem__((i, j), z))
 b64 = lambda a: base64.b64encode(np.packbits(a.T.ravel()).tobytes()).decode()
 from PIL import Image; Image.fromarray(np.concatenate([f0.T[::-1], f1.T[::-1]], 1).astype(np.uint8) * 255).save('../nav.png')
 q8 = lambda h: base64.b64encode(np.clip((h.T.ravel() + 4) * 32, 0, 255).round().astype(np.uint8).tobytes()).decode()

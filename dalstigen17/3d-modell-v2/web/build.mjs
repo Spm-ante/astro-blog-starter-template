@@ -4,9 +4,9 @@ const rd = ([f, t]) => { const b = fs.readFileSync('../' + f); return new T[t](b
 async function out(name, ms, vol) {
   const d = new Document(), buf = d.createBuffer(), sc = d.createScene(); let tri = 0;
   for (const m of ms) {
-    const acc = (a, n) => { const [, t, c] = m[a]; return d.createAccessor().setArray(rd(m[a])).setType({ 1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4' }[c]).setNormalized(!!n).setBuffer(buf); };
+    const acc = (a, n) => { const [, t, c0] = m[a], c = a === 'idx' ? 1 : c0; return d.createAccessor().setArray(rd(m[a])).setType({ 1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4' }[c]).setNormalized(!!n).setBuffer(buf); };
     const p = d.createPrimitive().setIndices(acc('idx')).setAttribute('POSITION', acc('pos')).setAttribute('NORMAL', acc('nor')); if (m.uv) p.setAttribute('TEXCOORD_0', acc('uv', m.uv[1] !== 'float32')); if (m.uv1) p.setAttribute('TEXCOORD_1', acc('uv1', true)); if (m._LA) p.setAttribute('_LA', acc('_LA', true)).setAttribute('_LB', acc('_LB', true));
-    tri += m.idx.length && rd(m.idx).length / 3; const n = `${m.layer}|${m.mat}|${m.kind}`; sc.addChild(d.createNode(n).setMesh(d.createMesh(n).addPrimitive(p)));
+    tri += m.idx.length && rd(m.idx).length / 3; const n = `${m.layer}|${m.mat}|${m.kind}`; sc.addChild(d.createNode(n).setExtras({ l: m.layer, m: m.mat, k: m.kind }).setMesh(d.createMesh(n).addPrimitive(p)));
   }
   d.createExtension(KHRMeshQuantization).setRequired(true);
   await d.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ pattern: /^(POSITION|NORMAL)$/, quantizePosition: 16, quantizationVolume: vol, quantizeNormal: 8 }));
