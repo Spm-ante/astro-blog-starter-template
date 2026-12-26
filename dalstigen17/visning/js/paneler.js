@@ -35,7 +35,7 @@ function solen(el, L, API) {
 function planen(el, L, API) {
   const val = E('div', { class: 'val', role: 'group', 'aria-label': 'Våning' }), tab = E('div', { style: 'margin-top:12px' }), rita = v => { [...val.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); const u = v === 'u'; tab.replaceChildren(tabell(u ? [...RUM.u.map(r => [r[0], r[1]]), ['Nya huset, övre plan', 'ca 50 m²']] : [['Befintligt hus', 'ca 44 m²'], ['Nya huset, två plan', 'ca 99 m²'], ['Vinterträdgård', 'ca 25 m²'], ['Tillsammans', 'ca 168 m²']], true)); };
   for (const [v, n] of [['g', 'Entréplan'], ['u', 'Övervåning']]) val.append(E('button', { 'data-v': v, onclick: () => { rita(v); API.plan(v); } }, n));
-  el.append(val, tab, E('p', { class: 'dov', style: 'margin-top:12px' }, 'Rumshöjden är ca 2,5 m nere och 2,4 m uppe, öppet till nock i sovrummen. Klicka på ett rum för att ställa dig där. Dra i modellen för att luta och vrida den.'), E('label', { class: 'kryss' }, (() => { const c = E('input', { type: 'checkbox', checked: '' }); c.onchange = () => API.matt(c.checked); return c; })(), ' Visa mått')); rita('g');
+  el.append(val, tab, E('p', { class: 'dov', style: 'margin-top:12px' }, 'Rumshöjden är ca 2,5 m nere och 2,4 m uppe, öppet till nock i sovrummen, som mest ca 4 m. Klicka på ett rum för att ställa dig där. Dra i modellen för att luta och vrida den.'), E('label', { class: 'kryss' }, (() => { const c = E('input', { type: 'checkbox', checked: '' }); c.onchange = () => API.matt(c.checked); return c; })(), ' Visa mått')); rita('g');
 }
 function farger(el, L, API) {
   el.append(E('p', {}, 'Välj en kulör och se den i huset, i samma ljus. Ockra och salvia är det vi har ritat med hittills.')); for (const f of FARGER) {
@@ -43,10 +43,10 @@ function farger(el, L, API) {
   }
 }
 function nasta(el, L) {
-  el.append(E('h2', { style: 'margin-top:0' }, 'Det som ska byggas'), tabell([['Byggnadsarea, använd av tillåten', 'ca 139 av 160 m²'], ['Trägolv, alla rum', 'ca 115 m²'], ['Terrakotta i hall och vinterträdgård', 'ca 39 m²'], ['Isolerglas i vinterträdgårdens tak', 'ca 29 m²'], ['Isolerglas i vinterträdgårdens gavlar', 'ca 27 m²'], ['Fasadpanel på nya huset', 'ca 154 m²'], ['Tegeltak på nya huset', 'ca 85 m²']]), E('p', { class: 'dov', style: 'margin-top:8px' }, 'Uppmätt direkt i modellen, utan spill.'),
+  el.append(E('h2', { style: 'margin-top:0' }, 'Det som ska byggas'), tabell([['Byggnadsarea, använd av tillåten', 'ca 139 av 160 m²'], ['Trägolv, alla rum', 'ca 115 m²'], ['Terrakotta i hall och vinterträdgård', 'ca 39 m²'], ['Isolerglas i vinterträdgårdens tak', 'ca 29 m²'], ['Isolerglas i vinterträdgårdens gavlar', 'ca 27 m²'], ['Fasadpanel på nya huset', 'ca 148 m²'], ['Tegeltak på nya huset', 'ca 85 m²']]), E('p', { class: 'dov', style: 'margin-top:8px' }, 'Uppmätt direkt i modellen, utan spill.'),
     E('h2', {}, 'Kostnad'), E('p', {}, 'Grovt 3,8–5,9 miljoner kronor för hela bygget, runt 3,5 med enklare val. Det är en bedömning, inte en offert.'),
     E('h2', {}, 'Att bestämma nu'), E('ol', {}, E('li', {}, 'Kulörerna. Just nu: ' + FARGER.map(f => `${f.kort} i ${f.val[L.farg[f.id]][0].toLowerCase()}`).join(', ') + '.'), E('li', {}, 'Vinterträdgården: färdigt system från en leverantör, ca 300 000–650 000 kr, eller platsbyggd.')),
-    E('h2', {}, 'Därefter'), E('ol', {}, E('li', {}, 'Konstruktör går igenom öppningen i det gamla huset och glastakets snölast.'), E('li', {}, 'Bygglovsritningar tas fram och ansökan lämnas till Vaxholms stad.'), E('li', {}, 'Offerter begärs på samma mängder, så att de går att jämföra.')));
+    E('h2', {}, 'Därefter'), E('ol', {}, E('li', {}, 'Marken mäts in. Detaljplanen tillåter 6,0 m byggnadshöjd, och det klarar nya huset om golvet ligger högst ca 4 dm över marken runt om.'), E('li', {}, 'Konstruktör går igenom öppningen i det gamla huset och glastakets snölast.'), E('li', {}, 'Bygglovsritningar tas fram och ansökan lämnas till Vaxholms stad.'), E('li', {}, 'Offerter begärs på samma mängder, så att de går att jämföra.')));
 }
 export const panel = {
   visa(k, L, API) {
