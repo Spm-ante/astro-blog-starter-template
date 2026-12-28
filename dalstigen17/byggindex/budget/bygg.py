@@ -58,7 +58,7 @@ Q=sheet('Mängder','Mängder','Allt budgeten räknar på. Skriv måttet från pl
 V=sheet('Billigare val','Billigare val','Skriv 1 i den gula kolumnen för att byta. Översikten räknas om.',[7,30,34,13,13,13,9,13,56],'C5',flik='4F6F5C')
 K=sheet('Inköpslista','Inköpslista','Allt material i de poster som är med, summerat från fliken Budget. Spill är inräknat.',[8,46,12,9,11,13,46],'C5',flik='4F6F5C')
 S=sheet('Osäkerhet','Var osäkerheten finns','Posterna med störst avstånd mellan lågt och högt pris. Börja uppifrån.',[7,38,13,13,13,13,10,46,50],'C5',flik='A3341F')
-A=sheet('Avstämning','Skillnad mot byggindexet','Indexet hade ett klumppris per post. Här syns vad som ändrades när varje post räknades om rad för rad.',[7,42,14,14,13,10,84],'C5',flik='A3341F')
+A=sheet('Avstämning','Skillnad mot det första byggindexet','Det första indexet hade ett klumppris per post. Här syns vad som ändrades när varje post räknades om rad för rad.',[7,42,14,14,13,10,84],'C5',flik='A3341F')
 U=sheet('Uppföljning','Uppföljning','Fyll i de gula cellerna när offerter och fakturor kommer. Rad 5 är ett exempel och räknas inte med.',[7,42,13,13,13,13,13,13,13,13,40],'C5',flik='A3341F')
 Z=sheet('Källor','Källor och antaganden','',[60,60,30],liggande=True,flik='6B6B6B')
 # ---- quantities
@@ -166,7 +166,7 @@ for i,k in enumerate(topp):
     for c,s_ in zip('CDE','MLN'): put(S,f'{c}{r}',f'=Poster!{s_}{pr_}',GRO,KR)
     put(S,f'F{r}',f'=E{r}-C{r}',FET,KR); put(S,f'G{r}',f'=F{r}/(Poster!$N${p1+1}-Poster!$M${p1+1})',SV,PCT1); a_,b_=TX_.RISK.get(k,('','')); put(S,f'H{r}',a_,al=WI); put(S,f'I{r}',b_,al=WR); hojd(S,r,[(a_,46),(b_,50),(X.POST[k],38)])
 # ---- reconciliation
-head(A,4,['Post','Vad','Byggindex','Budget','Skillnad','Skillnad, %','Varför det skiljer'])
+head(A,4,['Post','Vad','Första indexet','Budget','Skillnad','Skillnad, %','Varför det skiljer'])
 for i,k in enumerate(post):
     r=5+i; o=OLD.get(k); put(A,f'A{r}',k,FET); put(A,f'B{r}',X.POST[k],al=WR); put(A,f'C{r}',o['li'] if o else 0,BLA,KR); put(A,f'D{r}',f'=Poster!L{prad[k]}',GRO,KR); put(A,f'E{r}',f'=D{r}-C{r}',SV,'+#,##0;-#,##0;"–"'); put(A,f'F{r}',f'=IF(C{r}=0,"ny",E{r}/C{r})',SV,'+0%;-0%;"–"',RI); d=abs(kost[k][1]-(o['li'] if o else 0)); t=TX_.SKILL.get(k,'Nästan samma pris. Uppdelningen bekräftar indexet.' if d<8000 or (o and d/o['li']<.08) else '???'); put(A,f'G{r}',t,al=WI); hojd(A,r,[(t,84),(X.POST[k],42)])
     if t=='???': print('saknar förklaring',k,round(d))
