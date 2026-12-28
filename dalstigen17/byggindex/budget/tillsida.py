@@ -2,7 +2,7 @@
 import sys, json, re; sys.path.insert(0,'.')
 import rader as X, texter as T, sjalv as SJ; from priser import PR, KALLA
 d=json.load(open('gammalt_index.json')); u=json.load(open('ut.json')); prof=json.load(open('../profil.json')); OLD={p['id']:p for p in d['poster']}
-qv={k:v['v'] for k,v in X.Q.items()}; ny=[]; TIM=('sn','ma','ro','pl','el','an','gm','ark','kon'); NYTT={'F6':dict(qty=5,hur='kyl, frys, ugn, häll med inbyggd fläkt och diskmaskin'),'C16':dict(qty=75,enh='punkter',hur='uttag, lampor och strömbrytare, räknat per rum')}; NYA={'A10':dict(qty=1,enh='st',hur='en besiktning när allt är klart',varfor=''),'I4':dict(qty=1,enh='st',hur='alla leveranser och besök',varfor='')}
+qv={k:v['v'] for k,v in X.Q.items()}; ny=[]; TIM=('sn','ma','ro','pl','el','an','gm','ark','kon'); NYTT={'F6':dict(qty=5,hur='kyl, frys, ugn, häll med inbyggd fläkt och diskmaskin'),'C16':dict(qty=75,enh='punkter',hur='uttag, lampor och strömbrytare, räknat per rum')}; NYA={'C23':dict(qty=2,enh='st',hur='55 × 118 cm, treglas med solcellsmotor',varfor=''),'F18':dict(qty=1,enh='st',hur='1,2 × 1,0 m i stället för dagens 0,8 m',varfor=''),'A10':dict(qty=1,enh='st',hur='en besiktning när allt är klart',varfor=''),'I4':dict(qty=1,enh='st',hur='alla leveranser och besök',varfor='')}
 ALT={k:(n,[eval(c[1:]) for c in c3]) for k,n,c3 in u['alt']}
 for k,namn in X.POST.items():
     o=OLD.get(k,{}); m=u['meta'][k]; R=[r for r in X.RAD if r['post']==k]; lo=li=hi=arb=egen=0; tim={}; rr=[]; src=[]; dl=[0,0,0,0]; eg={'Ja':[0,0],'Med hjälp':[0,0]}
@@ -25,7 +25,7 @@ alla=sum(a[1] for a in M.values()); stor={k:a for k,a in M.items() if a[1]>=1500
 ordn=list(dict.fromkeys(p['kat'] for p in PR.values())); mat.sort(key=lambda m:(ordn.index(m['g']),-m['kost']))
 kallor=dict(d['kallor']); [kallor.__setitem__('b_'+k,list(v)) for k,v in KALLA.items()]; last=d['last']+['b_'+k for k in KALLA if any(p['src']==k and p['sak'] in 'TL' for p in PR.values())]
 yrke={**d['yrke'],'ark':'Arkitekt','kon':'Konstruktör'}; pris={k:[PR[k]['lo'],PR[k]['li'],PR[k]['hi']] for k in d['pris']}
-ut=dict(poster=ny,grupper=d['grupper'],kallor=kallor,last=last,material=mat,matalla=round(alla),matn=len(M),fonster=d['fonster'],samord=d['samord'],of=d['of'],yrke=yrke,pris=pris,profil=prof)
+ut=dict(poster=ny,grupper=d['grupper'],kallor=kallor,last=last,material=mat,matalla=round(alla),matn=len(M),fonster=[['Vardagsrum, söder',1,2.0,1.7],['Vardagsrum, väster',2,1.2,1.5],['Trapphus, öster',1,1.0,1.9],['Tvätt, öster',1,.6,1.0],['Tvätt, söder',1,.6,1.0],['Sovrum 1 och 3, väster',2,1.1,1.3],['Sovrum 2, norr',1,1.5,1.1],['Sovrum 1, norr',1,1.2,1.1],['Sovrum 3, söder',1,1.2,1.1],['Dusch, öster',1,.6,1.0],['Takfönster, sovrum 1 och 2',2,.55,1.18]],samord=d['samord'],of=d['of'],yrke=yrke,pris=pris,profil=prof)
 open('../sida/data.js','w').write('window.IDX = '+json.dumps(ut,ensure_ascii=False,separators=(',',':')).replace('},{"id"','},\n{"id"').replace('},{"g"','},\n{"g"')+';\n')
 print(len(ny),'poster',sum(p['li'] for p in ny),'material',len(mat),'av',len(M),round(sum(m['kost'] for m in mat)),'av',round(alla)); from collections import Counter; print(Counter(p['pris'] for p in ny))
 print('mängd i index mot budget:'); 

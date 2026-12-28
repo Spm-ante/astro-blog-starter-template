@@ -19,6 +19,8 @@ KALLA = {
  'regel70': ('Hornbach, regel 45×70', HB+'regel-45x70x4800-mm-g4-0-g4-2/6261332/'),
  'lakt': ('Hornbach, läkt 25×48', HB+'lakt-25x48x4200-mm-g4-0-g4-3/8342905/'),
  'ypanel': ('Hornbach, ytterpanel 22×145 grundmålad', HB+'ytterpanel-grundmalad-22x145x4200-mm/8343222/'),
+ 'takf': ('Bygghemma, takfönster Velux Integra med solcell', BH+'hus-och-bygg/fonster/takfonster/pivahangt-takfonster/takfonster-velux-integra-pivahangt-paket-solo-2/p-897304'),
+ 'snor': ('Byggahus, köpa snörasskydd', 'https://byggahus.se/renovera/kopa-snorasskydd'),
  'raspont': ('Hornbach, råspont 20×95', HB+'raspont-andspontad-20x95x4200-mm/10384843/'),
  'limtra': ('Hornbach, limträbalk 115×315', HB+'limtrabalk-gl30c-115x315x4000mm/10186260/'),
  'iso': ('Hornbach, isolering 195 mm', HB+'isolering-uni-skiva-35-isover-glasull-195-x-560-x-1160-mm-3-25m-cc60/5094845/'),
@@ -124,6 +126,7 @@ p('sand','Sättsand och kantstöd','m²',50,90,140,'B',None,'Vanligt butiksläge
 kat('Trä och skivor')
 p('r195','Regel 45×195, C24','m',62.65,65.95,75,'S','regel195','62,65 kr vid större köp.')
 p('r220','Regel 45×220, C24','m',70,76.95,88,'S','regel220','76,95 kr per meter.')
+p('r245','Regel 45×245, C24','m',80,86,102,'B','regel220','Inget butikspris hittat. Uppräknat efter höjd från 76,95 kr för 45×220.')
 p('r45','Regel 45×45','m',14.95,16,18,'S','regel45','14,95–16,45 kr per meter.')
 p('r70','Regel 45×70','m',23.95,24.95,28,'S','regel70','23,95–24,95 kr per meter.')
 p('lakt','Läkt 25×48','m',8.5,8.95,11,'S','lakt','8,50–8,95 kr per meter.')
@@ -132,6 +135,12 @@ p('ypan','Ytterpanel 22×145, grundmålad','m',29.4,30.95,38,'S','ypanel','29,40
 p('rasp','Råspont 20×95','m²',115,126,150,'S','raspont','11,95 kr per meter, vilket blir ca 126 kr per m².')
 p('lim115','Limträ 115×315','m',560,614,720,'S','limtra','614 kr per meter.')
 p('lim90','Limträ 90×225','m',320,358,430,'S','limtra','358 kr per meter.')
+p('lim165','Limträ 165×495','m',1150,1400,1900,'B','limtra','Inget butikspris hittat. Uppräknat efter volym från 614 kr för 115×315.')
+p('lim115h','Limträ 115×360','m',640,700,830,'B','limtra','Uppräknat efter höjd från 614 kr för 115×315.')
+p('lim78','Limträ 78×180','m',210,260,340,'B','limtra','Inget butikspris hittat. Uppräknat efter volym, med tillägg för liten dimension.')
+p('st115','Limträstolpe 115×115','m',200,240,300,'B','limtra','Inget butikspris hittat. Uppräknat efter volym från 115×315.')
+p('lim66','Limträ 66×80, reglar mellan stolpar','m',95,130,190,'B','limtra','Inget butikspris hittat. Uppräknat efter volym, med tillägg för liten dimension.')
+p('tbsko','Balksko till takbjälke','st',45,75,130,'B',None,'Vanligt butiksläge, inte kontrollerat. Med ankarspik.')
 p('osb','OSB-skiva 11 mm','m²',72,80,95,'S',None,'Hornbach: 239 kr per skiva om 3 m².')
 p('spgolv','Golvspånskiva 22 mm','m²',110,135,170,'B',None,'Vanligt butiksläge, inte kontrollerat.')
 p('gips','Gipsskiva 13 mm','m²',38,41,52,'S','gips','119 kr per skiva om 2,88 m², 109 kr vid större köp.')
@@ -154,13 +163,16 @@ p('spalt','Luftspalt i taket','m²',30,45,65,'B',None,'Skiva eller läkt som hå
 p('ranna','Hängränna med krokar','m',110,160,240,'S',None,'Själva rännan kostar ca 70 kr per meter. Krokar, gavlar och skarvar tillkommer.')
 p('stup','Stuprör med svep och utkastare','m',75,110,170,'S',None,'Rör 2,5 m kostar 135–249 kr. Svep och böjar tillkommer.')
 p('tstege','Takstege','m',1330,1400,1700,'S','stege','1 995 kr för 1,5 m hos Bauhaus, 3 299 kr för 2,4 m hos Byggmax.')
-p('snoras','Snörasskydd','m',350,480,650,'B','steg2','Inget pris hittat. Satt som en takbrygga, ca 477 kr per meter.')
+p('snoras','Snörasskydd för tegeltak','m',410,600,840,'S','snor','Byggahus: 2 039 kr för ca 5 m utan frakt. Bauhaus: 1 895 kr för 2,5 m.')
 p('plat','Beslagsplåt, bockad och lackerad','m',250,450,800,'B',None,'Inget pris hittat. Beror på form och metall.')
 kat('Fönster, dörrar och glas')
 p('fonL','Fönster 1,5–3,4 m², trä, 3-glas','st',14000,21000,29000,'B','fonster','Uppräknat efter yta från fönstret på 12 886 kr.')
 p('fonM','Fönster 1–1,9 m², trä, 3-glas','st',10500,13500,18000,'L','fonster','Från 12 886 kr för ett fönster med två lufter.')
 p('fonS','Fönster under 1 m², trä, 3-glas','st',5500,8000,11500,'B','fonster','Nedräknat efter yta från fönstret på 12 886 kr.')
 p('spr','Spröjs, per fönster','st',500,1200,2500,'B',None,'Löstagbar i låga spannet, fast i höga.')
+p('takfon','Takfönster 55×118 med plåt, 3-glas, solcellsmotor','st',12375,14000,17500,'B','takf','Från 12 375 kr för minsta storleken, från 15 205 kr i paketet Solo 7. Priset för just 55×118 är uppskattat.')
+p('morkl','Mörkläggningsgardin till takfönster','st',900,2200,3800,'B',None,'Inget svenskt pris hittat. Handdragen i låga spannet, med solcell i höga.')
+p('tfsats','Isolering, virke och tätning till takfönster','st',700,1300,2200,'B',None,'Vanligt butiksläge, inte kontrollerat.')
 p('ydorr','Glasad ytterdörr i trä','st',5495,19000,38000,'S','ydorr','5 495 kr för en enkel dörr och 16 234 kr för en modell med spröjs. Massiva trädörrar kostar mer.')
 p('las','Lås, trycke och gångjärn','st',1200,2500,5500,'B',None,'Vanligt butiksläge, inte kontrollerat.')
 p('idorr','Innerdörr, spegeldörr i furu','st',1500,2263,6000,'L','dorr','2 263 kr för en massiv dörr med tre speglar.')

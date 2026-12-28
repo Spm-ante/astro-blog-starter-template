@@ -13,6 +13,8 @@ IDX=json.load(open('gammalt_index.json')); OLD={p['id']:p for p in IDX['poster']
 OF=IDX['of']; GR=IDX['grupper']
 META={**{k:dict(del_=v['del'],prio=v['prio'],kx=v['kx'],varfor=v['varfor'],nt=v['nt']) for k,v in OLD.items()},
  'A10':dict(del_='gem',prio='grund',kx=1,varfor='',nt='Bestäm redan i avtalet att besiktningen ska göras och vem som betalar en ny om den inte godkänns.'),
+ 'C23':dict(del_='nya',prio='val',kx=3,varfor='Hål i taket och plåt mot tegel.',nt='Rummen har redan fönster, men i sovrum 2 når bara 30 procent av golvet kravnivån för dagsljus. Med takfönster blir det 96 procent.'),
+ 'F18':dict(del_='lilla',prio='val',kx=3,varfor='Bärande yttervägg med okänd uppbyggnad.',nt='Ger bara lite mer dagsljus i siffror, från 46 till 48 procent av köket. Vinsten är ljuset över diskbänken.'),
  'I4':dict(del_='gem',prio='grund',kx=1,varfor='',nt='Fast frakt ingår ofta om en entreprenör köper allt material.')}
 DEL=dict(nya='Nya huset',vinter='Vinterträdgården',forhall='Förhallen',lilla='Lilla huset',gem='Gemensamt'); PRIO=dict(grund='Nödvändigt',val='Kan väljas bort',senare='Kan vänta')
 TYP=dict(M='Material',A='Arbete',K='Maskin',E='Köpt tjänst',T='Avgift'); SAK=dict(T='Taxa',L='Läst pris',S='Sökresultat',B='Egen bedömning'); QS=dict(M='Mätt',R='Räknad',K='Karta',A='Antagen')
@@ -96,7 +98,7 @@ r1=r-1; RA=f'Priser!$A${r0}:$A${r1}'; rc=lambda c:f'Priser!${c}${r0}:${c}${r1}';
 # ---- items
 qv0=lambda x:X.Q[x['q']]['v']*x['atg'][1]*PR[x['p']]['li']; post=list(X.POST); p0=5; prad={k:p0+i for i,k in enumerate(post)}; p1=p0+len(post)-1; pc=lambda c:f'Poster!${c}${p0}:${c}${p1}'
 # ---- budget
-ALTP=('C2','C11','D2','C12','C20','F3','F4','F6','G1'); NALT=len(ALTP); ANR={k:48+i for i,k in enumerate(('sam','gem','mat','pris','rp','rt','pers','ar','alla','andel','tja','thj','helg'))}; an=lambda k:f"'Översikt'!$B${ANR[k]}"
+ALTP=('C2','C11','D2','C12','C20','C23','F3','F4','F6','G1'); NALT=len(ALTP); ANR={k:48+i for i,k in enumerate(('sam','gem','mat','pris','rp','rt','pers','ar','alla','andel','tja','thj','helg'))}; an=lambda k:f"'Översikt'!$B${ANR[k]}"
 KOLB=['Rad','Vad','Material, kr','Arbetstid, tim','Kr per tim','Arbete, kr','Maskin, tjänst och avgift, kr','Summa, kr','Gör det själv?','Varför eller varför inte','Vi gör det själva 1/0','Er tid, tim','Ni kan spara, kr','Varför raden behövs','Post','Typ','Mängd-id','Netto-mängd','Enhet','Åtgång per enhet','Spill','Antal','Enhet','Pris-id','À-pris','Lågt','Högt','Så är mängden räknad','Så är priset satt','Prisets säkerhet','Mängdens säkerhet','Källa till priset','Byggnadsdel','Prioritet','Med?','Åtgång, låg','Åtgång, hög','Andel arbete för rot','Arbete för rot','Räknas som eget, kr','Räknas som eget, tim','Hantv. timmar som försvinner','Slags arbete']
 nk=len(KOLB); head(B,5,KOLB,44); B.print_title_rows='4:5'
 for t,c0,c1,fg in (('VAD',1,2,INK),('KOSTNAD',3,8,'8A5A14'),('GÖRA SJÄLV',9,13,'2F6F62'),('SÅ ÄR DET RÄKNAT',14,29,INK),('SÄKERHET OCH KÄLLA',30,32,INK),('URVAL OCH HJÄLPKOLUMNER',33,nk,'6B6B6B')):
@@ -165,6 +167,7 @@ ALT=[('C2','Standardmått utan spröjs',('=5*6500+4*9000+3*4000+18*250+12*4*640'
 ('D2','Fabriksgjord klinker i terrakottafärg',('=26.5*(299*1.12+130*1.05+1*650)','=26.5*(399*1.12+220*1.05+1.2*760)','=26.5*(650*1.12+350*1.05+1.6*900)'),'Samma platta som i hallen.'),
 ('C12','Rak standardtrappa',('=15000+6*640+3*500','=30000+10*720+5*650','=50000+18*850+9*750'),'Offertas guide anger 15 000–50 000 kr. Kräver mer golvyta och ger mindre plats för skåp under.'),
 ('C20','Frånluft utan återvinning',('=5000+15*110+4*250+10*800+3000','=9000+25*190+6*450+16*950+7500+3000','=15000+35*300+8*800+26*1200+12000+5000'),'Fläkt, några kanaler och ventiler i fönstren. Högre värmekostnad varje år, och energiberäkningen kan säga nej.'),
+('C23','Takfönster som öppnas för hand',('=2*(7859+900+700+450)+2*7*640+2*0.7*500','=2*(9000+1200+1300+850)+2*10*720+2*1*650','=2*(11500+1600+2200+1700)+2*15*850+2*1.6*750'),'Samma fönster utan motor kostar från 7 859 kr hos Bygghemma. Fönstret sitter 2,7 m över golvet och öppnas med stång.'),
 ('F3','Skjutparti i aluminium',('=15895+8*640','=15895+13*720','=22000+22*850'),'Hornbach säljer ett parti på 2,71 m för 15 895 kr. Ser modernare ut än trä.'),
 ('F4','Standardluckor som målas',('=14*1145+33*450+8*500+14*400+39.6*80+10.5*300+9.1*3.5*640','=14*1900+33*900+8*900+14*750+39.6*190+10.5*520+9.1*5*720','=14*2923+33*1600+8*1600+14*1200+39.6*380+10.5*850+9.1*7*850'),'Samma stommar, men luckor i standardmått för ca 900 kr styck i stället för 2 000.'),
 ('F6','Enklare vitvaror',('=5500+6000+3500+7995+4500+600','=7000+7500+4500+7995+5500+1400','=9000+10000+7000+12995+7000+3000'),'Billigaste nivån för varje apparat i prislistan.'),
