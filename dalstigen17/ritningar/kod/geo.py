@@ -63,11 +63,13 @@ def skar(*planes,inside=False):
 lib.emit,lib.box,lib.prism,lib.lathe,lib._tube,lib.skar=emit,box,prism,mjuk(_lathe),mjuk(_tube_),skar
 lib.WEB[0]=False; lib.TAT=1
 import house as Hu
-def tilesheet(x0,x1,e,r,m,cl=.335,tw=.205):
+def tilesheet(x0,x1,e,r,m,cl=.335,tw=.205,hal=()):
     e,r=np.array(e,float),np.array(r,float); L=np.linalg.norm(r-e); d=(r-e)/L; n=np.array([-d[1],d[0]]); n=n if n[1]>0 else -n; nc=max(1,math.ceil(L/cl)); cl=L/nc
     for c in range(nc):
         s0,s1=c*cl,(c+1)*cl; P=lambda s,h:e+d*s+n*h; A,B,C=P(s0,.060),P(s1,.030),P(s0,.030 if c else 0)
-        q=np.array([[x0,*A],[x1,*A],[x1,*B],[x0,*B]]); emit(m,q,q,q[:,:2],[(0,1,2,3)]); q=np.array([[x0,*C],[x1,*C],[x1,*A],[x0,*A]]); emit(m,q,q,q[:,:2],[(0,1,2,3)])
+        H=[(a-.10,b+.10) for a,b,s_,t_ in hal if s1>s_ and s0<t_]; X=[x0]+[v for h in sorted(H) for v in h]+[x1]
+        for xa,xb in zip(X[::2],X[1::2]):
+            q=np.array([[xa,*A],[xb,*A],[xb,*B],[xa,*B]]); emit(m,q,q,q[:,:2],[(0,1,2,3)]); q=np.array([[xa,*C],[xb,*C],[xb,*A],[xa,*A]]); emit(m,q,q,q[:,:2],[(0,1,2,3)])
     for x in (x0,x1):
         q=np.array([[x,*P(0,0)],[x,*P(L,0)],[x,*P(L,.03)],[x,*P(0,.06)]]); emit(m,q,q,q[:,:2],[(0,1,2,3)])
 Hu.tilesheet=tilesheet

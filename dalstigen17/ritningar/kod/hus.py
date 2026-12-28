@@ -11,6 +11,10 @@ FON=[('F01','Vardagsrum','S','x',H.OPS[0]),('F02','Vardagsrum','V','y',H.OPW[0])
      ('F06','Sovrum 3','V','y',H.OPW[2]),('F06','Sovrum 1','V','y',H.OPW[3]),('F07','Sovrum 2','N','x',H.OPN[2]),('F08','Sovrum 1','N','x',H.OPN[1]),('F09','Sovrum 3','S','x',H.OPS[2]),('F10','Duschrum','Ö','y',H.OPE[1]),
      ('F11','Förhall','Ö','y',YDF)]
 BEF=[('BF1','Sovrum','S','x',H.OLD_S[0]),('BF2','Bad','N','x',H.OLD_N[0]),('BF3','Kök','N','x',H.OLD_N[2]),('BF4','Kök','Ö','y',H.OLD_E[0]),('BF5','Kök','Ö','y',H.OLD_E[1])]
+# roof windows: tag, room, (x0,x1), (y0,y1) in plan, width and length along the slope, lower edge in the ceiling
+TAKF=[('TF1',r,(x-H.TFB/2,x+H.TFB/2),(H.TFY-H.TFL/2*math.cos(math.radians(32)),H.TFY+H.TFL/2*math.cos(math.radians(32))),H.TFB,H.TFL) for r,x in zip(('Sovrum 1','Sovrum 2'),H.TFX)]
+OLD_BF3=(6.69,7.46)     # today's kitchen window
+NOCK=(.165,.495)        # glulam ridge beam, bottom 150 under the ceiling
 # rooms: number, name, net polygon
 def P(*q): return U([B(a,c,b,d) for a,b,c,d in q])
 RUM={'01':('Förhall',P((3.10,5.90,5.52,7.50))),'02':('Kök och allrum',P((2.98,8.73,.17,5.33))),'03':('Sovrum',P((.17,2.88,.17,3.34))),'04':('Bad och dusch',P((.17,2.88,3.44,5.33))),'05':('Vinterträdgård',P((3.745,8.655,-5.45,-.05))),

@@ -154,7 +154,7 @@ def vinter(v,det=True):
             for d in (-.012,.012): v.line((xg+d,y0),(xg+d,y1),w=.18,lay='FONSTER')
     ya,yb=h.VYS[3]+.033,h.VYS[2]-.033; m=(ya+yb)/2; dorr(v,(3.665,ya),(3.665,m),(-1,0)); dorr(v,(3.665,yb),(3.665,m),(-1,0)); [v.line((x,ya),(x,yb),w=.13,lay='DORR') for x in (3.655,3.745)]
     if det:
-        for x in h.VXS: [v.line((x+d,-5.5),(x+d,0),w=.09,c=GRA,dash='streck',lay='BALK') for d in (-.03,.03)]
+        for x in h.VXS: [v.line((x+d,-5.5),(x+d,0),w=.09,c=GRA,dash='streck',lay='BALK') for d in (-.039,.039)]
         v.line((3.65,-2.75),(8.75,-2.75),w=.13,c=GRA,dash='punkt',lay='BALK')
         inr(v,(7.18,8.10,-3.75,-1.75)); stolar(v,[(x,y) for x in (6.98,8.30) for y in (-3.30,-2.75,-2.20)]); [inr(v,(x-.36,x+.36,-5.12,-4.42)) for x in (4.42,5.45)]; v.circ(4.92,-3.98,.30,.09,INR,lay='INREDNING')
 def gard(v):

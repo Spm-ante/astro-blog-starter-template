@@ -8,7 +8,8 @@ W = 5.5; GM = -W / 2; GZ0 = 2.42; GZR = GZ0 + W / 2 * T15
 FX0, FX1, FY = 2.9, 6.1, 7.7; FM = 4.5; FZW, FO = 2.56, 1.84; FZR = FZW + 1.6 * T35; FWIN = [(5.95, 7.05, 1.0, 2.0)]   # entrance hall: outer walls, middle, roof over the wall, half width of the roof, ridge
 LH = 2.44; LX0, LX1, LY0, LY1 = 2.98, 3.68, 3.02, 4.34                        # loft floor and the opening for the loft stair
 def ru(y): return 6.925 - abs(y - RY) * T32                                   # underside of the open ceiling
-OLD_S = [(1.26, 2.14, 0.85, 2.0), (4.9, 7.6, -0.3, 2.05)]; OLD_N = [(2.04, 2.76, 1.2, 1.8), (4.08, 4.98, -0.3, 2.05), (6.69, 7.46, 1.05, 2.0)]; OLD_E = [(1.61, 2.61, 0.85, 2.0), (2.72, 3.78, 0.85, 2.0)]
+TFX, TFY, TFB, TFL = (2.6, 6.35), -7.27, 0.55, 1.18; TFD = (HW + 0.33 + 3.4 * T32 - 0.03 - 6.925) * math.cos(math.radians(32)); TFK = (-8.00 + 0.03, -6.852 + 0.03)   # roof windows in the north slope: centres, frame width and length (fits between rafters at 600), depth from roof deck to ceiling, hole in the ceiling
+OLD_S = [(1.26, 2.14, 0.85, 2.0), (4.9, 7.6, -0.3, 2.05)]; OLD_N = [(2.04, 2.76, 1.2, 1.8), (4.08, 4.98, -0.3, 2.05), (6.26, 7.46, 1.0, 2.0)]; OLD_E = [(1.61, 2.61, 0.85, 2.0), (2.72, 3.78, 0.85, 2.0)]
 OPN = [(6.0, 7.0, -0.1, 2.1), (2.0, 3.2, 3.63, 4.73), (5.6, 7.1, 3.63, 4.73)]
 OPS = [(2.3, 4.3, 0.5, 2.2), (7.5, 8.1, 1.1, 2.1), (2.5, 3.7, 3.63, 4.73)]
 OPW = [(-11.2, -10.0, 0.7, 2.2), (-7.8, -6.6, 0.7, 2.2), (-11.15, -10.05, 3.63, 4.93), (-7.75, -6.65, 3.63, 4.93)]
@@ -94,16 +95,17 @@ def plan(xr, yr, z, m, holes=(), grain='x', b=0.0):   # horizontal slab with rec
     for x0, x1, y0, y1 in cells(xr[0], xr[1], yr[0], yr[1], [(h[0], h[1], h[2], h[3]) for h in holes]): box((x0, x1), (y0, y1), z, m, b, grain, True)
 
 # ---------------- roofs ----------------
-def tilesheet(x0, x1, e, r, m, cl=0.335, tw=0.205):
+def tilesheet(x0, x1, e, r, m, cl=0.335, tw=0.205, hal=()):   # hal: (x0,x1,s0,s1) in the roof plane, tiles that touch it are left out
     e, r = np.array(e, float), np.array(r, float); L = np.linalg.norm(r - e); d = (r - e) / L; n = np.array([-d[1], d[0]]); n = n if n[1] > 0 else -n; nt = max(1, round((x1 - x0) / tw)); w = (x1 - x0) / nt; nc = max(1, math.ceil(L / cl)); cl = L / nc; K = 7
     u = np.linspace(0, 1, K); hp = 0.040 * (0.5 - 0.5 * np.cos(2 * math.pi * u)) ** 1.25; dh = np.gradient(hp, u * w)
     for c in range(nc):
+        kv = np.array([not any(x0 + (k + 1) * w > a and x0 + k * w < b and (c + 1) * cl > s_ and c * cl < t_ for a, b, s_, t_ in hal) for k in range(nt)]); q_ = lambda M: M[kv]; ka = int(kv.sum())
         s0, s1 = c * cl - 0.02, (c + 1) * cl + 0.01; j = rng.normal(size=(nt, 1)) * 0.0018; X = x0 + (np.arange(nt)[:, None] + u[None]) * w; H0, H1 = hp[None] + 0.040 + j, hp[None] + 0.010 + j
         P = lambda s, H: np.stack([X, e[0] + d[0] * s + n[0] * H, e[1] + d[1] * s + n[1] * H], -1); A, B, C = P(s0, H0), P(min(s1, L), H1), P(s0, H0 - 0.034)
         nn = np.stack([-np.broadcast_to(dh, X.shape), np.full(X.shape, n[0]), np.full(X.shape, n[1])], -1); o = rng.random((nt, 1, 2)) * 3; Uv = lambda s: np.stack([X, np.full(X.shape, s)], -1) + o
         V = np.concatenate([A, B], 1); N = np.concatenate([nn, nn], 1); U = np.concatenate([Uv(0), Uv(cl)], 1); q = np.array([(k, k + 1, K + k + 1, K + k) for k in range(K - 1)]); flip = (d[0] < 0); q = q[:, ::-1] if flip else q
-        emit(m, V.reshape(-1, 3), N.reshape(-1, 3), U.reshape(-1, 2), (q[None] + np.arange(nt)[:, None, None] * 2 * K).reshape(-1, 4))
-        V = np.concatenate([C, A], 1); N = np.broadcast_to(np.array([0, -d[0], -d[1]]), V.shape); U = np.concatenate([Uv(0), Uv(0.03)], 1); emit(m, V.reshape(-1, 3), N.reshape(-1, 3), U.reshape(-1, 2), (q[None] + np.arange(nt)[:, None, None] * 2 * K).reshape(-1, 4))
+        emit(m, q_(V).reshape(-1, 3), q_(N).reshape(-1, 3), q_(U).reshape(-1, 2), (q[None] + np.arange(ka)[:, None, None] * 2 * K).reshape(-1, 4))
+        V = np.concatenate([C, A], 1); N = np.broadcast_to(np.array([0, -d[0], -d[1]]), V.shape); U = np.concatenate([Uv(0), Uv(0.03)], 1); emit(m, q_(V).reshape(-1, 3), q_(N).reshape(-1, 3), q_(U).reshape(-1, 2), (q[None] + np.arange(ka)[:, None, None] * 2 * K).reshape(-1, 4))
 def ridge(x0, x1, y, z, m):
     n = round((x1 - x0) / 0.36); w = (x1 - x0) / n
     for k in range(n):
@@ -149,7 +151,7 @@ def old_house():
         door('y', 2.88, 2.98, 2.22, 3.0, 2.0, 'sage', 'sage', hinge=1); door('y', 2.88, 2.98, 4.45, 5.23, 2.0, 'sage', 'sage', hinge=0)
         # wainscot in the open kitchen
         wainscot('y', 8.9 - WT, -1, WT, 4.71, 0, 0.98, 'sage', OLD_E); wainscot('x', WT, 1, 2.98, 8.72, 0, 0.98, 'sage', [(4.9, 7.6, 0, 2.05)]); wainscot('y', 2.98, 1, WT, 4.36, 0, 0.98, 'sage', [d1]); wainscot('x', 5.5 - WT, -1, 2.98, 5.36, 0, 0.98, 'sage', [(4.08, 4.98, 0, 2.05)])
-        window('x', 0, -1, WT, 1.26, 2.14, 0.85, 2.0, **wn); window('x', 5.5, 1, WT, 2.04, 2.76, 1.2, 1.8, sash='white', trim='white', inner='sage', lining='sage', bars=1); window('x', 5.5, 1, WT, 6.69, 7.46, 1.05, 2.0, inre=0.055, **wn)
+        window('x', 0, -1, WT, 1.26, 2.14, 0.85, 2.0, **wn); window('x', 5.5, 1, WT, 2.04, 2.76, 1.2, 1.8, sash='white', trim='white', inner='sage', lining='sage', bars=1); window('x', 5.5, 1, WT, *OLD_N[2], inre=0.055, **wn)
         for k, (u0, u1, z0, z1) in enumerate(OLD_E): window('y', 8.9, 1, WT, u0, u1, z0, z1, shared=(k, 1 - k), **wn)
         # sliding glass partition to the winter garden
         c = 0.02
@@ -179,6 +181,7 @@ def old_house():
             x2 = xg + sg * 0.035; ring(2.75, 2.95, 0.42, 0.52, 0, 180, 'x', min(xg, x2), max(xg, x2), 'white'); box((xg, xg + sg * 0.04), (2.19, 3.31), (2.86, 2.95), 'white'); xi = xg - sg * WT; prism(arcp(2.75, 2.95, 0.425, 0, 180, 21), 'x', min(xg - sg * 0.03, xg - sg * 0.036), max(xg - sg * 0.03, xg - sg * 0.036), 'glass'); ring(2.75, 2.95, 0.395, 0.419, 0, 180, 'x', min(xi, xg - sg * 0.04), max(xi, xg - sg * 0.04), 'sage'); box((min(xi - sg * 0.03, xg - sg * 0.04), max(xi - sg * 0.03, xg - sg * 0.04)), (2.28, 3.22), (2.928, 2.952), 'sage'); ring(2.75, 2.95, 0.395, 0.48, 0, 180, 'x', min(xi, xi - sg * 0.018), max(xi, xi - sg * 0.018), 'sage')
             for an in (45, 90, 135): q = np.radians(an); beam('white', (xg + sg * 0.014, 2.75, 2.95), (xg + sg * 0.014, 2.75 + 0.43 * math.cos(q), 2.95 + 0.43 * math.sin(q)), 0.022, 0.022, up=(1, 0, 0))
             ring(2.75, 2.95, 0.15, 0.172, 0, 180, 'x', min(xg, xg + sg * 0.024), max(xg, xg + sg * 0.024), 'white', 12)
+    rng.bit_generator.advance(-6 % 2**128)   # the wider kitchen window cuts more battens: keeps the pattern of the old roof
     with layer('R_old'):
         zw, t = 2.55, 0.25; tv = t * math.sqrt(1 + T40 ** 2); zr = zw + 2.75 * T40
         for x0, x1, o, s in ((-0.55, 9.45, 0.6, 1), (-0.55, 3.7, 0.6, -1), (3.7, 9.45, 0.02, -1)):
@@ -309,13 +312,13 @@ def winter():
                 for sg in (-1, 1): tube('brass', [(w - 0.038, sg * 0.025, 1.02), (w - 0.038, sg * 0.065, 1.02), (w - 0.14, sg * 0.065, 1.02)], 0.008)
     with layer('R_win'):
         for xr in np.linspace(3.7, 8.7, 6):
-            for s in (-1, 1): ye = GM + s * W / 2; prism([(ye, GZ0 - 0.13), (ye, GZ0 - 0.01), (GM, GZR - 0.01), (GM, GZR - 0.13)], 'x', xr - 0.03, xr + 0.03, g, grain='y')
+            for s in (-1, 1): ye = GM + s * W / 2; prism([(ye, GZ0 - 0.196), (ye, GZ0 - 0.01), (GM, GZR - 0.01), (GM, GZR - 0.196)], 'x', xr - 0.039, xr + 0.039, g, grain='y')   # glulam 78 x 180, sized for drifted snow
         for s in (-1, 1):
             ye = GM + s * (W / 2 - 0.02); prism([(ye, GZ0), (GM + s * 0.03, GZR), (GM + s * 0.03, GZR + 0.028), (ye, GZ0 + 0.028)], 'x', 3.66, 8.74, 'glassr')
-            for xr in np.linspace(3.7, 8.7, 6): prism([(ye, GZ0 + 0.028), (GM + s * 0.03, GZR + 0.028), (GM + s * 0.03, GZR + 0.045), (ye, GZ0 + 0.045)], 'x', xr - 0.028, xr + 0.028, g, grain='y')
+            for xr in np.linspace(3.7, 8.7, 6): prism([(ye, GZ0 + 0.028), (GM + s * 0.03, GZR + 0.028), (GM + s * 0.03, GZR + 0.045), (ye, GZ0 + 0.045)], 'x', xr - 0.034, xr + 0.034, g, grain='y')
         for xg in (3.66, 8.70):
             for s in (-1, 1): ye = GM + s * W / 2; prism([(ye, GZ0 - 0.15), (ye, GZ0 + 0.05), (GM, GZR + 0.05), (GM, GZR - 0.15)], 'x', xg - 0.005, xg + 0.045, g, grain='y')
-        box((3.65, 8.75), (GM - 0.05, GM + 0.05), (GZR - 0.18, GZR + 0.03), g, b=0.005); box((3.63, 8.77), (GM - 0.09, GM + 0.09), (GZR + 0.03, GZR + 0.075), g, b=0.01)
+        box((3.65, 8.75), (GM - 0.0575, GM + 0.0575), (GZR - 0.36, GZR), g, b=0.005); box((3.63, 8.77), (GM - 0.09, GM + 0.09), (GZR + 0.03, GZR + 0.075), g, b=0.01)   # ridge beam 115 x 360, gable to gable, with cap
         for ya, yb in ((-0.05, 0.0), (-W, -W + 0.05)): box((3.66, 8.74), (ya, yb), (GZ0 - 0.24, GZ0 - 0.10), g, b=0.004)
         for ya, yb in ((-0.16, -0.0), (-W, -W + 0.16)): box((3.58, 8.82), (ya, yb), (2.295, 2.31), 'zincd'); box((3.58, 8.82), (ya, ya + 0.012), (2.295, 2.43), 'zincd'); box((3.58, 8.82), (yb - 0.012, yb), (2.295, 2.50), 'zincd')
         for y in (-0.10, -W + 0.10): tube('zinc', [(3.56, y, 2.30), (3.56, y, -0.12)], 0.036, 10); tube('zinc', [(8.86, y, 2.30), (8.86, y, -0.3)], 0.036, 10)
@@ -409,9 +412,10 @@ def new_house():
         for a in (('x', yn0, -1, 3.85, 8.2, [o(dp), o(d1)]), ('x', ys1, 1, 3.85, IX1, [o(ds)]), ('y', 3.85, 1, ys1, yn0, [o(d2)]), ('y', IX1, -1, ys1, -9.2, [])): skirting(a[0], a[1], a[2], a[3], a[4], FL2, 'trimw', a[5])
         # sloped board ceilings, open to the ridge in the bedrooms; flat over passage, stair and shower
         def slope(x0, x1, ya, yb): prism([(ya, ru(ya)), (yb, ru(yb)), (yb, ru(yb) + 0.03), (ya, ru(ya) + 0.03)], 'x', x0, x1, 'ceil', grain='x')
-        slope(IX0, 3.80, IYA, yn0); slope(3.80, 5.95, IYA, ys0); slope(IX0, 4.85, yn1, RY); slope(IX0, 4.85, RY, IYB); slope(4.95, 8.1, ys1, RY); slope(4.95, 8.1, RY, IYB)
+        slope(IX0, 3.80, IYA, yn0); slope(3.80, 5.95, IYA, ys0); slope(IX0, 4.85, yn1, RY); slope(4.95, 8.1, ys1, RY)
+        for (xa, xb), xc in zip(((IX0, 4.85), (4.95, 8.1)), TFX): h_ = TFB / 2 - 0.025; slope(xa, xc - h_, RY, IYB); slope(xc + h_, xb, RY, IYB); slope(xc - h_, xc + h_, RY, TFK[0]); slope(xc - h_, xc + h_, TFK[1], IYB)   # opening for the roof window
         yf = RY - (ru(RY) - 5.28) / T32; slope(6.05, IX1, IYA, yf); plan((6.05, IX1), (yf, ys0), (5.28, 5.34), 'ceil', grain='x'); plan((3.85, 8.1), (ys1, yn0), (LOFT - 0.012, LOFT + 0.02), 'ceil', grain='x'); plan((8.15, IX1), (ys1, -6.75), (5.28, 5.34), 'ceil', grain='x')
-        box((IX0, 8.1), (RY - 0.08, RY + 0.08), (ru(RY) - 0.30, ru(RY) - 0.02), 'pine', b=0.008)
+        box((IX0, 8.1), (RY - 0.0825, RY + 0.0825), (ru(RY) - 0.15, ru(RY) - 0.02), 'pine', b=0.008)   # ridge beam 165 x 495, clear span gable to gable: most of it sits inside the roof
         # gable wall up to the ridge, inside
         prism([(IYA, HW), (IYB, HW), (IYB, ru(IYB) + 0.02), (2 * RY - yf, 5.32), (yf, 5.32), (IYA, ru(IYA) + 0.02)], 'x', IX1, IX1 + 0.03, 'lime', 'y')
         prism([(IYA, HW), (IYB, HW), (IYB, ru(IYB) + 0.02), (RY, ru(RY) + 0.02), (IYA, ru(IYA) + 0.02)], 'x', IX0 - 0.03, IX0, 'lime', 'y')
@@ -419,11 +423,50 @@ def new_house():
     with layer('R_new'):
         zw, t, fas = HW + 0.33, 0.45, 0.22; tv = t * math.sqrt(1 + T32 ** 2); zr = zw + 3.4 * T32; os = 0.45; x0, x1 = NX0 - 0.4, NX1 + 0.4
         for s, yw in ((-1, NYA), (1, NYB)):
-            e = yw + s * os; ze = zw - os * T32 - 0.03; prism([(e, ze), (RY, zr - 0.03), (RY, zr - 0.30), (yw - s * 0.2, zw - 0.30 + 0.2 * T32), (yw, ze - fas), (e, ze - fas)], 'x', x0, x1, 'soffit', grain='x'); tilesheet(x0, x1, (e, ze), (RY, zr - 0.03), 'clay')
+            e = yw + s * os; ze = zw - os * T32 - 0.03; pl = [(e, ze), (RY, zr - 0.03), (RY, zr - 0.30), (yw - s * 0.2, zw - 0.30 + 0.2 * T32), (yw, ze - fas), (e, ze - fas)]; c32 = math.cos(math.radians(32)); sm = (e - TFY) / c32
+            if s < 0: prism(pl, 'x', x0, x1, 'soffit', grain='x')
+            else:
+                dk = lambda y: zr - 0.03 - abs(y - RY) * T32; ya, yb, yc = TFY + TFL / 2 * c32, TFY - TFL / 2 * c32, TFY - TFL / 2 * c32 - 0.27 * c32 * math.sin(math.radians(32)); X_ = [x0] + [q for xc in TFX for q in (xc - TFB / 2, xc + TFB / 2)] + [x1]
+                for i in range(0, 6, 2): prism(pl, 'x', X_[i], X_[i + 1], 'soffit', grain='x')
+                for i in (1, 3): prism([pl[0], (ya, dk(ya)), (ya, dk(ya) - 0.27)] + pl[3:], 'x', X_[i], X_[i + 1], 'soffit', grain='x'); prism([(yb, dk(yb)), pl[1], pl[2], (yc, dk(yc) - 0.27)], 'x', X_[i], X_[i + 1], 'soffit', grain='x')
+            tilesheet(x0, x1, (e, ze), (RY, zr - 0.03), 'clay', hal=[(xc - TFB / 2 - 0.01, xc + TFB / 2 + 0.01, sm - TFL / 2 - 0.01, sm + TFL / 2 + 0.01) for xc in TFX] if s > 0 else ())
             box((x0, x1), (e, e + s * 0.022), (ze - fas - 0.01, ze - 0.005), 'trimw'); gutter(x0, x1, e + s * 0.09, ze - 0.06); yy = yw + s * 0.085
             for px in ((NX0 + 0.07,) if s > 0 else (NX1 - 0.07, NX0 + 0.07)): tube('zinc', curve([(px, e + s * 0.09, ze - 0.10), (px, e + s * 0.05, ze - 0.26), (px, yy + s * 0.05, ze - 0.55), (px, yy, ze - 0.75), (px, yy, -0.25), (px, yy + s * 0.09, -0.40)], 40), 0.04, 10)
         ridge(x0, x1, RY, zr + 0.01, 'clay')
         for xa in (x0 - 0.028, x1): barge(xa, NYA, NYB, zw, T32, os + 0.02, os + 0.02, 'trimw', h=0.26)
+    st = rng.bit_generator.state
+    for xc in TFX: takfonster(xc)
+    with layer('R_new'):
+        for e, rz in ((NYB + os, 180), (NYA - os, 0)): snorasskydd(x0 + 0.12, x1 - 0.12, e, zw - os * T32 - 0.03, rz)
+    rng.bit_generator.state = st
+def takfonster(xc):
+    """Pivot roof window 55 x 118 between two rafters. Local axes: x across, y up the slope, z out of the roof, origin on the roof deck."""
+    w, l, D = TFB / 2, TFL / 2, TFD; zd = HW + 0.33 + 3.4 * T32 - 0.03 - abs(TFY - RY) * T32; vb = -l + 0.03; vn = vb - (D - 0.05) * T32
+    with at(xc, TFY, zd, rz=180, rx=32):
+        with layer('U_new'):   # white lining: straight sides and top, plumb below the window so that the light spreads down
+            for a, b in ((-w + 0.025, -w + 0.040), (w - 0.040, w - 0.025)): prism([(vb, -0.05), (l - 0.03, -0.05), (l - 0.03, -D), (vn, -D)], 'x', a, b, 'trimw', grain='y')
+            prism([(vb, -0.05), (vn, -D), (vn - 0.015, -D), (vb - 0.015, -0.05)], 'x', -w + 0.025, w - 0.025, 'trimw', grain='x'); box((-w + 0.025, w - 0.025), (l - 0.03, l - 0.015), (-D, -0.05), 'trimw', b=0, grain='x')
+            for a, b in ((-w - 0.02, -w + 0.036), (w - 0.036, w + 0.02)): box((a, b), (vn - 0.045, l + 0.015), (-D - 0.014, -D), 'trimw', b=0.004, grain='y')
+            for a, b in ((vn - 0.045, vn + 0.004), (l - 0.034, l + 0.015)): box((-w + 0.036, w - 0.036), (a, b), (-D - 0.014, -D), 'trimw', b=0.004, grain='x')
+        with layer('R_new'):
+            for a, b in ((-w, -w + 0.045), (w - 0.045, w)): box((a, b), (-l, l), (-0.055, 0.075), 'trimw', b=0.003, grain='y')
+            for a, b in ((-l, -l + 0.045), (l - 0.045, l)): box((-w + 0.045, w - 0.045), (a, b), (-0.055, 0.075), 'trimw', b=0.003, grain='x')
+            i, o = w - 0.095, w - 0.048; p, q = l - 0.100, l - 0.048
+            for a, b in ((-o, -i), (i, o)): box((a, b), (-q, q), (-0.035, 0.080), 'trimw', b=0.004, grain='y')
+            for a, b in ((-q, -p), (p, q)): box((-i, i), (a, b), (-0.035, 0.080), 'trimw', b=0.004, grain='x')
+            box((-i - 0.005, i + 0.005), (-p - 0.005, p + 0.005), (0.050, 0.056), 'glass', b=0); tube('steel', [(-0.12, p + 0.012, -0.052), (0.12, p + 0.012, -0.052)], 0.007, 8); [box((a - 0.006, a + 0.006), (p + 0.006, p + 0.018), (-0.052, -0.035), 'steel', b=0) for a in (-0.11, 0.11)]
+            g = 'zincd'   # sheet metal cladding, flashing at the sides, apron over the tiles below
+            for a, b in ((-w - 0.012, -i - 0.004), (i + 0.004, w + 0.012)): box((a, b), (-l - 0.01, l + 0.01), (0.080, 0.096), g, b=0.004, grain='y')
+            box((-w - 0.012, w + 0.012), (p + 0.004, l + 0.03), (0.082, 0.112), g, b=0.006, grain='x'); box((-w - 0.012, w + 0.012), (-l - 0.012, -p - 0.004), (0.080, 0.096), g, b=0.004, grain='x')
+            for a, b in ((-w - 0.012, -w), (w, w + 0.012)): box((a, b), (-l, l), (0.0, 0.082), g, b=0)
+            [box(a, b, (0.004, 0.012), g, b=0) for a, b in (((-w - 0.20, -w), (-l - 0.10, l + 0.06)), ((w, w + 0.20), (-l - 0.10, l + 0.06)), ((-w, w), (-l - 0.10, -l)), ((-w, w), (l, l + 0.06)))]; box((-w - 0.012, w + 0.012), (-l - 0.012, -l), (0.0, 0.082), g, b=0)
+            prism([(-l - 0.005, 0.064), (-l - 0.24, 0.094), (-l - 0.24, 0.088), (-l - 0.005, 0.058)], 'x', -w - 0.14, w + 0.14, g, grain='x')
+def snorasskydd(x0, x1, e, ze, rz):
+    """Two rails on brackets just above the outer wall, along the whole roof."""
+    with at((x0 + x1) / 2, e, ze, rz=rz, rx=32):
+        L = (x1 - x0) / 2; s = 0.52; n = 11
+        for h in (0.155, 0.250): tube('zincd', [(-L, s, h), (L, s, h)], 0.016, 10)
+        for k in range(n): x = -L + 0.10 + (2 * L - 0.20) * k / (n - 1); box((x - 0.015, x + 0.015), (s - 0.02, s + 0.30), (0.084, 0.090), 'zincd', b=0); prism([(s - 0.022, 0.084), (s + 0.022, 0.084), (s + 0.018, 0.272), (s - 0.018, 0.272)], 'x', x - 0.003, x + 0.003, 'zincd')
 def stair():
     """L-stair: 4 steps, landing, 11 rises. Closed strings, oiled pine treads, turned newels, falu red handrail."""
     R, G = 0.18, 0.25; y0, y1 = -6.7, IYB; x0 = 7.2; P, St, H = 'trimw', 'pine', 'red'

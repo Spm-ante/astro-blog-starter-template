@@ -242,27 +242,27 @@ def kitchen():
         tube('brass', [(1.65, .545, .98), (1.85, .545, .98)], .010); tube('brass', curve([(1.75, .545, .98), (1.75, .545, 1.20), (1.75, .49, 1.30), (1.75, .40, 1.30), (1.75, .355, 1.21), (1.75, .35, 1.17)], 28), .0095, 10)
         # tiles, open shelves, brackets
     wx = 5.33 - .012
-    for u0, u1, za, zb in cells(5.4, 7.53, .90, 1.50, [(6.585, 7.565, .96, 2.2)]): box((u0, u1), (wx, 5.33), (za, zb), 'zellige', b=0, world=True)
+    for u0, u1, za, zb in cells(5.4, 7.53, .90, 1.50, [(6.155, 7.565, .91, 2.2)]): box((u0, u1), (wx, 5.33), (za, zb), 'zellige', b=0, world=True)
     for zz in (1.50, 1.87):
-        box((5.40, 6.56), (5.09, 5.33), (zz, zz + .032), 'oak', b=.004)
-        for bx in (5.55, 6.40): tube('brass', [(bx, 5.325, zz - .16), (bx, 5.325, zz - .004), (bx, 5.13, zz - .004)], .006, 6); tube('brass', curve([(bx, 5.325, zz - .14), (bx, 5.24, zz - .08), (bx, 5.15, zz - .006)], 10), .005, 6)
+        box((5.40, 6.13), (5.09, 5.33), (zz, zz + .032), 'oak', b=.004)
+        for bx in (5.53, 6.00): tube('brass', [(bx, 5.325, zz - .16), (bx, 5.325, zz - .004), (bx, 5.13, zz - .004)], .006, 6); tube('brass', curve([(bx, 5.325, zz - .14), (bx, 5.24, zz - .08), (bx, 5.15, zz - .006)], 10), .005, 6)
     z = 1.532
-    for k, xx in enumerate((5.50, 5.60, 5.69)): cup(['ceramic', 'ceramicg', 'ceramic'][k], xx, 5.21, z, a=-1.2 + k * .3)
-    [bowl('ceramic', 5.86, 5.21, z + k * .022, .085, .055) for k in range(3)]; [bowl('ceramicg', 6.06, 5.21, z + k * .022, .07, .05) for k in range(3)]
-    for k in range(6): lathe('ceramic', [(0, 0), (.05, 0), (.105, .012), (.105, .015), (.05, .006), (0, .006)], 6.30, 5.21, z + k * .009, 24)
+    for k, xx in enumerate((5.47, 5.56, 5.65)): cup(['ceramic', 'ceramicg', 'ceramic'][k], xx, 5.21, z, a=-1.2 + k * .3)
+    [bowl('ceramic', 5.80, 5.21, z + k * .022, .085, .055) for k in range(3)]; [bowl('ceramicg', 5.99, 5.21, z + k * .022, .07, .05) for k in range(3)]
+    for k in range(6): lathe('ceramic', [(0, 0), (.05, 0), (.105, .012), (.105, .015), (.05, .006), (0, .006)], 6.00, 5.21, z + .37 + k * .009, 24)
     z = 1.902
     for k, (r, h, f) in enumerate(((.05, .15, 'linenochre'), (.045, .12, 'bread'), (.05, .17, 'linenw'), (.04, .10, 'book1'))): jar(5.50 + k * .125, 5.21, z, r, h, f)
-    vase('ceramicg', 6.06, 5.21, z, .06, .19, .5); bouquet(6.06, 5.21, z + .17, ('leafb', 'leaf', 'leafb'), .10, .15, 26); vase('ceramic', 6.26, 5.21, z, .055, .13, .7); bowl('ceramico', 6.42, 5.21, z, .07, .06)
+    bowl('ceramico', 6.00, 5.21, z + .054, .07, .06)
     # counter: bread box, board, bottles, utensils
     with at(8.545, 3.52, .832, rz=-90): rbox((-.19, .19), (-.11, .11), (.004, .20), 'red', r=.055, n=5); box((-.193, .193), (-.113, .0), (.095, .099), 'blackm', b=0); knob(0, .15, -.112, 'steel', 1.1)
     with at(5.62, 5.26, .90, rx=-9): rbox((-.13, .13), (-.012, .012), (0, .38), 'walnut', r=.012, n=3)
     with at(5.80, 5.25, .90, rx=-8): rbox((-.09, .09), (-.010, .010), (0, .28), 'oak', r=.010, n=3)
-    for xx, h, m in ((5.98, .26, 'leafd'), (6.06, .22, 'ceramico')): lathe(m, [(0, 0), (.032, 0), (.034, .01), (.034, h * .6), (.012, h * .78), (.012, h), (0, h)], xx, 5.22, .90, 16)
-    vase('ceramic', 6.22, 5.19, .90, .055, .15, .85)
-    for k in range(6): a = k * 1.05; tube('oak' if k % 2 else 'walnut', [(6.22, 5.19, .93), (6.22 + .045 * math.cos(a), 5.19 + .035 * math.sin(a), 1.17 + .02 * (k % 3))], .006, 6); ball('oak' if k % 2 else 'walnut', 6.22 + .049 * math.cos(a), 5.19 + .038 * math.sin(a), 1.19 + .02 * (k % 3), .021, 1.5, 10, 6)
-    herb(6.80, 5.27, 1.074, .05, .085, 'leaf', 110, .8, .15); herb(7.36, 5.27, 1.074, .05, .085, 'leafb', 110, .8, .13)
-    rod(6.63, 7.52, 1.62, 5.30); [None for _ in ()]
-    with at(0, 5.30, 0): curtain(6.66, 6.86, 1.10, 1.62, 'curtain', 4, .016); curtain(7.29, 7.49, 1.10, 1.62, 'curtain', 4, .016)
+    for xx, h, m in ((5.94, .26, 'leafd'), (6.01, .22, 'ceramico')): lathe(m, [(0, 0), (.032, 0), (.034, .01), (.034, h * .6), (.012, h * .78), (.012, h), (0, h)], xx, 5.22, .90, 16)
+    vase('ceramic', 6.13, 5.19, .90, .055, .15, .85)
+    for k in range(6): a = k * 1.05; tube('oak' if k % 2 else 'walnut', [(6.13, 5.19, .93), (6.13 + .045 * math.cos(a), 5.19 + .035 * math.sin(a), 1.17 + .02 * (k % 3))], .006, 6); ball('oak' if k % 2 else 'walnut', 6.13 + .049 * math.cos(a), 5.19 + .038 * math.sin(a), 1.19 + .02 * (k % 3), .021, 1.5, 10, 6)
+    herb(6.38, 5.27, 1.024, .05, .085, 'leaf', 110, .8, .15); herb(7.36, 5.27, 1.024, .05, .085, 'leafb', 110, .8, .13)
+    rod(6.20, 7.52, 1.62, 5.30); [None for _ in ()]
+    with at(0, 5.30, 0): curtain(6.23, 6.50, 1.05, 1.62, 'curtain', 5, .016); curtain(7.22, 7.49, 1.05, 1.62, 'curtain', 5, .016)
     # full-height fridge and freezer beside the sink, shallow cupboards above
     with at(7.53, 4.72, 0):
         body(1.188, .598, .10, 2.24, s); box((-.004, .0), (-.022, .598), (.10, 2.24), s, b=0); q = .594
@@ -366,7 +366,7 @@ def wintergarden():
     drape('linen', X0 + .28, X1 - .28, Y0, Y1, .747, 0, 0, .22, .22, wr=.003, r=.02, n=36, fold=.006); vase('ceramicg', 7.64, -2.55, .75, .08, .21, .5); bouquet(7.64, -2.55, .94, ('petalw', 'petalv', 'leafb'), .19, .28, 70); bowl('ceramic', 7.60, -3.12, .75, .14, .075); [ball('lemon', 7.60 + .05 * math.cos(q), -3.12 + .05 * math.sin(q), .80, .033, 1.2, 12, 7) for q in (0, 2.1, 4.2)]
     for yy, xx in ((-2.15, 7.42), (-2.15, 7.86), (-3.45, 7.42), (-3.45, 7.86)): lathe('ceramic', [(0, 0), (.06, 0), (.125, .014), (.125, .018), (.06, .007), (0, .007)], xx, yy, .752, 26); cup('ceramicg', xx + .05, yy + .16, .75, .036, .08, 1.0)
     # double paper lantern
-    lantern(7.64, -2.75, 1.93, .29, GZR - .18, .60, 11, 'vinter'); lathe('paper', [(.10, -.31), (.20, -.27), (.215, -.23), (.16, -.18)], 7.64, -2.75, 1.93, 28); lathe('iron', [(.162, -.185), (.166, -.17), (.162, -.155)], 7.64, -2.75, 1.93, 24)
+    lantern(7.64, -2.75, 1.93, .29, GZR - .36, .60, 11, 'vinter'); lathe('paper', [(.10, -.31), (.20, -.27), (.215, -.23), (.16, -.18)], 7.64, -2.75, 1.93, 28); lathe('iron', [(.162, -.185), (.166, -.17), (.162, -.155)], 7.64, -2.75, 1.93, 24)
     # lounge by the courtyard doors
     rattan(4.42, -4.78, -28, cush='linen', pil='linenochre'); rattan(5.45, -4.72, 26, cush='linen', pil='check_green'); cyl('oak', 4.92, -3.98, .42, .45, .30, seg=36); legs3(4.92, -3.98, .42); cup('ceramicg', 4.84, -4.05, .45); bookstack(5.03, -3.93, .45, 2, -15); rug(4.05, 5.85, -5.05, -3.72, 'rug_natural', 0)
     smalltree(4.22, -.62, 0, 2.05, .46, .21, .36, 'leafd', 1500, .055, .016, stem=.58); smalltree(8.28, -.50, 0, 1.50, .33, .17, .30, 'leaf', 700, .085, .042, 'lemon', stem=.52); smalltree(8.30, -5.05, 0, 1.75, .40, .20, .34, 'leafd', 1200, .055, .016, stem=.56)
@@ -443,7 +443,7 @@ def upstairs():
     for x0, s in ((1.62, 1), (3.70, -1)):
         with at(x0, -9.17, Z, rz=90): box((0, .36), (0, .36), (.14, .50), 'oak'); box((-.005, .375), (-.005, .365), (.50, .52), 'oak', b=.005); [box((a, a + .03), (b, b + .03), (0, .14), 'oak') for a in (.01, .32) for b in (.01, .32)]; box((.36, .378), (.015, .345), (.34, .485), 'oak', b=.003); lathe_x('brass', .39, .18, .41, .012); tablelamp(.17, .18, .52, 1.05, 'ceramic', 'sov')
     with at(0, -9.2, Z, rz=180): sconce(-1.44, 1.38, group='sov'); sconce(-3.52, 1.38, group='sov'); picture(-2.80, 1.62, .50, .66, 'oak', 1); picture(-2.18, 1.62, .42, .56, 'oak', 0)
-    rug(1.42, 4.02, -7.95, -6.45, 'rug_pink', Z, 'x'); pall(1.42, -6.12, 80, 'red', Z); wardrobe(4.265, -5.87, -90, Z, 2.40, 1.97, .585, 'pink', 5); lantern(2.60, -7.10, Z + 1.98, .20, ru(-7.10), group='sov')
+    rug(1.42, 4.02, -7.95, -6.45, 'rug_pink', Z, 'x'); pall(1.42, -6.12, 80, 'red', Z); wardrobe(4.265, -5.87, -90, Z, 2.40, 1.97, .585, 'pink', 5); lantern(2.75, -8.38, Z + 2.12, .20, ru(-8.38), group='sov')
     with at(0, -5.81, Z): roman(2.0, 3.2, .75, 1.85, .20)
     with at(1.11, 0, Z, rz=90): roman(-7.75, -6.65, .75, 2.05, .24)
     pelargon(2.88, -5.68, Z + .774, .055, .09, .9, 'petalp')
