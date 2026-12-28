@@ -9,10 +9,10 @@ FX0, FX1, FY = 2.9, 6.1, 7.7; FM = 4.5; FZW, FO = 2.56, 1.84; FZR = FZW + 1.6 * 
 LH = 2.44; LX0, LX1, LY0, LY1 = 2.98, 3.68, 3.02, 4.34                        # loft floor and the opening for the loft stair
 def ru(y): return 6.925 - abs(y - RY) * T32                                   # underside of the open ceiling
 OLD_S = [(1.26, 2.14, 0.85, 2.0), (4.9, 7.6, -0.3, 2.05)]; OLD_N = [(2.04, 2.76, 1.2, 1.8), (4.08, 4.98, -0.3, 2.05), (6.69, 7.46, 1.05, 2.0)]; OLD_E = [(1.61, 2.61, 0.85, 2.0), (2.72, 3.78, 0.85, 2.0)]
-OPN = [(6.0, 7.2, -0.1, 2.1), (2.05, 3.15, 3.63, 4.73), (5.6, 7.1, 3.63, 4.73)]
+OPN = [(6.0, 7.0, -0.1, 2.1), (2.0, 3.2, 3.63, 4.73), (5.6, 7.1, 3.63, 4.73)]
 OPS = [(2.3, 4.3, 0.5, 2.2), (7.5, 8.1, 1.1, 2.1), (2.5, 3.7, 3.63, 4.73)]
 OPW = [(-11.2, -10.0, 0.7, 2.2), (-7.8, -6.6, 0.7, 2.2), (-11.15, -10.05, 3.63, 4.93), (-7.75, -6.65, 3.63, 4.93)]
-OPE = [(-11.4, -10.5, 1.1, 2.1), (-11.05, -10.45, 3.93, 4.73), (-8.5, -7.5, 1.6, 3.5)]
+OPE = [(-11.25, -10.65, 1.1, 2.1), (-11.25, -10.65, 3.98, 4.98), (-8.5, -7.5, 1.6, 3.5)]
 
 # ---------------- joinery ----------------
 def grow(ops, w): return [(a - w, b + w, c - w, d + w) for a, b, c, d in ops]
@@ -225,7 +225,7 @@ def lofttrappa():
         wx = LX0 + 0.062; y0, y1 = 4.30, 3.62; beam(H, (wx, y0, zr(y0)), (wx, y1, zr(y1)), 0.040, 0.045, b=0.012); [tube('brass', [(LX0, y, zr(y) - 0.075), (wx - 0.012, y, zr(y) - 0.07), (wx, y, zr(y) - 0.024)], 0.007, 8) for y in (4.16, 3.76)]
 def forhall():
     """Entrance hall built on where the porch stood: 3.2 x 2.2 m outside, 2.8 x 2.0 m inside. Same gable roof and ornament as the porch had."""
-    P, O = 'white', 'ochreint'; X0, X1, Y1 = FX0, FX1, FY; D = (4.03, 4.97, -0.03, 2.12); wt = 2.46
+    P, O = 'white', 'ochreint'; X0, X1, Y1 = FX0, FX1, FY; D = (4.0, 5.0, -0.03, 2.10); wt = 2.46
     with layer('S_old'):
         wall('y', 5.5, Y1, (X0, X0 + 0.18), -0.25, wt, 'extold', [], 'z'); wall('y', 5.5, Y1, (X1 - 0.18, X1), -0.25, wt, 'extold', FWIN, 'z'); wall('x', X0 + 0.18, X1 - 0.18, (Y1 - 0.18, Y1), -0.25, wt, 'extold', [D], 'z')
         gt = lambda u: wt + (1.6 - abs(u - FM)) * T35; prism([(X0, wt), (X1, wt), (FM, gt(FM))], 'y', Y1 - 0.18, Y1, 'extold', grain='z')
@@ -239,18 +239,18 @@ def forhall():
         a0, a1, b0, b1 = X0 + 0.20, X1 - 0.20, 5.52, Y1 - 0.20
         plan((X0 + 0.18, X1 - 0.18), (5.5, Y1 - 0.18), (-0.03, 0), 'terracotta'); plan((X0 + 0.18, X1 - 0.18), (5.5, Y1 - 0.18), (2.30, 2.36), 'ceil', grain='y')
         wall('x', a0, a1, (5.5, b0), 0, 2.30, 'lime', [(4.08, 4.98, -0.3, 2.05)], 'x'); wall('x', a0, a1, (b1, b1 + 0.02), 0, 2.30, 'lime', [D], 'x'); wall('y', b0, b1, (a0 - 0.02, a0), 0, 2.30, 'lime', [], 'y'); wall('y', b0, b1, (a1, a1 + 0.02), 0, 2.30, 'lime', FWIN, 'y')
-        wainscot('x', b0, 1, a0, a1, 0, 1.10, O, [(4.05, 5.01, 0, 2.05)]); wainscot('x', b1, -1, a0, a1, 0, 1.10, O, [(D[0] - 0.02, D[1] + 0.02, 0, 2.12)]); wainscot('y', a1, -1, b0, b1, 0, 1.10, O, FWIN)
+        wainscot('x', b0, 1, a0, a1, 0, 1.10, O, [(4.05, 5.01, 0, 2.05)]); wainscot('x', b1, -1, a0, a1, 0, 1.10, O, [(D[0] - 0.02, D[1] + 0.02, 0, 2.10)]); wainscot('y', a1, -1, b0, b1, 0, 1.10, O, FWIN)
         for a, b, c in (((a0, a1), (b0, b0 + 0.03), 0), ((a0, a1), (b1 - 0.03, b1), 0), ((a1 - 0.03, a1), (b0 + 0.03, b1 - 0.03), 0), ((a0, a0 + 0.03), (b0 + 0.03, b1 - 0.03), 0)): box(a, b, (2.262, 2.30), 'trimw')
         window('y', X1, 1, 0.20, *FWIN[0], sash='white', trim='white', inner=O, lining=O, bars=2)
         # outer door: glazed above, oak threshold
-        for a in ((D[0], D[0] + 0.05), (D[1] - 0.05, D[1])): box(a, (Y1 - 0.16, Y1 - 0.01), (0, 2.07), P, grain='z')
-        box((D[0], D[1]), (Y1 - 0.16, Y1 - 0.01), (2.07, 2.12), P); box((D[0], D[1]), (Y1 - 0.24, Y1 + 0.04), (-0.03, 0.016), 'oak')
-        with at(D[0] + 0.052, Y1 - 0.055, 0.02): leaf(0.836, 2.046, 'green', th=0.05, rows=((0.08, 0.38), (0.45, 0.93)), cols=2, glazed=True); [box((0.10, 0.736), (-0.012, 0.012), (z - 0.011, z + 0.011), 'green') for z in (1.24, 1.57)]
-        for a in ((3.91, D[0]), (D[1], 5.09)): box(a, (Y1, Y1 + 0.035), (-0.05, 2.12), P, grain='z')
-        box((3.88, 5.12), (Y1, Y1 + 0.04), (2.12, 2.26), P); box((3.85, 5.15), (Y1, Y1 + 0.07), (2.26, 2.285), P)
-        for a in ((D[0] - 0.085, D[0] + 0.006), (D[1] - 0.006, D[1] + 0.085)): box(a, (b1 - 0.018, b1), (0, 2.12), O, grain='z')
-        for a in ((D[0], D[0] + 0.018), (D[1] - 0.018, D[1])): box(a, (b1, Y1 - 0.16), (0, 2.12), O, grain='z')
-        box((D[0], D[1]), (b1, Y1 - 0.16), (2.10, 2.12), O); box((D[0] - 0.097, D[1] + 0.097), (b1 - 0.022, b1), (2.12, 2.21), O)
+        for a in ((D[0], D[0] + 0.05), (D[1] - 0.05, D[1])): box(a, (Y1 - 0.16, Y1 - 0.01), (0, 2.05), P, grain='z')
+        box((D[0], D[1]), (Y1 - 0.16, Y1 - 0.01), (2.05, 2.10), P); box((D[0], D[1]), (Y1 - 0.24, Y1 + 0.04), (-0.03, 0.016), 'oak')
+        with at(D[0] + 0.052, Y1 - 0.055, 0.02): leaf(0.896, 2.026, 'green', th=0.05, rows=((0.08, 0.38), (0.45, 0.93)), cols=2, glazed=True); [box((0.10, 0.796), (-0.012, 0.012), (z - 0.011, z + 0.011), 'green') for z in (1.24, 1.57)]
+        for a in ((3.91, D[0]), (D[1], 5.09)): box(a, (Y1, Y1 + 0.035), (-0.05, 2.10), P, grain='z')
+        box((3.88, 5.12), (Y1, Y1 + 0.04), (2.10, 2.26), P); box((3.85, 5.15), (Y1, Y1 + 0.07), (2.26, 2.285), P)
+        for a in ((D[0] - 0.085, D[0] + 0.006), (D[1] - 0.006, D[1] + 0.085)): box(a, (b1 - 0.018, b1), (0, 2.10), O, grain='z')
+        for a in ((D[0], D[0] + 0.018), (D[1] - 0.018, D[1])): box(a, (b1, Y1 - 0.16), (0, 2.10), O, grain='z')
+        box((D[0], D[1]), (b1, Y1 - 0.16), (2.08, 2.10), O); box((D[0] - 0.097, D[1] + 0.097), (b1 - 0.022, b1), (2.10, 2.21), O)
         # landing with rails and three low steps
         A0, A1, YF = 3.9, 5.1, 8.63; zl = -0.045
         for k in range(6): y = Y1 + 0.045 + k * 0.1475; box((A0, A1), (y, y + 0.140), (zl - 0.035, zl), 'decking', grain='x')
@@ -358,25 +358,25 @@ def new_house():
     win = dict(sash='green', trim='trimw')
     with layer('G_new'):
         for u0, u1, z0, z1 in OPW[:2]: window('y', NX0, -1, NW, u0, u1, z0, z1, inner='sage', lining='pine', bars=2, **win)
-        window('x', NYA, -1, NW, 2.3, 4.3, 0.5, 2.2, inner='sage', lining='pine', bars=0, **win); window('x', NYA, -1, NW, 7.5, 8.1, 1.1, 2.1, inner='trimw', lining='pine', nsash=1, bars=1, **win); window('y', NX1, 1, NW, -11.4, -10.5, 1.1, 2.1, inner='trimw', bars=1, **win)
+        window('x', NYA, -1, NW, 2.3, 4.3, 0.5, 2.2, inner='sage', lining='pine', bars=0, **win); window('x', NYA, -1, NW, 7.5, 8.1, 1.1, 2.1, inner='trimw', lining='pine', nsash=1, bars=1, **win); window('y', NX1, 1, NW, *OPE[0], inner='trimw', nsash=1, bars=1, **win)
         window('y', NX1, 1, NW, -8.5, -7.5, 1.6, 3.5, inner='trimw', lining='pine', bars=3, **win)
         # opening to the winter garden: lined with pine
-        for a, b in (((6.0, 6.03), (0, 2.1)), ((7.17, 7.2), (0, 2.1))): box(a, (IYB, NYB + 0.01), b, 'pine', grain='z')
-        box((6.0, 7.2), (IYB, NYB + 0.01), (2.07, 2.1), 'pine'); box((6.0, 7.2), (IYB, NYB), (-0.04, 0.002), 'oak')
+        for a, b in (((6.0, 6.03), (0, 2.1)), ((6.97, 7.0), (0, 2.1))): box(a, (IYB, NYB + 0.01), b, 'pine', grain='z')
+        box((6.0, 7.0), (IYB, NYB + 0.01), (2.07, 2.1), 'pine'); box((6.0, 7.0), (IYB, NYB), (-0.04, 0.002), 'oak')
         for c, sg, m in ((IYB, -1, 'ochreint'), (NYB, 1, 'trimw')):
-            for ua, ub in ((5.915, 6.01), (7.19, 7.285)): box((ua, ub), (c, c + sg * 0.026), (0, 2.1), m, grain='z')
-            box((5.90, 7.30), (c, c + sg * 0.03), (2.095, 2.21), m)
+            for ua, ub in ((5.915, 6.01), (6.99, 7.085)): box((ua, ub), (c, c + sg * 0.026), (0, 2.1), m, grain='z')
+            box((5.90, 7.10), (c, c + sg * 0.03), (2.095, 2.21), m)
         # floors: pine boards in the living room, terracotta in the hall
         plan((IX0, 5.95), (IYA, IYB), (-0.04, 0), 'floor', grain='x'); plan((5.95, IX1), (-9.65, IYB), (-0.04, 0), 'terracotta'); box((5.93, 5.97), (-9.75, IYB), (-0.04, 0.004), 'oak'); plan((5.95, IX1), (IYA, -9.65), (-0.04, 0), 'mosaic')
         hole = [(XC, 8.2, -6.7, IYB), (8.2, IX1, -9.2, IYB)]
         plan((IX0, 5.95), (IYA, IYB), (2.5, 2.62), 'ceil', grain='x'); plan((5.95, IX1), (IYA, IYB), (2.5, 2.62), 'ceil', hole, grain='x')
         for xb in (2.55, 4.05): box((xb - 0.06, xb + 0.06), (IYA, IYB), (2.38, 2.5), 'ceilp', b=0.008)
         box((5.87, 6.03), (IYA + 2.25, IYB), (2.33, 2.5), 'ceilp', b=0.008)
-        wall('x', 5.95, IX1, (-9.75, -9.65), 0, 2.5, 'lime', [(7.1, 7.9, 0, 2.05)], 'x'); box((5.95, 6.05), (IYA, -9.75), (0, 2.5), 'lime', b=0, world=True)
-        door('x', -9.75, -9.65, 7.1, 7.9, 2.05, 'ochreint', 'ochreint', hinge=1)
+        wall('x', 5.95, IX1, (-9.75, -9.65), 0, 2.5, 'lime', [(7.1, 8.0, 0, 2.10)], 'x'); box((5.95, 6.05), (IYA, -9.75), (0, 2.5), 'lime', b=0, world=True)
+        door('x', -9.75, -9.65, 7.1, 8.0, 2.10, 'ochreint', 'ochreint', hinge=1)
         W1 = [(a, b, c, d) for a, b, c, d in OPW[:2]]; h = 0.95
         wainscot('y', IX0, 1, IYA, IYB, 0, h, 'sage', W1); wainscot('x', IYA, 1, IX0, 5.95, 0, h, 'sage', [OPS[0]]); wainscot('y', 5.95, -1, IYA, -9.75, 0, h, 'sage'); pbox('y', (-9.75, -9.65), (5.90, 5.95), (0, h + 0.012), 'sage')
-        wainscot('x', IYB, -1, 7.285, IX1, 0, h, 'ochreint'); wainscot('x', -9.65, 1, 5.95, IX1, 0, h, 'ochreint', [(7.1, 7.9, 0, 2.05)]); wainscot('y', IX1, -1, -9.65, -9.2, 0, h, 'ochreint')
+        wainscot('x', IYB, -1, 7.085, IX1, 0, h, 'ochreint'); wainscot('x', -9.65, 1, 5.95, IX1, 0, h, 'ochreint', [(7.1, 8.0, 0, 2.10)]); wainscot('y', IX1, -1, -9.65, -9.2, 0, h, 'ochreint')
     with layer('G_new'): stair()
     with layer('U_new'):
         # one straight passage under the ridge; parents to the north-west, child 1 with loft beside the stair, child 2 to the south
@@ -388,33 +388,34 @@ def new_house():
         for a, b in (((XC - 0.02, XC + 0.004), (-6.696, IYB)), ((XC - 0.02, 8.204), (-6.72, -6.696)), ((8.18, 8.204), (-9.196, -6.72)), ((8.18, IX1), (-9.22, -9.196))): box(a, b, (2.48, FL2 + 0.004), 'trimw', b=0.004)
         box((8.165, 8.236), (-9.2, -6.70), (2.44, 2.50), 'trimw', b=0.006)
         # partitions
-        D = FL2 + 2.05; dp, d1, d2, ds = (3.98, 4.76), (5.15, 5.93), (-10.23, -9.45), (7.4, 8.1); ys0, ys1 = -10.45, -10.35; yn0, yn1 = -9.3, -9.2
+        D = FL2 + 2.10; dp, d1, d2, ds = (3.95, 4.75), (5.15, 5.95), (-10.25, -9.45), (7.2, 8.0); ys0, ys1 = -10.45, -10.35; yn0, yn1 = -9.3, -9.2
         pw_x(IX0, 4.95, yn0, yn1, [(*dp, D)]); wall('x', 4.95, 8.2, (yn0, yn1), FL2, LOFT, 'lime', [(*d1, FL2, D)], 'x')
         pw_y(4.85, 4.95, yn1, IYB); prism(prof(ys1, yn0, LOFT), 'x', 4.85, 4.95, 'lime', 'y')
-        pw_y(3.8, 3.9, ys0, yn0, [(*d2, D)]); pw_x(3.9, 5.95, ys0, ys1); wall('x', 5.95, IX1, (ys0, ys1), FL2, 5.28, 'lime', [(*ds, FL2, D)], 'x'); box((5.95, 8.2), (ys0, ys1), (5.28, ru(ys0)), 'lime', 0, 'x', True)
-        pw_y(5.85, 5.95, IYA, ys0); pw_y(8.1, 8.2, yn1, -6.8); prism(prof(ys1, yn1, LOFT), 'x', 8.1, 8.2, 'lime', 'y'); pw_x(XC - 0.04, 8.2, -6.8, -6.7)
+        pw_y(3.75, 3.85, ys0, yn0, [(*d2, D)]); pw_x(3.85, 6.05, ys0, ys1); wall('x', 6.05, IX1, (ys0, ys1), FL2, 5.28, 'lime', [(*ds, FL2, D)], 'x'); box((6.05, 8.2), (ys0, ys1), (5.28, ru(ys0)), 'lime', 0, 'x', True)
+        pw_y(5.95, 6.05, IYA, ys0); pw_y(8.1, 8.2, yn1, -6.8); prism(prof(ys1, yn1, LOFT), 'x', 8.1, 8.2, 'lime', 'y'); pw_x(XC - 0.05, 8.2, -6.8, -6.7)
         # raised cupboard above the stair landing, 2.1 m of headroom below it
-        box((XC, IX1), (-6.74, IYB), (3.00, 3.06), 'ceil', b=0, world=True); box((8.2, IX1), (-6.74, -6.70), (3.06, 5.28), 'lime', b=0, world=True); pw_y(XC - 0.04, XC, -6.7, IYB)
+        box((XC, IX1), (-6.74, IYB), (3.00, 3.06), 'ceil', b=0, world=True); box((8.2, IX1), (-6.74, -6.70), (3.06, 5.28), 'lime', b=0, world=True); pw_y(XC - 0.05, XC, -6.7, IYB)
         # arched opening to the sleeping nook of child 2
         n = 18; ya = np.linspace(IYA, ys0, n + 1); ar = lambda y: FL2 + 1.70 + 0.26 * math.sin((y - IYA) / (ys0 - IYA) * math.pi) ** .8
         for k in range(n):
-            a, b = ya[k], ya[k + 1]; prism([(a, ar(a)), (b, ar(b)), (b, ru(b)), (a, ru(a))], 'x', 3.8, 3.9, 'lime', 'y')
-            for x0, x1 in ((3.784, 3.80), (3.90, 3.916)): prism([(a, ar(a) - 0.004), (b, ar(b) - 0.004), (b, ar(b) + 0.066), (a, ar(a) + 0.066)], 'x', x0, x1, 'sage')
-        box((3.782, 3.80), (ys0 - 0.004, ys0 + 0.066), (FL2, FL2 + 1.766), 'sage', b=0.003, grain='z')
-        door('x', yn0, yn1, *dp, 2.05, 'trimw', 'trimw', FL2, hinge=1, ang=88, swing=1); door('x', yn0, yn1, *d1, 2.05, 'trimw', 'trimw', FL2, hinge=0, ang=88, swing=1); door('y', 3.8, 3.9, *d2, 2.05, 'trimw', 'trimw', FL2, hinge=1, ang=86, swing=-1); door('x', ys0, ys1, *ds, 2.05, 'sage', 'trimw', FL2, slide=6.60)
+            a, b = ya[k], ya[k + 1]; prism([(a, ar(a)), (b, ar(b)), (b, ru(b)), (a, ru(a))], 'x', 3.75, 3.85, 'lime', 'y')
+            for x0, x1 in ((3.734, 3.75), (3.85, 3.866)): prism([(a, ar(a) - 0.004), (b, ar(b) - 0.004), (b, ar(b) + 0.066), (a, ar(a) + 0.066)], 'x', x0, x1, 'sage')
+        box((3.732, 3.75), (ys0 - 0.004, ys0 + 0.066), (FL2, FL2 + 1.766), 'sage', b=0.003, grain='z')
+        door('x', yn0, yn1, *dp, 2.10, 'trimw', 'trimw', FL2, hinge=1, ang=88, swing=1); door('x', yn0, yn1, *d1, 2.10, 'trimw', 'trimw', FL2, hinge=0, ang=88, swing=1); door('y', 3.75, 3.85, *d2, 2.10, 'trimw', 'trimw', FL2, hinge=1, ang=86, swing=-1); door('x', ys0, ys1, *ds, 2.10, 'sage', 'trimw', FL2, slide=6.40)
         h = 0.92; o = lambda d: (*d, FL2, D)
         wainscot('y', IX0, 1, yn1, IYB, FL2, h, 'pink', [OPW[3]]); wainscot('x', IYB, -1, IX0, 4.85, FL2, h, 'pink', [OPN[1]]); wainscot('x', yn1, 1, IX0, 4.85, FL2, h, 'pink', [o(dp)]); wainscot('y', 4.85, -1, yn1, IYB, FL2, h, 'pink')
-        wainscot('y', 4.95, 1, yn1, IYB, FL2, h, 'ochreint'); wainscot('x', IYB, -1, 4.95, XC - 0.04, FL2, h, 'ochreint', [OPN[2]]); wainscot('x', yn1, 1, 4.95, 8.1, FL2, h, 'ochreint', [o(d1)]); wainscot('y', 8.1, -1, yn1, -6.8, FL2, h, 'ochreint'); wainscot('x', -6.8, -1, XC - 0.04, 8.1, FL2, h, 'ochreint')
-        wainscot('y', IX0, 1, IYA, yn0, FL2, h, 'sage', [OPW[2]]); wainscot('x', IYA, 1, IX0, 5.85, FL2, h, 'sage', [OPS[2]]); wainscot('x', yn0, -1, IX0, 3.8, FL2, h, 'sage'); wainscot('y', 3.8, -1, ys1 + 0.03, yn0, FL2, h, 'sage', [o(d2)]); wainscot('y', 5.85, -1, IYA, ys0, FL2, h, 'sage'); wainscot('x', ys0, -1, 3.916, 5.85, FL2, h, 'sage')
-        for a in (('x', yn0, -1, 3.9, 8.2, [o(dp), o(d1)]), ('x', ys1, 1, 3.9, IX1, [o(ds)]), ('y', 3.9, 1, ys1, yn0, [o(d2)]), ('y', IX1, -1, ys1, -9.2, [])): skirting(a[0], a[1], a[2], a[3], a[4], FL2, 'trimw', a[5])
+        wainscot('y', 4.95, 1, yn1, IYB, FL2, h, 'ochreint'); wainscot('x', IYB, -1, 4.95, XC - 0.05, FL2, h, 'ochreint', [OPN[2]]); wainscot('x', yn1, 1, 4.95, 8.1, FL2, h, 'ochreint', [o(d1)]); wainscot('y', 8.1, -1, yn1, -6.8, FL2, h, 'ochreint'); wainscot('x', -6.8, -1, XC - 0.05, 8.1, FL2, h, 'ochreint')
+        wainscot('y', IX0, 1, IYA, yn0, FL2, h, 'sage', [OPW[2]]); wainscot('x', IYA, 1, IX0, 5.95, FL2, h, 'sage', [OPS[2]]); wainscot('x', yn0, -1, IX0, 3.75, FL2, h, 'sage'); wainscot('y', 3.75, -1, ys1 + 0.03, yn0, FL2, h, 'sage', [o(d2)]); wainscot('y', 5.95, -1, IYA, ys0, FL2, h, 'sage'); wainscot('x', ys0, -1, 3.866, 5.95, FL2, h, 'sage')
+        for a in (('x', yn0, -1, 3.85, 8.2, [o(dp), o(d1)]), ('x', ys1, 1, 3.85, IX1, [o(ds)]), ('y', 3.85, 1, ys1, yn0, [o(d2)]), ('y', IX1, -1, ys1, -9.2, [])): skirting(a[0], a[1], a[2], a[3], a[4], FL2, 'trimw', a[5])
         # sloped board ceilings, open to the ridge in the bedrooms; flat over passage, stair and shower
         def slope(x0, x1, ya, yb): prism([(ya, ru(ya)), (yb, ru(yb)), (yb, ru(yb) + 0.03), (ya, ru(ya) + 0.03)], 'x', x0, x1, 'ceil', grain='x')
-        slope(IX0, 3.85, IYA, yn0); slope(3.85, 5.85, IYA, ys0); slope(IX0, 4.85, yn1, RY); slope(IX0, 4.85, RY, IYB); slope(4.95, 8.1, ys1, RY); slope(4.95, 8.1, RY, IYB)
-        yf = RY - (ru(RY) - 5.28) / T32; slope(5.95, IX1, IYA, yf); plan((5.95, IX1), (yf, ys0), (5.28, 5.34), 'ceil', grain='x'); plan((3.9, 8.1), (ys1, yn0), (LOFT - 0.012, LOFT + 0.02), 'ceil', grain='x'); plan((8.15, IX1), (ys1, -6.75), (5.28, 5.34), 'ceil', grain='x')
+        slope(IX0, 3.80, IYA, yn0); slope(3.80, 5.95, IYA, ys0); slope(IX0, 4.85, yn1, RY); slope(IX0, 4.85, RY, IYB); slope(4.95, 8.1, ys1, RY); slope(4.95, 8.1, RY, IYB)
+        yf = RY - (ru(RY) - 5.28) / T32; slope(6.05, IX1, IYA, yf); plan((6.05, IX1), (yf, ys0), (5.28, 5.34), 'ceil', grain='x'); plan((3.85, 8.1), (ys1, yn0), (LOFT - 0.012, LOFT + 0.02), 'ceil', grain='x'); plan((8.15, IX1), (ys1, -6.75), (5.28, 5.34), 'ceil', grain='x')
         box((IX0, 8.1), (RY - 0.08, RY + 0.08), (ru(RY) - 0.30, ru(RY) - 0.02), 'pine', b=0.008)
         # gable wall up to the ridge, inside
         prism([(IYA, HW), (IYB, HW), (IYB, ru(IYB) + 0.02), (2 * RY - yf, 5.32), (yf, 5.32), (IYA, ru(IYA) + 0.02)], 'x', IX1, IX1 + 0.03, 'lime', 'y')
         prism([(IYA, HW), (IYB, HW), (IYB, ru(IYB) + 0.02), (RY, ru(RY) + 0.02), (IYA, ru(IYA) + 0.02)], 'x', IX0 - 0.03, IX0, 'lime', 'y')
+    rng.bit_generator.advance(24)   # openings and partitions on standard modules draw fewer numbers: this keeps the tile pattern and the kitchen as they were
     with layer('R_new'):
         zw, t, fas = HW + 0.33, 0.45, 0.22; tv = t * math.sqrt(1 + T32 ** 2); zr = zw + 3.4 * T32; os = 0.45; x0, x1 = NX0 - 0.4, NX1 + 0.4
         for s, yw in ((-1, NYA), (1, NYB)):

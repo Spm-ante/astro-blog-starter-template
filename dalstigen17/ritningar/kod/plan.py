@@ -36,7 +36,7 @@ def riktpil(v,*p,t='UPP',c=INK,h=2.1,off=(0,0)):
     v.line(*p,w=.18,c=c,lay='TRAPPA'); a,b=np.array(p[-2]),np.array(p[-1]); d=(b-a)/np.linalg.norm(b-a); n=np.array([-d[1],d[0]]); s=1.6/v.k; v.poly([tuple(b),tuple(b-d*s*1.5+n*s*.6),tuple(b-d*s*1.5-n*s*.6)],None,fill=c,lay='TRAPPA'); v.circ(*p[0],.45/v.k,.18,c,VIT,lay='TRAPPA')
 # ---------------- new house, entrance floor
 def skap_vagg(v):
-    X0,X1,d=1.10,5.80,.60; N0,N1=(X0+X1)/2-.62,(X0+X1)/2+.62; y=-5.8
+    X0,X1,d=1.10,5.80,.60; N0,N1=(X0+X1)/2-.55,(X0+X1)/2+.55; y=-5.8
     for a,b in ((X0,N0),(N1,X1)): garderob(v,a,b,y-d,y,3,'N')
     inr(v,(N0,N1,y-d-.025,y),w=.13)
 def trappa_ny(v,plan):
@@ -59,9 +59,9 @@ def ny_entre(v,det=True):
     v.geom(h.NY_E,.5 if det else .35,INK,NYF,lay='VAGG_NY'); v.geom(h.IV_E,.35 if det else .25,INK,NYF,lay='VAGG_NY')
     for t,_,w,ax,o in h.FON[:6]:
         lo,hi={'S':(h.NYA,h.IYA),'V':(h.NX0,h.IX0),'Ö':(h.NX1,h.IX1)}[w]; fon(v,ax,lo,hi,o[0],o[1],1 if t=='F05' else 2,dash='kort' if t=='F03' else None)
-    for x in (6.0,7.2): v.line((x,h.IYB),(x,h.NYB),w=.18,lay='DORR')
-    v.line((6.0,h.NYB),(7.2,h.NYB),w=.13,lay='DORR'); v.line((6.0,h.IYB),(7.2,h.IYB),w=.13,lay='DORR')
-    dorr(v,(7.878,-9.65),(7.122,-9.65),(0,1)); v.line((7.1,-9.65),(7.9,-9.65),w=.13,lay='DORR'); v.line((7.1,-9.75),(7.9,-9.75),w=.13,lay='DORR')
+    for x in (6.0,7.0): v.line((x,h.IYB),(x,h.NYB),w=.18,lay='DORR')
+    v.line((6.0,h.NYB),(7.0,h.NYB),w=.13,lay='DORR'); v.line((6.0,h.IYB),(7.0,h.IYB),w=.13,lay='DORR')
+    dorr(v,(7.978,-9.65),(7.122,-9.65),(0,1)); v.line((7.1,-9.65),(8.0,-9.65),w=.13,lay='DORR'); v.line((7.1,-9.75),(8.0,-9.75),w=.13,lay='DORR')
     trappa_ny(v,'E'); skap_vagg(v)
     v.line((5.95,-9.65),(5.95,-5.8),w=.13,dash='streck',c=GRA,lay='BALK')
     for a in (5.87,6.03): v.line((a,-9.75),(a,-5.8),w=.13,c=GRA,dash='streck',lay='BALK')
@@ -69,7 +69,7 @@ def ny_entre(v,det=True):
         for a in (x-.06,x+.06): v.line((a,-12),(a,-6.4),w=.13,c=GRA,dash='streck',lay='BALK')
     # laundry
     inr(v,(6.13,9.08,-11.985,-11.37),w=.18); [inr(v,(a,a+.6,-11.96,-11.40)) for a in (6.24,6.86)]; [v.circ(a+.3,-11.68,.19,.09,INR,lay='INREDNING') for a in (6.24,6.86)]; inr(v,(7.56,8.06,-11.86,-11.50)); brunn(v,7.45,-11.05)
-    inr(v,(6.05,6.22,-10.95,-10.29)); wc(v,6.05,-10.62,'O'); handfat(v,8.55,-9.75,'S',.5,.36)
+    inr(v,(6.05,6.22,-10.95,-10.29)); wc(v,6.05,-10.62,'O'); handfat(v,8.60,-9.75,'S',.5,.36)
     if det:
         inr(v,(1.52,3.92,-11.91,-10.99),(1.52,3.92,-11.91,-11.70),(1.52,1.72,-11.91,-10.99),(3.72,3.92,-11.91,-10.99)); inr(v,(2.25,3.25,-10.50,-9.85)); [inr(v,(x-.36,x+.36,-9.52,-8.80)) for x in (1.95,3.75)]; inr(v,(5.60,5.93,-11.90,-9.98)); inr(v,(6.03,6.98,-9.62,-9.30))
         v.circ(3.42,-6.66,.2,.09,INR,lay='INREDNING')
@@ -79,24 +79,25 @@ def ny_over(v,det=True):
     for t,_,w,ax,o in h.FON[6:12]+[h.FON[3]]:
         lo,hi={'S':(h.NYA,h.IYA),'N':(h.NYB,h.IYB),'V':(h.NX0,h.IX0),'Ö':(h.NX1,h.IX1)}[w]; fon(v,ax,lo,hi,o[0],o[1],1 if t=='F10' else 2)
     trappa_ny(v,'O')
-    dorr(v,(4.738,-9.2),(4.002,-9.2),(0,1)); dorr(v,(5.172,-9.2),(5.908,-9.2),(0,1)); dorr(v,(3.8,-9.472),(3.8,-10.208),(-1,0))
-    for a,b in ((3.98,4.76),(5.15,5.93)): v.line((a,-9.3),(b,-9.3),w=.13,lay='DORR'); v.line((a,-9.2),(b,-9.2),w=.13,lay='DORR')
-    for x in (3.8,3.9): v.line((x,-10.23),(x,-9.45),w=.13,lay='DORR')
-    for y in (-10.35,-10.45): v.line((7.4,y),(8.1,y),w=.13,lay='DORR')
-    v.rect(6.60,7.40,-10.318,-10.278,w=.25,lay='DORR'); v.line((7.40,-10.298),(8.1,-10.298),w=.13,dash='kort',lay='DORR')
+    dorr(v,(4.728,-9.2),(3.972,-9.2),(0,1)); dorr(v,(5.172,-9.2),(5.928,-9.2),(0,1)); dorr(v,(3.75,-9.472),(3.75,-10.228),(-1,0))
+    for a,b in ((3.95,4.75),(5.15,5.95)): v.line((a,-9.3),(b,-9.3),w=.13,lay='DORR'); v.line((a,-9.2),(b,-9.2),w=.13,lay='DORR')
+    for x in (3.75,3.85): v.line((x,-10.25),(x,-9.45),w=.13,lay='DORR')
+    for y in (-10.35,-10.45): v.line((7.2,y),(8.0,y),w=.13,lay='DORR')
+    v.rect(6.40,7.24,-10.318,-10.278,w=.25,lay='DORR'); v.line((7.24,-10.298),(8.0,-10.298),w=.13,dash='kort',lay='DORR')
     v.line((h.IX0,h.RY),(8.1,h.RY),w=.13,c=GRA,dash='punkt',lay='BALK')
-    for x in (3.8,3.9): v.line((x,-12),(x,-10.45),w=.13,dash='streck',lay='LINJE')
+    for x in (3.75,3.85): v.line((x,-12),(x,-10.45),w=.13,dash='streck',lay='LINJE')
     # built-in and loose fittings
     garderob(v,4.265,4.85,-8.27,-5.87,5,'O'); garderob(v,1.13,2.93,-9.885,-9.30,3,'N'); v.rect(7.70,9.1,-6.74,-5.8,w=.13,dash='kort',c=GRA,lay='INREDNING')
+    [dorr(v,(7.65,ya),(7.65,yb),(-1,0),w=.13,c=INR,lay='INREDNING',blad=False) for ya,yb in ((-6.69,-6.26),(-5.83,-6.26))]
     v.line((4.95,-8.01),(8.1,-8.01),w=.13,dash='kort',c=GRA,lay='INREDNING')
     if det:
         sang(v,1.68,3.28,-9.17,-7.14,'S',2); [inr(v,q) for q in ((1.26,1.62,-9.17,-8.81),(3.34,3.70,-9.17,-8.81))]
         sang(v,7.17,8.07,-9.12,-7.13,'S'); inr(v,(5.70,6.98,-6.44,-5.84)); v.circ(6.30,-6.78,.2,.09,INR,lay='INREDNING')
-        sang(v,3.84,5.82,-11.94,-11.04,'O'); inr(v,(2.42,3.72,-11.96,-11.36)); v.circ(3.02,-11.05,.2,.09,INR,lay='INREDNING')
+        sang(v,3.94,5.92,-11.94,-11.04,'O'); inr(v,(2.42,3.72,-11.96,-11.36)); v.circ(3.02,-11.05,.2,.09,INR,lay='INREDNING')
         xa,xb=6.06,6.66; [v.line((xa,-7.68+.045*k),(xb,-7.68+.045*k),w=.09,c=INR,lay='INREDNING') for k in (0,)]; inr(v,(xa,xb,-7.99,-7.66)); [v.line((xa,-7.95+.05*k),(xb,-7.95+.05*k),w=.09,c=INR,lay='INREDNING') for k in range(1,6)]
     # shower room
-    v.line((6.897,-11.99),(6.897,-11.12),w=.35,c=BLA,lay='INREDNING'); v.line((6.897,-11.12),(6.897,-10.45),w=.13,c=BLA,dash='kort',lay='INREDNING'); v.circ(6.42,-11.65,.115,.13,INR,lay='INREDNING'); brunn(v,6.42,-11.30); inr(v,(8.42,9.08,-12,-11.83)); wc(v,8.72,-12.0,'N'); handfat(v,8.62,-10.45,'S',.84,.44)
-    v.line((5.97,-11.98),(6.88,-11.12),w=.09,c=INR,lay='INREDNING'); v.line((5.97,-11.12),(6.88,-11.98),w=.09,c=INR,lay='INREDNING')
+    v.line((6.95,-11.99),(6.95,-11.12),w=.35,c=BLA,lay='INREDNING'); v.line((6.95,-11.12),(6.95,-10.45),w=.13,c=BLA,dash='kort',lay='INREDNING'); v.circ(6.50,-11.65,.115,.13,INR,lay='INREDNING'); brunn(v,6.50,-11.30); inr(v,(8.42,9.08,-12,-11.83)); wc(v,8.72,-12.0,'N'); handfat(v,8.62,-10.45,'S',.84,.44)
+    v.line((6.07,-11.98),(6.93,-11.12),w=.09,c=INR,lay='INREDNING'); v.line((6.07,-11.12),(6.93,-11.98),w=.09,c=INR,lay='INREDNING')
 # ---------------- existing house
 def gamla(v,det=True,ny=True):
     v.geom(h.GA_E,.35 if det else .25,INK,GAF,lay='VAGG_BEF'); v.geom(h.GA_I,.25,INK,GAF,lay='VAGG_BEF')

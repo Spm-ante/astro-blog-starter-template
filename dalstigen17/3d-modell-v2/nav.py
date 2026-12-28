@@ -58,10 +58,10 @@ f0, h0 = level(z0, None, None)
 # door openings: glazed / panelled leaves are open or pass-through in the walk
 def openx(f, h, xa, xb, ya, yb, z):
     i0, i1, j0, j1 = [round(v) for v in ((xa - X0) / G, (xb - X0) / G, (ya - Y0) / G, (yb - Y0) / G)]; f[i0:i1, j0:j1] = True; h[i0:i1, j0:j1] = z
-openx(f0, h0, 4.3, 4.8, 5.2, 5.75, 0); openx(f0, h0, 4.3, 4.8, 7.2, 7.95, 0); openx(f0, h0, 7.3, 7.7, -9.95, -9.45, 0); openx(f0, h0, 2.7, 3.2, 2.4, 2.8, 0); openx(f0, h0, 2.7, 3.2, 4.65, 5.05, 0); openx(f0, h0, 3.2, 3.9, -3.1, -2.4, -.02); openx(f0, h0, 6.4, 7.3, -.2, .35, 0); openx(f0, h0, 6.2, 7.0, -6.0, -5.3, 0)
+openx(f0, h0, 4.3, 4.8, 5.2, 5.75, 0); openx(f0, h0, 4.3, 4.8, 7.2, 7.95, 0); openx(f0, h0, 7.3, 7.7, -9.95, -9.45, 0); openx(f0, h0, 2.7, 3.2, 2.4, 2.8, 0); openx(f0, h0, 2.7, 3.2, 4.65, 5.05, 0); openx(f0, h0, 3.2, 3.9, -3.1, -2.4, -.02); openx(f0, h0, 6.4, 7.3, -.2, .35, 0); openx(f0, h0, 6.2, 6.8, -6.0, -5.3, 0)
 loft = lambda x, y: house.LH if .2 < x < 8.7 and abs(y - 2.75) < .42 and not (house.LX0 - .1 < x < house.LX1 + .1 and y > house.LY0) else None
 f1, h1 = level(lambda x, y: loft(x, y) or 2.88 if loft(x, y) or 1.1 < x < 9.1 and -12 < y < -5.8 and not (x > 7.6 and y > -6.85 or x > 8.05 and y > -9.25) else None, None, None)
-openx(f1, h1, 4.1, 4.6, -9.55, -8.95, 2.88); openx(f1, h1, 5.3, 5.8, -9.55, -8.95, 2.88); openx(f1, h1, 3.55, 4.15, -10.1, -9.6, 2.88); openx(f1, h1, 7.55, 7.95, -10.65, -10.15, 2.88)
+openx(f1, h1, 4.1, 4.6, -9.55, -8.95, 2.88); openx(f1, h1, 5.3, 5.8, -9.55, -8.95, 2.88); openx(f1, h1, 3.5, 4.1, -10.1, -9.6, 2.88); openx(f1, h1, 7.4, 7.8, -10.65, -10.15, 2.88)
 # stair: shared by both levels, analytic height
 for i in range(nx):
     for j in range(ny):

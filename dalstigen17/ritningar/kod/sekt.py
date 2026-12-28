@@ -104,9 +104,9 @@ def a_bc():
 def a_vinter():
     a=Ark('A-06','Vinterträdgård','1:50','Plan och sektioner'); import hus as h
     a.rubrik(15,279,'Plan','1:50. Snitt 1,2 m över golvet.'); v=Vy(a,56,146,50,3.63,-5.5,'Vinterträdgård plan'); p.vinter(v)
-    v.rect(3.0,9.3,-5.8,-5.5,w=None,fill=NYF); v.geom(h.NY_E.intersection(B(3.0,-5.8,9.3,-5.5)),.35,INK,NYF,lay='VAGG_NY'); v.rect(6.0,7.2,-5.8,-5.5,w=.13,fill=VIT); v.rect(3.0,9.3,-5.86,-5.795,w=None,fill=VIT) 
+    v.rect(3.0,9.3,-5.8,-5.5,w=None,fill=NYF); v.geom(h.NY_E.intersection(B(3.0,-5.8,9.3,-5.5)),.35,INK,NYF,lay='VAGG_NY'); v.rect(6.0,7.0,-5.8,-5.5,w=.13,fill=VIT); v.rect(3.0,9.3,-5.86,-5.795,w=None,fill=VIT) 
     v.geom(h.GA_E.intersection(B(3.0,0,8.9,.17)),.35,INK,GAF,lay='VAGG_BEF'); v.rect(4.9,7.6,.02,.15,w=.13); v.rect(4.96,6.25,.035,.075,w=.25); v.rect(4.99,6.28,.085,.125,w=.25)
-    v.rum(6.0,-1.35,'05','Vinterträdgård',h.area('05')); v.tag(6.6,-5.65,'Ö1'); v.tag(7.0,.085,'SP1'); v.tag(3.70,-2.75,'YD2',dx=-14)
+    v.rum(6.0,-1.35,'05','Vinterträdgård',h.area('05')); v.tag(6.5,-5.65,'Ö1'); v.tag(7.0,.085,'SP1'); v.tag(3.70,-2.75,'YD2',dx=-14)
     ys=[q for q in h.VYS]; v.matt(sorted(ys),9.05,'y',av=8.75); v.matt([-5.5,0],9.45,'y',av=None); v.matt([3.7+k for k in range(6)],.62,av=.17)
     v.matt([3.74,8.66],-4.05); v.matt([-3.80,-1.70],3.0,'y',text=['']) if False else None
     snittpil(v,(2.75,-3.35),(9.75,-3.35),'D',(0,1)); snittpil(v,(6.25,1.10),(6.25,-6.1),'F',(1,0),3.6)

@@ -392,7 +392,7 @@ def living():
     with at(0, -5.8, 0): skapvagg(1.10, 5.80)
     rng.bit_generator.state = st
 def skapvagg(X0, X1, d=.60, m='sage', n='ochreint'):   # wall at y=0, room is -y: six tall cupboards, overhead cupboards and a desk niche
-    N0, N1 = (X0 + X1) / 2 - .62, (X0 + X1) / 2 + .62; zu, zt = 1.90, 2.29
+    N0, N1 = (X0 + X1) / 2 - .55, (X0 + X1) / 2 + .55; zu, zt = 1.90, 2.29
     for a, b in ((X0, N0), (N1, X1)):
         box((a, b), (-d, 0), (.10, 2.5), m, b=.001, world=True); box((a, b), (-d + .05, 0), (0, .10), m, b=0); q = (b - a) / 3
         for k in range(3):
@@ -444,7 +444,7 @@ def upstairs():
         with at(x0, -9.17, Z, rz=90): box((0, .36), (0, .36), (.14, .50), 'oak'); box((-.005, .375), (-.005, .365), (.50, .52), 'oak', b=.005); [box((a, a + .03), (b, b + .03), (0, .14), 'oak') for a in (.01, .32) for b in (.01, .32)]; box((.36, .378), (.015, .345), (.34, .485), 'oak', b=.003); lathe_x('brass', .39, .18, .41, .012); tablelamp(.17, .18, .52, 1.05, 'ceramic', 'sov')
     with at(0, -9.2, Z, rz=180): sconce(-1.44, 1.38, group='sov'); sconce(-3.52, 1.38, group='sov'); picture(-2.80, 1.62, .50, .66, 'oak', 1); picture(-2.18, 1.62, .42, .56, 'oak', 0)
     rug(1.42, 4.02, -7.95, -6.45, 'rug_pink', Z, 'x'); pall(1.42, -6.12, 80, 'red', Z); wardrobe(4.265, -5.87, -90, Z, 2.40, 1.97, .585, 'pink', 5); lantern(2.60, -7.10, Z + 1.98, .20, ru(-7.10), group='sov')
-    with at(0, -5.81, Z): roman(2.05, 3.15, .75, 1.85, .20)
+    with at(0, -5.81, Z): roman(2.0, 3.2, .75, 1.85, .20)
     with at(1.11, 0, Z, rz=90): roman(-7.75, -6.65, .75, 2.05, .24)
     pelargon(2.88, -5.68, Z + .774, .055, .09, .9, 'petalp')
     # child 1: loft over the passage, ladder, red chest, desk by the wide window, cupboard above the stair
@@ -460,14 +460,14 @@ def upstairs():
     lights = curve([(6.74, yf + .055, hi + .66), (7.05, yf + .07, hi + .52), (7.40, yf + .055, hi + .66), (7.72, yf + .07, hi + .52), (8.06, yf + .055, hi + .66)], 46); tube('iron', lights, .0015, 4, caps=False); [ball('glow', *lights[k], .010, 1.3, 8, 5) for k in range(2, len(lights), 4)]
     with at(5.42, -8.36, Z, rz=90): W, D, Hh = .82, .42, .42; box((0, W), (0, D), (.04, Hh), 'red', b=.004); box((-.012, W + .012), (-.012, D + .012), (Hh, Hh + .035), 'red', b=.008); box((-.012, W + .012), (-.012, D + .012), (0, .07), 'red', b=.008); tube('iron', curve([(W + .004, .15, .27), (W + .03, .16, .23), (W + .03, .26, .23), (W + .004, .27, .27)], 10), .006, 6); box((W / 2 - .03, W / 2 + .03), (-.006, 0), (.30, .40), 'iron')
     rug(5.70, 6.95, -7.55, -6.55, 'rug_red', Z, 'x'); table(5.70, 6.98, -6.44, -5.84, .73, 'pine', top=.028, leg=.045, apron=.07, z=Z); pinnstol(6.30, -6.80, 0, 'oak', Z); tablelamp(6.78, -6.04, Z + .73, 1.05, 'ceramico', 'b1'); bookstack(5.96, -6.05, Z + .73, 3, 10); cup('ceramic', 6.24, -6.06, Z + .73, .04, .09)
-    wardrobe(XC - .058, -5.83, -90, Z, .86, 1.96, .018, 'ochreint', 2)   # doors of the raised cupboard, set in the wall
+    wardrobe(XC - .068, -5.83, -90, Z, .86, 1.96, .018, 'ochreint', 2)   # doors of the raised cupboard, set in the wall
     with at(0, -5.81, Z): roman(5.6, 7.1, .75, 1.85, .20)
     with at(8.1, 0, Z, rz=-90): picture(7.55, 1.42, .36, .48, 'oak', 1)
     with at(4.95, 0, Z, rz=90): box((-8.34, -7.50), (-.18, 0), (1.42, 1.448), 'pine', b=.004); [prism([(0, 1.42), (-.16, 1.42), (0, 1.28)], 'x', a, a + .02, 'ochreint') for a in (-8.24, -7.62)]; books(-8.30, -7.85, -.17, 1.448, .24, .16, fill=.95); ball('art2', -7.66, -.10, 1.49, .045)
     lantern(6.90, -7.32, Z + 1.98, .19, ru(-7.32), group='b1')
     # child 2: bed in the arched nook, desk by the south window, sage wardrobe
-    bed(4.80, -11.49, 90, .90, 1.98, 'sage', 'linen', pil=('linensage', 'linenw'), throw='check_green', z=Z, head=.92, drop=.22)
-    with at(5.85, 0, Z, rz=-90): sconce(10.86, 1.30, group='b2')
+    bed(4.90, -11.49, 90, .90, 1.98, 'sage', 'linen', pil=('linensage', 'linenw'), throw='check_green', z=Z, head=.92, drop=.22)
+    with at(5.95, 0, Z, rz=-90): sconce(10.86, 1.30, group='b2')
     with at(0, -10.45, Z): box((4.40, 5.70), (-.18, 0), (1.42, 1.448), 'pine', b=.004); [prism([(0, 1.42), (-.14, 1.42), (0, 1.28)], 'x', a, a + .02, 'sage') for a in (4.55, 5.53)]; books(4.45, 5.20, -.17, 1.448, .24, .15, fill=.95); vase('ceramico', 5.36, -.09, 1.448, .05, .14); ball('art2', 5.55, -.09, 1.49, .045)
     table(2.42, 3.72, -11.96, -11.36, .73, 'pine', top=.028, leg=.045, apron=.07, z=Z); pinnstol(3.02, -11.02, 184, 'red', Z); cup('ceramic', 2.72, -11.72, Z + .73, .045, .10); tablelamp(3.50, -11.76, Z + .73, 1.05, 'ceramicg', 'b2'); bookstack(3.10, -11.74, Z + .73, 2, 5); rug(1.75, 3.55, -10.88, -10.05, 'rug_green', Z, 'x'); wardrobe(1.13, -9.885, 0, Z, 1.80, 2.10, .585, 'sage', 3); lantern(2.30, -10.75, Z + 2.02, .20, ru(-10.75), group='b2')
     with at(0, -11.99, Z): roman(2.5, 3.7, .75, 1.85, .20)
@@ -486,16 +486,16 @@ def roman(x0, x1, z0, z1, drop=.34, m='curtain'):   # roman blind, room side is 
     def f(u, v): t = v * drop; return xa + w * u, .042 + .016 * np.abs(np.sin(np.pi * np.clip(v * 4 - 1.2, 0, 3))) ** 1.2 * (v > .3), z1 + .02 - t + .012 * np.sin(u * np.pi) * (v < .95) * 0
     sheet(m, f, 9, 26, w, drop); box((xa, xa + w), (.040, .050), (z1 + .012 - drop, z1 + .03 - drop), 'oak', b=.003)
 def shower():
-    Z = FL2; T = 'bathtile'; B = 'brass'; x0, x1, y0, y1 = 5.95, 9.1, -12.0, -10.45; h = 1.20
-    for ax, a, b, c, ops, hh in (('x', 6.9, x1, (y0, y0 + .012), [(7.5, 8.1, 9, 9.1)], h), ('x', x0, 6.9, (y0, y0 + .012), [], 2.40), ('y', y0, -11.05, (x0, x0 + .012), [], 2.40), ('y', -11.05, y1, (x0, x0 + .012), [], h), ('x', x0, x1, (y1 - .012, y1), [(7.32, 8.18, Z - 1, Z + 2.2)], h), ('y', y0, y1, (x1 - .012, x1), [(-11.14, -10.31, Z + 1.0, Z + 2)], h)): 
+    Z = FL2; T = 'bathtile'; B = 'brass'; x0, x1, y0, y1 = 6.05, 9.1, -12.0, -10.45; h = 1.20; xg = x0 + .90
+    for ax, a, b, c, ops, hh in (('x', xg, x1, (y0, y0 + .012), [], h), ('x', x0, xg, (y0, y0 + .012), [], 2.40), ('y', y0, -11.05, (x0, x0 + .012), [], 2.40), ('y', -11.05, y1, (x0, x0 + .012), [], h), ('x', x0, x1, (y1 - .012, y1), [(7.12, 8.08, Z - 1, Z + 2.2)], h), ('y', y0, y1, (x1 - .012, x1), [(-11.34, -10.56, Z + 1.02, Z + 2.2)], h)): 
         for u0, u1, za, zb in cells(a, b, Z, min(Z + hh, 4.975 if hh > 2 else 5.28), ops): box((u0, u1) if ax == 'x' else c, c if ax == 'x' else (u0, u1), (za, zb), T, b=0, grain='x' if ax == 'x' else 'y', world=True)
-    for u0, u1 in ((6.9, x1),): box((u0, u1), (y0, y0 + .018), (Z + h, Z + h + .014), B, b=.003)
+    for u0, u1 in ((xg, x1),): box((u0, u1), (y0, y0 + .018), (Z + h, Z + h + .014), B, b=.003)
     box((8.42, 9.08), (y0 + .012, y0 + .17), (Z, Z + h), T, b=0, world=True); box((8.40, 9.09), (y0, y0 + .185), (Z + h, Z + h + .025), 'oak', b=.004); herb(8.95, y0 + .10, Z + h + .025, .045, .075, 'leafb', 90, .8, .12)
-    box((6.892, 6.902), (y0 + .012, -11.12), (Z + .01, Z + 2.02), 'glass', b=0); [box((6.885, 6.909), q, r, B, b=.002) for q, r in (((y0 + .012, y0 + .03), (Z, Z + 2.03)), ((y0 + .012, -11.12), (Z + 2.02, Z + 2.045)))]; tube(B, [(6.897, -11.14, Z + 2.03), (6.897, y1 - .01, Z + 2.03)], .008, 8)
-    xs, ys = 6.42, y0 + .05; tube(B, curve([(xs, ys, Z + 1.05), (xs, ys, Z + 1.95), (xs, ys + .05, Z + 2.10), (xs, ys + .20, Z + 2.13), (xs, ys + .30, Z + 2.10)], 26), .010, 9); lathe(B, [(0, 0), (.115, 0), (.115, .008), (.02, .022), (0, .022)], xs, ys + .30, Z + 2.06, 30); tube(B, [(xs - .13, ys, Z + 1.05), (xs + .13, ys, Z + 1.05)], .019, 12); tube(B, curve([(xs + .06, ys + .02, Z + 1.03), (xs + .10, ys + .06, Z + .55), (xs + .16, ys + .05, Z + .70), (xs + .12, ys + .03, Z + 1.45)], 26), .006, 7); tube(B, [(xs + .12, ys + .03, Z + 1.40), (xs + .12, ys + .07, Z + 1.60)], .012, 8); box((6.05, 6.25), (y0 + .012, y0 + .03), (Z + 1.0, Z + 1.012), B)
+    box((xg - .005, xg + .005), (y0 + .012, -11.12), (Z + .01, Z + 2.02), 'glass', b=0); [box((xg - .012, xg + .012), q, r, B, b=.002) for q, r in (((y0 + .012, y0 + .03), (Z, Z + 2.03)), ((y0 + .012, -11.12), (Z + 2.02, Z + 2.045)))]; tube(B, [(xg, -11.14, Z + 2.03), (xg, y1 - .01, Z + 2.03)], .008, 8)
+    xs, ys = 6.50, y0 + .05; tube(B, curve([(xs, ys, Z + 1.05), (xs, ys, Z + 1.95), (xs, ys + .05, Z + 2.10), (xs, ys + .20, Z + 2.13), (xs, ys + .30, Z + 2.10)], 26), .010, 9); lathe(B, [(0, 0), (.115, 0), (.115, .008), (.02, .022), (0, .022)], xs, ys + .30, Z + 2.06, 30); tube(B, [(xs - .13, ys, Z + 1.05), (xs + .13, ys, Z + 1.05)], .019, 12); tube(B, curve([(xs + .06, ys + .02, Z + 1.03), (xs + .10, ys + .06, Z + .55), (xs + .16, ys + .05, Z + .70), (xs + .12, ys + .03, Z + 1.45)], 26), .006, 7); tube(B, [(xs + .12, ys + .03, Z + 1.40), (xs + .12, ys + .07, Z + 1.60)], .012, 8); box((6.13, 6.33), (y0 + .012, y0 + .03), (Z + 1.0, Z + 1.012), B)
     wc(8.72, y0 + .17, 0, Z); basin(8.62, y1 - .012, 180, Z, .84, 'oak'); vase('ceramic', 8.90, -10.60, Z + .82, .035, .10); cup('ceramicg', 8.30, -10.62, Z + .82, .033, .09)
     with at(0, y0 + .014, Z): towel(7.25, 1.50, .34, .80, 'rug_natural', .05) if False else None
-    with at(7.22, y0 + .012, Z, rz=180): xs = pegrail(-.22, .22, 1.32, 'oak', 3); towel(xs[0] + .0, 1.32, .34, .72, 'linen'); towel(xs[2], 1.32, .34, .62, 'linensage')
+    with at(7.32, y0 + .012, Z, rz=180): xs = pegrail(-.22, .22, 1.32, 'oak', 3); towel(xs[0] + .0, 1.32, .34, .72, 'linen'); towel(xs[2], 1.32, .34, .62, 'linensage')
     rug(7.55, 8.35, -11.05 + .02, -10.62, 'rug_natural', Z, 'x', False) if False else rug(7.45, 8.12, -11.45, -10.95, 'rug_natural', Z, 'x', False)
     with at(0, y1 - .012, Z, rz=0): sconce(8.62, 2.05, group='dusch')
 def wcrum():   # wc and basin in the laundry, as on plan A-03: concealed cistern on the hall-side wall, small basin by the door
@@ -505,8 +505,8 @@ def wcrum():   # wc and basin in the laundry, as on plan A-03: concealed cistern
     with at(x0, -10.17, .74, rz=-90):   # paper roll on a brass arm
         tube(B, [(-.075, 0, 0), (-.075, .075, 0), (.075, .075, 0)], .006, 8)
         with at(-.052, .075, 0, ry=90): cyl('linenw', 0, 0, 0, .104, .052, seg=24)
-    basin(8.55, -9.75, 180, 0, .50, 'oak', d=.36); cup('ceramicg', 8.36, -9.83, .82, .033, .09)
-    with at(8.15, -9.75, 0): xs = pegrail(-.05, .05, 1.34, 'oak', 1); towel(xs[0], 1.34, .24, .62, 'linensage')
+    basin(8.60, -9.75, 180, 0, .50, 'oak', d=.36); cup('ceramicg', 8.41, -9.83, .82, .033, .09)
+    with at(8.215, -9.75, 0): xs = pegrail(-.05, .05, 1.34, 'oak', 1); towel(xs[0], 1.34, .22, .62, 'linensage')
     rng.bit_generator.state = st
 def build():
     with layer('F_old'): kitchen(); forhall(); loft()

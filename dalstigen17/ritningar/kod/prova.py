@@ -26,6 +26,30 @@ for nr_,rum,vs,ax,o in h.FON:
     u=1-k; m=(abs(c[:,k]-pl[1])<.35)&(c[:,u]>o[0]-.02)&(c[:,u]<o[1]+.02)&(c[:,2]>o[2]-.02)&(c[:,2]<o[3]+.02); q=(lo[m][:,u].min(),hi[m][:,u].max(),lo[m][:,2].min(),hi[m][:,2].max()) if m.any() else None
     bra=q and q[0]>=o[0]-.005 and q[1]<=o[1]+.005 and q[2]>=o[2]-.005 and q[3]<=o[3]+.005 and (q[1]-q[0])>.6*(o[1]-o[0]) and (q[3]-q[2])>.6*(o[3]-o[2]); bb.setdefault(nr_,[]).append(bool(bra))
 ok('fönster mot modellen',all(all(v) for v in bb.values()),str({k:len(v) for k,v in bb.items()}))
+# 2b every dimension on the plans and facades of the new house hits a real edge in the model
+def kant(g):
+    P=[g] if g.geom_type=='Polygon' else list(g.geoms); return [q for p in P for r_ in [p.exterior,*p.interiors] for q in r_.coords]
+X={.8,1.1,9.1,9.4}; Y={-12.3,-12.0,-5.8,-5.5}
+for g in (h.IV_E,h.IV_O): X|={round(q[0],3) for q in kant(g)}; Y|={round(q[1],3) for q in kant(g)}
+X|={round(v,3) for f in h.FON if f[2] in 'NS' for v in f[4][:2]}; Y|={round(v,3) for f in h.FON if f[2] in 'VÖ' for v in f[4][:2]}
+X|={6.0,7.0,7.2,8.2}|{1.1+.6*k for k in range(4)}|{4.0+.6*k for k in range(4)}|{6.95,2.96+.04}; Y|={-6.4,-6.7,-9.2}
+import house as Hm; X|={round(v,3) for v in Hm.OPN[0][:2]}
+S_=[]
+for nr_,nm,p,t,ax in K:
+    if nr_ not in('A-03','A-04') and nm not in('Fasad mot söder','Gårdsfasad nya huset'): continue
+    M_=X if ax=='x' else Y; S_+=[(nr_,nm,ax,round(v,3)) for v in p if min(abs(abs(v)-abs(m)) for m in M_)>.006]
+ok('måttpunkter ligger på en verklig kant',not S_,str(S_))
+# 2c the window and door lists on A-15 against the model
+s_=open('ark_det.py').read(); tal=lambda q:int(q.replace(' ','')); f2=[]
+for a_,b_,c_,z_ in re.findall(r"\('(F\d\d)',\d,'([\d ]+) × ([\d ]+?)(?: \*)?','\+([\d,]+)'",s_):
+    for o in [f[4] for f in h.FON if f[0]==a_]:
+        if a_!='F12' and (abs(tal(b_)-(o[1]-o[0])*1000)>1 or abs(tal(c_)-(o[3]-o[2])*1000)>1 or abs(float(z_.replace(',','.'))-o[2])>.006): f2.append((a_,b_,c_,z_,o))
+DB={'D01':(h.IV_E,(7.55,-9.7),0),'D02':(h.IV_O,(4.35,-9.25),0),'D03':(h.IV_O,(5.55,-9.25),0),'D04':(h.IV_O,(3.8,-9.85),1),'D05':(h.IV_O,(7.6,-10.4),0)}; dl=dict((a_,(tal(b_),tal(c_))) for a_,b_,c_ in re.findall(r"\('(D\d\d)',\d,'([\d ]+) × ([\d ]+?)'",s_))
+from shapely.geometry import LineString as LS
+for k_,(g,(x_,y_),i_) in DB.items():
+    l_=LS([(x_-.45-.5*0,y_),(x_+.45,y_)] if i_==0 else [(x_,y_-.45),(x_,y_+.45)]); q=l_.difference(g); q=max(q.geoms,key=lambda z:z.length) if hasattr(q,'geoms') else q
+    if abs(q.length*1000-dl[k_][0])>2 or dl[k_][1]!=2100: f2.append((k_,dl[k_],round(q.length*1000)))
+ok('förteckningarna på A-15 mot modellen',not f2 and len(dl)==5,str(f2))
 # 3 areas: rooms + inner walls = inside of the outer walls
 IN=B(1.1,-12.0,9.1,-5.8); s1=sum(h.area(n) for n in('06','07','08')); s2=sum(h.area(n) for n in('11','12','13','14','15')); iv1=h.IV_E.intersection(IN).area; print('    inne',round(IN.area,2),'entré',round(s1+iv1,2),'över',round(s2+h.IV_O.intersection(IN).area,2)); ok('ytor entréplan',abs(IN.area-s1-iv1)<.3)
 ok('byggnadsarea',abs(sum(h.BYA.values())-142.7)<.1,str(round(sum(h.BYA.values()),2)))
