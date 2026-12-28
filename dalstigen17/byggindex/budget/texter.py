@@ -38,6 +38,7 @@ SKILL = {
 'F4':'Standardstommar med måttgjorda fronter. Indexets troliga pris låg närmare ett helt platsbyggt kök.',
 'F5':'Porslinshoar kostar från 7 339 kr, och det går åt sex ekskivor eftersom ön är bred.',
 'F6':'En häll med inbyggd fläkt ersätter två apparater. Kyl, häll och diskmaskin har butikspris.',
+'F7':'Läckageskydd i köket är tillagt. Det krävs i branschreglerna från 2026.',
 'F8':'Trappan ligger i mitten av guidens spann för raka trätrappor.',
 'F10':'80 procent av golvet slipas och bara 20 procent byts.',
 'F11':'Målarens timpris är sänkt till guidens nivå.',

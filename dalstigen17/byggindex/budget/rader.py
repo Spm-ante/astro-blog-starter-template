@@ -469,6 +469,7 @@ A('Dra och koppla el','EP_K',(.9,1.3,1.8),'el','Kabel till ön går under golvet
 M('Rör till ho och diskmaskin','ST',2,0,'tapp','Hon får nytt läge under fönstret.','Två tappställen.')
 M('Avlopp','ST',8,.1,'avl','Ska nå dagens avlopp med fall.','8 m.')
 A('Rörarbete','ST',(9,15,25),'ro','Golvet öppnas där rören går.','Knappt två arbetsdagar.')
+M('Läckageskydd','ST',1,0,'lack','Branschreglerna från 2026 kräver en fuktsensor som stänger av vattnet i kök.','En sensor med ventil.')
 post('F8','Lofttrappa med räcken')
 M('Fast trappa','ST',1,0,'trappS','Ersätter stegen till loftet.','11 steg, smal och brant.')
 M('Räcke runt hålet','ST',4,.05,'racke','Loftet används av barn och gäster.','4 m.')

@@ -57,6 +57,7 @@ KALLA = {
  'metod': ('IKEA, bänkskåp Metod 60 cm', 'https://www.ikea.com/se/sv/p/metod-knivshult-baenkskap-m-tradback-lada-doerr-svartgra-voxtorp-ekmoenstrad-s89589746'),
  'kok': ('Offerta, nytt kök', 'https://offerta.se/bygg-och-renovering/koksrenovering/vad-kostar-det-att-renovera-koket'),
  'ek': ('Hornbach, bänkskiva ek 38×625×3020', HB+'bankskiva-ek-b-c-38x625x3020mm/5507436/'),
+ 'svatten': ('Säker Vatten, branschregler 2026:1', 'https://sakervatten.se/branschregler2026/'),
  'ho': ('Bygghemma, diskhoar i porslin', BH+'kok-och-bad/kok-och-tvattstuga/diskbank-och-diskho/diskhoar/diskho-porslin/'),
  'bland': ('Bygghemma, köksblandare', BH+'kok-och-bad/kok-och-tvattstuga/koksblandare/'),
  'kyl': ('Elgiganten, integrerat kylskåp', 'https://www.elgiganten.se/product/vitvaror/kyl-frys/kylskap/epoq-kylskap-etr177i24d-integrerat/780160'),
@@ -206,6 +207,7 @@ p('lampT','Taklampa','st',700,1800,4000,'B',None,'Beror helt på smak.')
 p('lampV','Vägglampa','st',400,1000,2200,'B',None,'Beror helt på smak.')
 kat('Vatten, värme och ventilation')
 p('tapp','Rör och fördelare per tappställe','st',1100,1900,2900,'B',None,'Rör-i-rör, skåp och kopplingar.')
+p('lack','Fuktsensor med avstängningsventil till kök','st',2500,4500,9000,'B','svatten','Källan gäller kravet, inte priset. Inget pris hittat.')
 p('avl','Avloppsrör inomhus med delar','m',90,170,280,'B',None,'Ljudisolerade rör i höga spannet.')
 p('gbrunn','Golvbrunn med ram','st',900,2200,4500,'B',None,'Inget pris hittat.')
 p('gvror','Golvvärmerör med skenor','m²',110,180,391,'S','gvp','Ett färdigt paket kostar 3 519 kr för 9 m², 391 kr per m², med reglering. Lösa rör i en platta kostar mindre.')
