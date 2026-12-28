@@ -23,6 +23,7 @@ VY = {
  'sovrummet': dict(f=23, p=(4.02, -6.05, 4.22), m=(2.15, -9.2), s=.03, N=5.6, d=2.9, wb=4700, lk=.3, key=0.26),
  'barnrum-2': dict(f=21, p=(1.32, -10.02, 4.22), m=(4.35, -11.55), s=-.03, N=5.6, d=2.7, wb=4700, lk=.3, key=0.27),
  'barnrum-1': dict(f=18, p=(5.36, -5.96, 4.24), m=(6.72, -9.0), s=.05, N=5.6, d=2.6, wb=4700, lk=.3, key=0.26),
+ 'tvatt': dict(f=18, p=(8.86, -10.98, 1.45), m=(6.30, -10.42), s=-.10, N=5.6, d=2.2, wb=4900, lk=.5, key=0.25, k='hallen'),
  'passagen': dict(f=22, p=(9.0, -9.62, 4.40), m=(3.9, -9.80), s=-.03, N=5.6, d=2.6, wb=4700, lk=.5, key=0.29, k='hallen'),
  'duschen': dict(f=21, p=(6.08, -10.62, 4.24), m=(8.9, -11.55), s=-.02, N=5.6, d=2.4, wb=4700, lk=.5, key=0.24),
  'kvallen': dict(f=25, p=(-2.4, -3.95, 1.42), m=(5.8, -1.95), s=.07, N=4, d=5.5, wb=4800, lk=2.8, key=.10),
@@ -110,7 +111,7 @@ def rik(name):
     elif name == 'lime': scale_col(rng_(noise(.9, 5), .3, .7, .965, 1.015)); bump(noise(2.6, 5), .006, .28); bump(noise(38, 5, rough=.65), .0009, .55)
     elif name in ('ceilp', 'ceil'): scale_col(rng_(noise(1.3, 4), .3, .7, .965, 1.02)); bevel(.0020)
     elif name == 'brass': b.inputs['Roughness'].default_value = .27; scale_col(rng_(noise(22, 6), .35, .7, .78, 1.02)); rough(rng_(noise(35, 6), .3, .7, .75, 1.7)); bevel(.0012)
-    elif name in ('steel', 'copper'): rough(rng_(noise(30, 6), .3, .7, .7, 1.6)); bevel(.001)
+    elif name in ('steel', 'copper'): rough(rng_(noise(30, 6), .3, .7, .95, 1.12)); bevel(.001)
     elif name == 'black': rough(rng_(noise(6, 7, rough=.7), .42, .72, .5, 2.6)); bevel(.0015)
     elif name in ('porcelain', 'ceramic', 'ceramicg', 'ceramico'): scale_col(rng_(noise(9, 5), .3, .7, .95, 1.02)); bump(noise(11, 3), .0011, .35); rough(rng_(noise(18, 4), .3, .7, .8, 1.4)); bevel(.0035)
     elif name == 'zellige': bevel(.001)

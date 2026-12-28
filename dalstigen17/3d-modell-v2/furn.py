@@ -355,10 +355,10 @@ def shoe(x, y, z, m):
     with at(x, y, z): rbox((-.045, .045), (-.13, .13), (0, .05), m, r=.03, n=3); rbox((-.04, .04), (.01, .12), (.03, .11), m, r=.03, n=3)
 def wc(x, y, rz, z):
     with at(x, y, z, rz=rz):
-        P = 'porcelain'; a = np.linspace(0, 2 * np.pi, 29); sh = lambda s, zz, dy=0: np.stack([.18 * s * np.sin(a), .24 + dy + (.27 * s) * np.cos(a) * np.where(np.cos(a) < 0, .85, 1), np.full_like(a, zz)], -1); V = np.stack([sh(.45, .10, -.05), sh(.72, .20, -.03), sh(.97, .36), sh(1.0, .40)], 1); grid(P, V, V[..., :2], flip=False); q = V[:, 0]; emit(P, q, np.repeat([[0, 0, -1.]], 29, 0), q[:, :2], [(0, k, k + 1) for k in range(1, 28)]); V = np.stack([sh(1.03, .402), sh(1.03, .425), sh(.98, .435), sh(.5, .438), sh(.02, .439)], 1); grid(P, V, V[..., :2]); box((-.11, .11), (.0, .010), (.95, 1.09), 'porcelain', b=.004)
-def basin(x, y, rz, z, w=.60, m='oak', tap='brass'):
+        P = 'porcelain'; a = np.linspace(0, 2 * np.pi, 29); sh = lambda s, zz, dy=0: np.stack([.18 * s * np.sin(a), .24 + dy + (.27 * s) * np.cos(a) * np.where(np.cos(a) < 0, .85, 1), np.full_like(a, zz)], -1); V = np.stack([sh(.45, .10, -.05), sh(.72, .20, -.03), sh(.97, .36), sh(1.0, .40)], 1); grid(P, V, V[..., :2], flip=True); q = V[:, 0]; emit(P, q, np.repeat([[0, 0, -1.]], 29, 0), q[:, :2], [(0, k, k + 1) for k in range(1, 28)]); V = np.stack([sh(1.03, .402), sh(1.03, .425), sh(.98, .435), sh(.5, .438), sh(.02, .439)], 1); grid(P, V, V[..., :2], flip=True); box((-.11, .11), (.0, .010), (.95, 1.09), 'porcelain', b=.004)
+def basin(x, y, rz, z, w=.60, m='oak', tap='brass', d=.44):
     with at(x, y, z, rz=rz):   # wall at y=0, room +y
-        d = .44; box((-w / 2, w / 2), (0, d), (.36, .82), m, b=.004, grain='x'); box((-w / 2 + .004, w / 2 - .004), (d, d + .018), (.365, .588), m, b=.003, grain='x'); box((-w / 2 + .004, w / 2 - .004), (d, d + .018), (.592, .815), m, b=.003, grain='x'); lathe('porcelain', [(0, .012), (.14, .012), (.19, .09), (.195, .115), (.185, .115), (.13, .02), (0, .018)], 0, .235, .82, 32); tube(tap, curve([(.0, .055, .82), (.0, .055, 1.02), (.0, .09, 1.07), (.0, .16, 1.06), (.0, .175, 1.02)], 18), .009, 8); cyl(tap, 0, .055, .82, .83, .024, seg=14); tube(tap, [(0, .055, .95), (.05, .055, .96)], .005, 6)
+        k = d / .44; box((-w / 2, w / 2), (0, d), (.36, .82), m, b=.004, grain='x'); box((-w / 2 + .004, w / 2 - .004), (d, d + .018), (.365, .588), m, b=.003, grain='x'); box((-w / 2 + .004, w / 2 - .004), (d, d + .018), (.592, .815), m, b=.003, grain='x'); lathe('porcelain', [(0, .012), (.14 * k, .012), (.19 * k, .09), (.195 * k, .115), (.185 * k, .115), (.13 * k, .02), (0, .018)], 0, .235 * k, .82, 32); tube(tap, curve([(.0, .055 * k, .82), (.0, .055 * k, 1.02), (.0, .09 * k, 1.07), (.0, .16 * k, 1.06), (.0, .175 * k, 1.02)], 18), .009, 8); cyl(tap, 0, .055 * k, .82, .83, .024 if k == 1 else .018, seg=14); tube(tap, [(0, .055 * k, .95), (.05, .055 * k, .96)], .005, 6)
         with at(0, .012, 1.52, rx=90 if False else -90): lathe('mirror', [(0, 0), (.27, 0)][::-1] if False else [(0, -.004), (.28, -.004), (.28, .006), (0, .006)], seg=48); lathe(tap, [(.28, -.008), (.292, -.008), (.292, .010), (.28, .010)], seg=48)
 def wintergarden():
     X0, X1, Y0, Y1 = 7.18, 8.10, -3.75, -1.75; table(X0, X1, Y0, Y1, .745, 'oak', top=.036, leg=.07, apron=.09)
@@ -435,7 +435,7 @@ def hall():
             with at(a, 0, .40, rx=90): lathe('steel', [(.0, 0), (.19, 0), (.20, .02), (.17, .03), (.15, .012), (0, .012)], seg=36); lathe('black', [(0, .013), (.15, .013)], seg=30)
         box((-.0, 2.95), (-.03, .585), (.86, .895), 'oak', b=.004); box((1.02, 1.52), (.10, .46), (.80, .899), 'porcelain', b=.008); box((1.05, 1.49), (.13, .43), (.8985, .8995), 'poche', b=0); tube('brass', curve([(1.27, .50, .895), (1.27, .50, 1.12), (1.27, .42, 1.18), (1.27, .33, 1.10)], 16), .010, 8); wardrobe(2.38 + .60, -.0, 0, 0, .0001, .1, .1, P, 1) if False else None
     for zz in (1.52,): box((6.10, 7.30), (-11.98, -11.72), (zz, zz + .03), 'oak'); [box((6.18 + k * .28, 6.40 + k * .28), (-11.96, -11.74), (zz + .03, zz + .21), 'wicker', b=.02) for k in range(4)]
-    herb(7.86, -12.10, 1.124, .055, .09, 'leaf', 110, .9, .14); basket(6.35, -10.2, 0, .22, .42)
+    herb(7.86, -12.10, 1.124, .055, .09, 'leaf', 110, .9, .14); basket(6.30, -9.99, 0, .22, .42)
 def upstairs():
     Z = FL2
     # parents (north-west): bed below the ridge, window to the west and to the courtyard, wardrobes along the partition
@@ -498,12 +498,23 @@ def shower():
     with at(7.22, y0 + .012, Z, rz=180): xs = pegrail(-.22, .22, 1.32, 'oak', 3); towel(xs[0] + .0, 1.32, .34, .72, 'linen'); towel(xs[2], 1.32, .34, .62, 'linensage')
     rug(7.55, 8.35, -11.05 + .02, -10.62, 'rug_natural', Z, 'x', False) if False else rug(7.45, 8.12, -11.45, -10.95, 'rug_natural', Z, 'x', False)
     with at(0, y1 - .012, Z, rz=0): sconce(8.62, 2.05, group='dusch')
+def wcrum():   # wc and basin in the laundry, as on plan A-03: concealed cistern on the hall-side wall, small basin by the door
+    st = rng.bit_generator.state; T, B = 'bathtile', 'brass'; x0, y0, y1, h = 6.05, -10.95, -10.29, 1.20
+    box((x0, x0 + .17), (y0, y1), (0, h), T, b=0, world=True); box((x0, x0 + .185), (y0 - .015, y1 + .015), (h, h + .025), 'oak', b=.004); wc(x0 + .17, -10.62, -90, 0)
+    herb(x0 + .10, y1 - .10, h + .025, .045, .075, 'leafb', 90, .8, .12); cup('ceramicg', x0 + .10, y0 + .11, h + .025, .036, .06)
+    with at(x0, -10.17, .74, rz=-90):   # paper roll on a brass arm
+        tube(B, [(-.075, 0, 0), (-.075, .075, 0), (.075, .075, 0)], .006, 8)
+        with at(-.052, .075, 0, ry=90): cyl('linenw', 0, 0, 0, .104, .052, seg=24)
+    basin(8.55, -9.75, 180, 0, .50, 'oak', d=.36); cup('ceramicg', 8.36, -9.83, .82, .033, .09)
+    with at(8.15, -9.75, 0): xs = pegrail(-.05, .05, 1.34, 'oak', 1); towel(xs[0], 1.34, .24, .62, 'linensage')
+    rng.bit_generator.state = st
 def build():
     with layer('F_old'): kitchen(); forhall(); loft()
     fro('wintergarden')
     with layer('F_win'): wintergarden()
     with layer('F_new'): living(); hall()
     with layer('F_up'): upstairs()
+    with layer('F_new'): wcrum()
 if __name__ == '__main__':
     build(); tot = 0; by = {}
     for k in sorted(BUCKETS): V, N, U, F = BUCKETS[k].arrays(); assert np.isfinite(V).all() and np.isfinite(N).all(), k; tot += len(F); by[k[0]] = by.get(k[0], 0) + len(F); fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); ok = (np.einsum('ij,ij->i', fn, N[F].mean(1)) >= -1e-12).mean(); ok < .97 and print('normals?', k, round(float(ok), 3), len(F))

@@ -106,8 +106,8 @@ function fotoPa() { const k = KAPITEL[L.nu]; if (!k.vy) return; spela(false); ga
 const punkt = new THREE.Vector3(); let etik = [], linj = [];
 function etiketter() {
   const b = $('etiketter'), s = $('lager'); b.replaceChildren(); s.replaceChildren(); etik = []; linj = []; if (!L.klar || L.lage !== 'docka') return; const NS = 'http://www.w3.org/2000/svg', k = KAPITEL[L.nu], v = (L.plan || 'g').toLowerCase(), z = L.plan ? S.man.cut[L.plan] : 6;
-  const text = (h, x, y, zz, c) => { const e = document.createElement('span'); e.className = c || ''; if (Array.isArray(h)) { const q = document.createElement('b'); q.textContent = h[0]; e.append(q); h[1] && e.append(h[1]); } else e.textContent = h; b.append(e); etik.push([e, x, y, zz]); };
-  if (k.panel === 'planen') { RUM[v].forEach(([a, c, x, y]) => text([a, c], x, y, z)); if (L.matt) MATT[v].forEach(([t, a, c]) => { const l = document.createElementNS(NS, 'path'); l.setAttribute('class', 'matt'); s.append(l); linj.push([l, [[...a, .1], [...c, .1]], 'matt']); text(t, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2, .1, 'liten'); }); }
+  const text = (h, x, y, zz, c) => { const e = document.createElement('span'); e.className = c || ''; if (Array.isArray(h)) { const q = document.createElement('b'); q.textContent = h[0]; e.append(q); h[1] && e.append(h[1]); } else e.textContent = h; b.append(e); etik.push([e, x, y, zz]); return e; };
+  if (k.panel === 'planen') { RUM[v].forEach(([a, c, x, y, sta]) => text([a, c], x, y, z).sta = sta); if (L.matt) MATT[v].forEach(([t, a, c]) => { const l = document.createElementNS(NS, 'path'); l.setAttribute('class', 'matt'); s.append(l); linj.push([l, [[...a, .1], [...c, .1]], 'matt']); text(t, (a[0] + c[0]) / 2, (a[1] + c[1]) / 2, .1, 'liten'); }); }
   if (k.panel === 'solen') {
     const q = [], c0 = [4.6, -3.2, 0], R = 13.5, P = t => { const { az, el } = sol(L.dag, t); if (el < 0) return null; const d = riktning(az, el); return [c0[0] + d[0] * R, c0[1] - d[2] * R, d[1] * R]; }; for (let t = 3; t < 23; t += .1) { const p = P(t); p && q.push(p); } for (const c of ['skugga', 'bana']) { const l = document.createElementNS(NS, 'path'); l.setAttribute('class', c); s.append(l); linj.push([l, q, 'bana']); }
     for (let t = 4; t <= 22; t += L.dag === 'dec' ? 1 : 2) { const p = P(t); if (p) text(String(t), ...p, 'liten'); } const p = P(L.tid); if (p) { const o = document.createElementNS(NS, 'circle'); o.setAttribute('class', 'prick'); o.setAttribute('r', 9); s.append(o); linj.push([o, [p], 'prick']); }
@@ -137,9 +137,10 @@ const straal = new THREE.Raycaster(); function klick(e) {
 // klick i planen: ställ dig i det rummet, vänd åt det håll där man ser längst
 function klickPlan(e) {
   if (KAPITEL[L.nu].panel !== 'planen' || !L.plan) return; const b = duk.getBoundingClientRect(), uppe = L.plan.toLowerCase() === 'u', z = uppe ? S.man.vaning ?? 2.88 : 0; stallKamera(); straal.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam);
-  const o = straal.ray.origin, d = straal.ray.direction, t = (z - o.y) / d.y, m = G.golv(o.x + d.x * t, -(o.z + d.z * t), z); if (!m) return; let bast = 0, yaw = 0;
+  const o = straal.ray.origin, d = straal.ray.direction, t = (z - o.y) / d.y, sta = etik.find(([q]) => { const r = q.sta && q.getBoundingClientRect(); return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; })?.[0].sta, m = sta ? G.golv(sta[0], sta[1], z) : G.golv(o.x + d.x * t, -(o.z + d.z * t), z); if (!m) return; let bast = 0, yaw = 0;
   for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12; let s = 0; while (s < 9 && G.fri[m.l][G.ix(m.x + Math.sin(a) * (s + .1), m.y + Math.cos(a) * (s + .1))]) s += .1; if (s > bast) { bast = s; yaw = a; } }
-  E.frys(); L.lage = 'vy'; S.visaPlan(null); Object.assign(K, { x: m.x, y: m.y, z: G.hojd[m.l][G.ix(m.x, m.y)] + 1.6, yaw, pitch: -.04, f: 19, s: 0 }); exp = null; sattTid(); gaSjalv(true);
+  if (sta) yaw = sta[2];
+  E.frys(); L.lage = 'vy'; S.visaPlan(null); Object.assign(K, { x: m.x, y: m.y, z: G.hojd[m.l][G.ix(m.x, m.y)] + 1.6, yaw, pitch: sta ? -.24 : -.04, f: 19, s: 0 }); exp = null; sattTid(); gaSjalv(true);
 }
 addEventListener('keydown', e => {
   if (e.target.matches('input, summary') || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { if (L.gar) gaSjalv(false); else ljus(false); return; }

@@ -69,7 +69,7 @@ def ny_entre(v,det=True):
         for a in (x-.06,x+.06): v.line((a,-12),(a,-6.4),w=.13,c=GRA,dash='streck',lay='BALK')
     # laundry
     inr(v,(6.13,9.08,-11.985,-11.37),w=.18); [inr(v,(a,a+.6,-11.96,-11.40)) for a in (6.24,6.86)]; [v.circ(a+.3,-11.68,.19,.09,INR,lay='INREDNING') for a in (6.24,6.86)]; inr(v,(7.56,8.06,-11.86,-11.50)); brunn(v,7.45,-11.05)
-    wc(v,6.05,-10.62,'O'); handfat(v,8.55,-9.75,'S',.5,.36)
+    inr(v,(6.05,6.22,-10.95,-10.29)); wc(v,6.05,-10.62,'O'); handfat(v,8.55,-9.75,'S',.5,.36)
     if det:
         inr(v,(1.52,3.92,-11.91,-10.99),(1.52,3.92,-11.91,-11.70),(1.52,1.72,-11.91,-10.99),(3.72,3.92,-11.91,-10.99)); inr(v,(2.25,3.25,-10.50,-9.85)); [inr(v,(x-.36,x+.36,-9.52,-8.80)) for x in (1.95,3.75)]; inr(v,(5.60,5.93,-11.90,-9.98)); inr(v,(6.03,6.98,-9.62,-9.30))
         v.circ(3.42,-6.66,.2,.09,INR,lay='INREDNING')
@@ -95,7 +95,7 @@ def ny_over(v,det=True):
         sang(v,3.84,5.82,-11.94,-11.04,'O'); inr(v,(2.42,3.72,-11.96,-11.36)); v.circ(3.02,-11.05,.2,.09,INR,lay='INREDNING')
         xa,xb=6.06,6.66; [v.line((xa,-7.68+.045*k),(xb,-7.68+.045*k),w=.09,c=INR,lay='INREDNING') for k in (0,)]; inr(v,(xa,xb,-7.99,-7.66)); [v.line((xa,-7.95+.05*k),(xb,-7.95+.05*k),w=.09,c=INR,lay='INREDNING') for k in range(1,6)]
     # shower room
-    v.line((6.897,-11.99),(6.897,-11.12),w=.35,c=BLA,lay='INREDNING'); v.line((6.897,-11.12),(6.897,-10.45),w=.13,c=BLA,dash='kort',lay='INREDNING'); v.circ(6.42,-11.65,.115,.13,INR,lay='INREDNING'); brunn(v,6.42,-11.30); inr(v,(8.42,9.08,-12,-11.83)); wc(v,8.72,-11.83,'N'); handfat(v,8.62,-10.45,'S',.84,.44)
+    v.line((6.897,-11.99),(6.897,-11.12),w=.35,c=BLA,lay='INREDNING'); v.line((6.897,-11.12),(6.897,-10.45),w=.13,c=BLA,dash='kort',lay='INREDNING'); v.circ(6.42,-11.65,.115,.13,INR,lay='INREDNING'); brunn(v,6.42,-11.30); inr(v,(8.42,9.08,-12,-11.83)); wc(v,8.72,-12.0,'N'); handfat(v,8.62,-10.45,'S',.84,.44)
     v.line((5.97,-11.98),(6.88,-11.12),w=.09,c=INR,lay='INREDNING'); v.line((5.97,-11.12),(6.88,-11.98),w=.09,c=INR,lay='INREDNING')
 # ---------------- existing house
 def gamla(v,det=True,ny=True):

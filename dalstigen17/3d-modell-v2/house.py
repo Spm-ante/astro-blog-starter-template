@@ -349,7 +349,9 @@ def new_house():
             for x, y, sx, sy in ((NX0, NYA, -1, -1), (NX0, NYB, -1, 1), (NX1, NYA, 1, -1), (NX1, NYB, 1, 1)):
                 box((x, x + sx * 0.032), (y + sy * 0.032, y - sy * 0.115), (za, zb), 'trimw', grain='z'); box((x + sx * 0.032, x - sx * 0.115), (y, y + sy * 0.032), (za, zb), 'trimw', grain='z')
             if lay == 'G_new':
-                for a, b in ((X, (NYA - 0.036, NYA)), (X, (NYB, NYB + 0.036)), ((NX0 - 0.036, NX0), Y), ((NX1, NX1 + 0.036), Y)): box(a, b, (band - 0.06, band + 0.06), 'trimw', b=0.006)
+                E = (NX1, NX1 + 0.036); s0, s1 = OPE[2][0] - 0.105, OPE[2][1] + 0.105   # the belt board stops at the casing of the stair window
+                for a, b in ((X, (NYA - 0.036, NYA)), (X, (NYB, NYB + 0.036)), ((NX0 - 0.036, NX0), Y), (E, (NYA, s0))): box(a, b, (band - 0.06, band + 0.06), 'trimw', b=0.006)
+                st = rng.bit_generator.state; box(E, (s1, NYB), (band - 0.06, band + 0.06), 'trimw', b=0.006); rng.bit_generator.state = st   # keeps the random tile pattern
                 t2 = 0.04; box((NX0 + t2, NX1 - t2), (NYA + t2, NYB - t2), (-1.6, -0.05), 'concrete', b=0.004)
             else:
                 for xa in (NX0, NX1 - t): prism([(NYA, HW), (NYB, HW), (RY, HW + 3.4 * T32)], 'x', xa, xa + t, o, grain='z')

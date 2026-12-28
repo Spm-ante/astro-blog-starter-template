@@ -4,6 +4,7 @@ SPP = int(sys.argv[1]); ONLY = sys.argv[2].split(',') if len(sys.argv) > 2 else 
 SETS = {'S0': (95, 28), 'S1': (180, 46), 'S2': (245, 36), 'S3': (285, 16), 'S4': (322, .6), 'S5': None}
 SCF = .02   # the sky model is in W/m2-like units; keep the bakes near 1
 reset(); prep.model(); charts, vtx, H = prep.split(); BK = dict(lib.BUCKETS); LAMPS = list(furn.LAMPS); t = load(); sc = bpy.context.scene; FC, FH = charts, H; from delmatch import match; A_, B_, ci, vi = match('../gml.npz', '../ny.npz'); assert len(ci) == len(charts) and len(vi) == sum(len(q['V']) for q in vtx) and np.allclose(B_['P'], np.concatenate([q['V'] for q in vtx])), 'ny.npz is out of date'
+from tvinga import tvinga; ci, vi = tvinga(FC, B_, ci, vi)
 new = np.nonzero(ci < 0)[0]; charts = [dict(FC[i]) for i in new]; ps, H = prep.pack([(c['pw'] + 6, c['ph'] + 6) for c in charts], 1024); [c.update(x=x + 3, y=y + 3) for c, (x, y) in zip(charts, ps)]; H += 3; print('scene', t, 'atlas', H, flush=True)
 white = bpy.data.materials.new('proxy'); white.use_nodes = True; N = white.node_tree.nodes; N.clear(); o = N.new('ShaderNodeOutputMaterial'); d = N.new('ShaderNodeBsdfDiffuse'); d.inputs[0].default_value = (.8, .8, .8, 1); white.node_tree.links.new(d.outputs[0], o.inputs[0]); tn = N.new('ShaderNodeTexImage'); N.active = tn
 def proxy(name, V, Nn, UV, F):

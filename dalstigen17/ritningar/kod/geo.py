@@ -72,15 +72,7 @@ def tilesheet(x0,x1,e,r,m,cl=.335,tw=.205):
         q=np.array([[x,*P(0,0)],[x,*P(L,0)],[x,*P(L,.03)],[x,*P(0,.06)]]); emit(m,q,q,q[:,:2],[(0,1,2,3)])
 Hu.tilesheet=tilesheet
 def bygg():
-    # the belt board runs straight across the stair window in the 3D model; the drawings stop it at the casing
-    listen=Hu.box
-    def box(x,y,z,m,*a,**k):
-        if m=='trimw' and abs(z[0]-2.5)<1e-6 and abs(z[1]-2.62)<1e-6 and abs(x[0]-Hu.NX1)<1e-6:
-            o=Hu.OPE[2]; listen(x,(y[0],o[0]-.105),z,m,*a,**k); return listen(x,(o[1]+.105,y[1]),z,m,*a,**k)
-        return listen(x,y,z,m,*a,**k)
-    Hu.box=box
-    try: Hu.build()
-    finally: Hu.box=listen
+    Hu.build()
     return TRI,SOL
 _c=ctypes.CDLL(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hlr.so')); dp=np.ctypeslib.ndpointer(np.float64,flags='C'); ip=np.ctypeslib.ndpointer(np.int32,flags='C'); fp=np.ctypeslib.ndpointer(np.float32,flags='C')
 _c.rast.argtypes=[ctypes.c_int,dp,ctypes.c_int,ctypes.c_int,fp,ip]; _c.kanter.argtypes=[ctypes.c_int,dp,ctypes.c_int,ctypes.c_int,ip,dp,ip,ip,ctypes.c_double,dp,ctypes.c_int]; _c.kanter.restype=ctypes.c_int; _c.satt.argtypes=[ctypes.c_double]
