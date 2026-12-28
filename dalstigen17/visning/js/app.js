@@ -40,7 +40,7 @@ function malExp(z) {
 }
 function sattTid(snabb) {
   const s = sol(L.dag, L.tid); S.lampor = L.lampor ? 1 + 2.2 * klamp((6 - s.el) / 6, 0, 1) : 0; const p = S.plan; if (p) S.visaPlan(null); S.tid(s.az, s.el); if (p) { skuggor(); S.visaPlan(p); }
-  if (!snabb) S.probeStart({ gamla: 'gamla', kok: 'gamla', vinter: 'vinter', ute: 'ute', docka: 'ute', vardag: 'nere', hall: 'nere', tvatt: 'nere' }[zonVid()] ?? 'uppe'); E.nollstall(); etiketter(); visaKlocka();
+  if (!snabb) S.probeStart({ gamla: 'gamla', kok: 'gamla', forhall: 'gamla', loft: 'gamla', vinter: 'vinter', ute: 'ute', docka: 'ute', vardag: 'nere', hall: 'nere', tvatt: 'nere' }[zonVid()] ?? 'uppe'); E.nollstall(); etiketter(); visaKlocka();
 }
 // i planvyn är taket borta, men solen ska ändå falla som om det satt kvar
 const mini = new THREE.WebGLRenderTarget(1, 1); function skuggor() { const c = cam.clone(); r.setRenderTarget(mini); r.render(S.scene, c); r.setRenderTarget(null); }

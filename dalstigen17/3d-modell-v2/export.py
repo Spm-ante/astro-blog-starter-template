@@ -4,15 +4,6 @@ from PIL import Image
 B, O = 'bake', 'web/data'; os.makedirs(O, exist_ok=True); os.makedirs('web/raw', exist_ok=True); SN = ['S0', 'S1', 'S2', 'S3', 'S4', 'S5']; W, H, VW, VH, nv = np.load(f'{B}/meta.npy').astype(int); have = [s for s in SN if os.path.exists(f'{B}/{s}_vx.npy') and os.path.exists(f'{B}/{s}_lm.npy') and np.load(f'{B}/{s}_vx.npy', mmap_mode='r').shape[0] == nv]; pick = lambda s, k: np.load(f"{B}/{s if s in have else have[-1]}_{k}.npy"); print('sets', have)
 prep.model(); charts, vtx, h = prep.split(); assert h == H and sum(len(q['V']) for q in vtx) == nv, (h, H, nv)
 lumw = np.array([.2126, .7152, .0722]); L2 = lambda s: (lambda q: np.load(q) if os.path.exists(q) and os.path.getmtime(q) > os.path.getmtime(q.replace('_lm2', '_lm_raw')) else pick(s, 'lm'))(f"{B}/{s if s in have else have[-1]}_lm2.npy"); LM = [L2(s).reshape(H, W, 3) for s in SN]; RAW = [pick(s, 'lm_raw') for s in SN]; VX = [np.nan_to_num(pick(s, 'vx')) for s in SN]
-# the porch soffit (cut away below) left a dark mark in the baked kitchen and bedroom ceilings: fill it from the ceiling around it
-from scipy.ndimage import distance_transform_edt, gaussian_filter
-for c in charts:
-    if c['l'] != 'S_old' or c['m'] not in ('ceil', 'ceilp', 'lime'): continue
-    sl = (slice(c['y'], c['y'] + c['ph']), slice(c['x'], c['x'] + c['pw'])); a = np.linspace(c['a0'], c['a1'], c['pw']); b = np.linspace(c['b0'], c['b1'], c['ph']); aa, bb = np.meshgrid(a, b); P_ = aa[..., None] * np.asarray(c['e1']) + bb[..., None] * np.asarray(c['e2']) + np.asarray(c['n']) * c['d']; x_, y_, z_ = P_[..., 0], P_[..., 1], P_[..., 2]
-    ms_ = (y_ > 4.12) & (y_ < 5.6) & (z_ > (2.12 if c['m'] != 'lime' else 2.17)) & ((np.abs(x_ - 6.0) < .45) | (np.abs(x_ - 3.0) < .45))
-    if not ms_.any() or ms_.mean() > .97: continue
-    ix_ = distance_transform_edt(ms_, return_distances=False, return_indices=True)
-    for L in LM + RAW: q = L.reshape(H, W, 3)[sl]; f_ = q[ix_[0], ix_[1]]; g_ = np.stack([gaussian_filter(f_[..., k], 4, mode='nearest') for k in range(3)], -1); L.reshape(H, W, 3)[sl] = np.where(ms_[..., None], g_, q)
 # cloth lying on cloth got black patches where the two layers touch: lift them to the light around them (pieces here, vertices further down)
 from scipy.spatial import cKDTree as KD_
 CL = ('throw', 'linen', 'check', 'curtain'); cP, cN, cL, o9 = [], [], [], 0
@@ -147,32 +138,15 @@ CL = ('throw', 'linen', 'check', 'curtain'); cl_ = np.concatenate([np.full(len(q
 for s_ in range(6): T_ = np.nanpercentile(np.where(g3, lc[..., s_][i3], np.nan), 60, axis=1); lum[ci, s_] = np.maximum(lc[:, s_], .75 * np.nan_to_num(T_))
 L_ = np.maximum(num @ lumw, 1e-6); chroma = num / L_[:, None]; mu = np.median(chroma[act], 0); kc = np.clip(L_ / (np.percentile(L_[act], 25) + 1e-9), 0, 1)[:, None]; chroma = mu + (chroma - mu) * (.25 + .6 * kc); chroma = np.clip(chroma, .25, 2.4); chroma /= (chroma @ lumw)[:, None]; o0 = 0; man = dict(meshes=[], lm=dict(w=int(W), h=int(H), tint=np.round(lt, 4).tolist(), rutor=rects), vx=dict(r=RV, tint=np.round(tint, 4).tolist()), inst={}); fid = 0; ntri = [0, 0]
 hx = lambda h: [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]; EXTRA = dict(barr=dict(c=hx('4F6A46'), t='barr', al=1, leaf=1, r=.75), tall=dict(c=hx('5E7650'), t='tall', al=1, leaf=1, r=.75), blad=dict(c=hx('93AE5C'), t='blad', al=1, leaf=1, r=.6), bladg=dict(c=hx('A5B05C'), t='blad', al=1, leaf=1, r=.6))
-def cut(c):
-    if not (c['V'][:, 1].min() > 4.2 and c['V'][:, 0].min() > 2.6 and c['V'][:, 0].max() < 6.4): return c
-    A = np.concatenate([c['V'], c['N'], c['U'], c['uv']], 1); out = []
-    def half(p, k, v, s):   # keep s * (p[k] - v) >= 0
-        r = []
-        for i in range(len(p)):
-            a, b = p[i], p[(i + 1) % len(p)]; da, db = s * (a[k] - v), s * (b[k] - v)
-            if da >= 0: r.append(a)
-            if da * db < 0: r.append(a + (b - a) * da / (da - db))
-        return r
-    for f in c['F']:
-        p = list(A[f])
-        for q in (half(p, 1, 5.46, 1), half(half(p, 1, 5.46, -1), 2, 2.46, 1)):
-            for i in range(1, len(q) - 1): out.append((q[0], q[i], q[i + 1]))
-    if not out: out = [(A[0], A[0], A[0])]
-    B_ = np.array(out).reshape(-1, A.shape[1]); d = dict(c); d.update(V=B_[:, :3], N=B_[:, 3:6], U=B_[:, 6:6 + c['U'].shape[1]], uv=B_[:, -2:], F=np.arange(len(B_)).reshape(-1, 3)); return d
 def put(name, a): global fid; fn = f'web/raw/{fid}.bin'; fid += 1; np.ascontiguousarray(a).tofile(fn); return [fn, str(a.dtype), int(a.shape[1]) if a.ndim > 1 else 1]
 def group(l, m, kind, V, N, U, F, **k):
-    s = (1, 1) if m in EXTRA else mats.get(m).get('s'); U = U / np.array(s) if s else U * 0; U = U - np.round(U.mean(0)); assert np.abs(U).max() < 63 or l == 'SITE' or not s, (l, m, np.abs(U).max()); far = l == 'SITE' and m in ('grass', 'forest') or kind == 'inst'; n = np.nan_to_num(N); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; n[np.linalg.norm(n, axis=1) < .5] = [0, 0, 1]; yup = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1).astype(np.float32); e = dict(layer=l, mat=m, kind=kind, far=far, pos=put('p', yup(V)), nor=put('n', yup(n)), idx=put('i', F.astype(np.uint32)))
+    s = (1, 1) if m in EXTRA else mats.get(m).get('s'); U = U / np.array(s) if s else U * 0; U = U - np.round((U.min(0) + U.max(0)) / 2); assert np.abs(U).max() < 63 or l == 'SITE' or not s, (l, m, np.abs(U).max()); far = l == 'SITE' and m in ('grass', 'forest') or kind == 'inst'; n = np.nan_to_num(N); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; n[np.linalg.norm(n, axis=1) < .5] = [0, 0, 1]; yup = lambda a: np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1).astype(np.float32); e = dict(layer=l, mat=m, kind=kind, far=far, pos=put('p', yup(V)), nor=put('n', yup(n)), idx=put('i', F.astype(np.uint32)))
     if s: e['uv'] = put('u', (U.astype(np.float32) if far else np.clip(U / 64 * 32767, -32767, 32767).round().astype(np.int16)))
     e.update({a: put(a, b) for a, b in k.items()}); man['meshes'].append(e); ntri[0] += len(F)
 bych = {}
 for c, k in zip(charts, keep): ntri[1] += len(c['F']); k and bych.setdefault((c['l'], c['m']), []).append(c)
 for (l, m), cs in bych.items():
     k = 0; P = [[], [], [], [], []]
-    if l == 'R_old': cs = [cut(c) for c in cs]
     for c in cs: x = (c['x'] + .5 + c['uv'][:, 0] * (c['pw'] - 1)) / W; y = (c['y'] + .5 + c['uv'][:, 1] * (c['ph'] - 1)) / H; [p.append(q) for p, q in zip(P, (c['V'], c['N'], c['U'], np.stack([x, 1 - y], 1), c['F'] + k))]; k += len(c['V'])
     V, N, U, L2, F = map(np.concatenate, P); group(l, m, 'lm', V, N, U, F, uv1=(L2 * 65535).round().astype(np.uint16))
 for q in vtx:
@@ -193,7 +167,7 @@ for n, (p, xf) in INST.items():
         else: group('I:' + n, m, 'inst', V, N, U - np.round(U.min(0)), F)
     man['inst'][n] = [[round(float(T[0, 3]), 2), round(float(T[2, 3]), 2), round(float(-T[1, 3]), 2), round(math.atan2(T[1, 0], T[0, 0]), 2), round(float(np.linalg.norm(T[:3, 0])), 3), round(float(T[2, 2]), 3)] for T in xf]
 # ---- mean light per zone (floor/wall charts) for exposure
-Z = dict(kok=((3, 8.7), (.2, 5.3), (0, 2.3)), old=((.2, 2.9), (.2, 5.3), (0, 2.3)), vinter=((3.8, 8.6), (-5.4, -.1), (-.1, 3)), vardag=((1.1, 5.95), (-12, -5.8), (0, 2.5)), hall=((5.95, 9.1), (-9.65, -5.8), (0, 2.5)), tvatt=((6, 9.1), (-12, -9.8), (0, 2.5)), sovrum=((1.1, 4.85), (-9.2, -5.8), (2.88, 7.0)), barn1=((4.95, 8.1), (-9.2, -5.8), (2.88, 7.0)), barn2=((1.1, 3.8), (-12, -9.3), (2.88, 7.0)), uhall=((3.9, 9.1), (-10.35, -9.3), (2.88, 5.3)), dusch=((5.95, 9.1), (-12, -10.45), (2.88, 5.3)), ute=((-2, 12), (-13.5, 7), (-.5, 9))); zone = {}
+Z = dict(kok=((3, 8.7), (.2, 5.3), (0, 2.3)), old=((.2, 2.9), (.2, 5.3), (0, 2.3)), vinter=((3.8, 8.6), (-5.4, -.1), (-.1, 3)), vardag=((1.1, 5.95), (-12, -5.8), (0, 2.5)), hall=((5.95, 9.1), (-9.65, -5.8), (0, 2.5)), tvatt=((6, 9.1), (-12, -9.8), (0, 2.5)), sovrum=((1.1, 4.85), (-9.2, -5.8), (2.88, 7.0)), barn1=((4.95, 8.1), (-9.2, -5.8), (2.88, 7.0)), barn2=((1.1, 3.8), (-12, -9.3), (2.88, 7.0)), uhall=((3.9, 9.1), (-10.35, -9.3), (2.88, 5.3)), dusch=((5.95, 9.1), (-12, -10.45), (2.88, 5.3)), forhall=((3.08, 5.92), (5.5, 7.52), (0, 2.31)), loft=((.15, 8.75), (.3, 5.2), (2.43, 4.6)), ute=((-2, 12), (-13.5, 7), (-.5, 9))); zone = {}
 for z, bb in Z.items():
     acc, w = np.zeros(6), 0
     for c, k in zip(charts, keep):

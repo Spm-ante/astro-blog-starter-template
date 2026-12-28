@@ -47,8 +47,10 @@ def level(zf, inside, rng):
 def z0(x, y):
     if .17 < x < 8.73 and 0 < y < 5.33 or 3.7 < x < 8.7 and -5.5 <= y <= 0 or 1.1 < x < 9.1 and -12 < y < -5.5: return 0.0
     if -1.6 < x < 3.7 and -5.46 < y < -.6: return -.13
-    if 3.1 < x < 5.9 and 5.4 < y < 6.83: return -.05
-    if 3.9 < x < 5.2 and 6.8 < y < 7.8: return -.13 - .354 * (y - 6.83)
+    if 3.1 < x < 5.9 and 5.33 < y < 7.5: return 0.0
+    if 3.9 < x < 5.1 and 7.72 < y < 8.63: return -.045
+    if 3.9 < x < 5.1 and 8.63 <= y < 9.42: return -.19 - .145 * int((y - 8.63) / .27)
+    if 2.8 < x < 6.2 and 5.4 < y < 7.75: return None
     if -2.2 < x < -1.6 and -4.3 < y < -1.8: return -.30
     if (.7 < x < 9.5 and -12.5 < y < -5.4) or (-.1 < x < 9 and -.1 < y < 5.6) or (3.6 < x < 8.8 and -5.5 < y < 0): return None
     return float(site_.H(x, y)[0])
@@ -56,8 +58,9 @@ f0, h0 = level(z0, None, None)
 # door openings: glazed / panelled leaves are open or pass-through in the walk
 def openx(f, h, xa, xb, ya, yb, z):
     i0, i1, j0, j1 = [round(v) for v in ((xa - X0) / G, (xb - X0) / G, (ya - Y0) / G, (yb - Y0) / G)]; f[i0:i1, j0:j1] = True; h[i0:i1, j0:j1] = z
-openx(f0, h0, 4.3, 4.8, 5.2, 5.75, 0); openx(f0, h0, 7.3, 7.7, -9.95, -9.45, 0); openx(f0, h0, 2.7, 3.2, 2.4, 2.8, 0); openx(f0, h0, 2.7, 3.2, 4.65, 5.05, 0); openx(f0, h0, 3.2, 3.9, -3.1, -2.4, -.02); openx(f0, h0, 6.4, 7.3, -.2, .35, 0); openx(f0, h0, 6.2, 7.0, -6.0, -5.3, 0); openx(f0, h0, 4.0, 5.1, 6.78, 7.05, -.13)
-f1, h1 = level(lambda x, y: 2.88 if 1.1 < x < 9.1 and -12 < y < -5.8 and not (x > 7.6 and y > -6.85 or x > 8.05 and y > -9.25) else None, None, None)
+openx(f0, h0, 4.3, 4.8, 5.2, 5.75, 0); openx(f0, h0, 4.3, 4.8, 7.2, 7.95, 0); openx(f0, h0, 7.3, 7.7, -9.95, -9.45, 0); openx(f0, h0, 2.7, 3.2, 2.4, 2.8, 0); openx(f0, h0, 2.7, 3.2, 4.65, 5.05, 0); openx(f0, h0, 3.2, 3.9, -3.1, -2.4, -.02); openx(f0, h0, 6.4, 7.3, -.2, .35, 0); openx(f0, h0, 6.2, 7.0, -6.0, -5.3, 0)
+loft = lambda x, y: house.LH if .2 < x < 8.7 and abs(y - 2.75) < .42 and not (house.LX0 - .1 < x < house.LX1 + .1 and y > house.LY0) else None
+f1, h1 = level(lambda x, y: loft(x, y) or 2.88 if loft(x, y) or 1.1 < x < 9.1 and -12 < y < -5.8 and not (x > 7.6 and y > -6.85 or x > 8.05 and y > -9.25) else None, None, None)
 openx(f1, h1, 4.1, 4.6, -9.55, -8.95, 2.88); openx(f1, h1, 5.3, 5.8, -9.55, -8.95, 2.88); openx(f1, h1, 3.55, 4.15, -10.1, -9.6, 2.88); openx(f1, h1, 7.55, 7.95, -10.65, -10.15, 2.88)
 # stair: shared by both levels, analytic height
 for i in range(nx):
@@ -65,6 +68,11 @@ for i in range(nx):
         x, y = X0 + (i + .5) * G, Y0 + (j + .5) * G
         if 7.1 < x < 8.96 and -6.45 < y < -6.0: z = 0 if x < 7.2 else min(.9, .18 * (math.floor((x - 7.2) / .25) + 1)); f0[i, j] = True; h0[i, j] = z
         if 8.35 < x < 8.96 and -9.35 < y <= -6.0: z = .9 if y > -6.7 else min(2.88, .9 + .18 * (math.floor((-6.7 - y) / .25) + 1)); f0[i, j] = True; h0[i, j] = z; (z > 2.2) and (f1.__setitem__((i, j), True), h1.__setitem__((i, j), z))
+# loft stair in the old house: 0.157 m per cell, shared by both levels
+for i in range(nx):
+    for j in range(ny):
+        x, y = X0 + (i + .5) * G, Y0 + (j + .5) * G
+        if 3.10 < x < 3.60 and 2.92 < y < 4.52: z = min(house.LH, max(0, (4.46 - y) / .14 * .222)); f0[i, j] = y > 3.0; h0[i, j] = z if y > 3.0 else h0[i, j]; (z > 1.6) and (f1.__setitem__((i, j), True), h1.__setitem__((i, j), z))
 b64 = lambda a: base64.b64encode(np.packbits(a.T.ravel()).tobytes()).decode()
 from PIL import Image; Image.fromarray(np.concatenate([f0.T[::-1], f1.T[::-1]], 1).astype(np.uint8) * 255).save('../nav.png')
 q8 = lambda h: base64.b64encode(np.clip((h.T.ravel() + 4) * 32, 0, 255).round().astype(np.uint8).tobytes()).decode()

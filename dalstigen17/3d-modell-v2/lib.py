@@ -181,6 +181,39 @@ def wall(axis, a, b, t, z0, z1, m, ops=(), grain=None, bev=0.0, world=True):
 def pbox(axis, u, d, z, m, **k):   # u along the wall, d = depth interval across it
     box(u if axis == 'x' else d, d if axis == 'x' else u, z, m, **k)
 
+FRO = None
+def fro(name):
+    """Start a room from its recorded random state, so that a change in one room leaves the others (and their photographs) untouched."""
+    global FRO
+    if FRO is None: import json, os; FRO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fro.json')))
+    rng.bit_generator.state = FRO[name]
+@contextmanager
+def skar(*planes, inside=False):
+    """Everything built within the block is cut by a convex region {n.p <= d for all (nx, ny, nz, d)}: what lies inside it is removed (or, with inside=True, only that is kept)."""
+    old = dict(BUCKETS); BUCKETS.clear()
+    try: yield
+    finally:
+        new = dict(BUCKETS); BUCKETS.clear(); BUCKETS.update(old)
+        for key, b in new.items():
+            V, N, U, F = b.arrays(); D = np.stack([V @ np.array(p[:3], float) - p[3] for p in planes], 1); T = D[F]; out = (T >= -1e-7).all(1).any(1); inn = (T <= 1e-7).all((1, 2)); keep = inn if inside else out; B = BUCKETS.setdefault(key, Bucket()); add = []
+            for f in F[~(out | inn)]:
+                poly = [np.concatenate([V[i], N[i], U[i]]) for i in f]
+                for p in planes:
+                    n, d = np.array(p[:3], float), p[3]; h = [q[:3] @ n - d for q in poly]; lo, hi = [], []
+                    for i in range(len(poly)):
+                        a, c, da, dc = poly[i], poly[(i + 1) % len(poly)], h[i], h[(i + 1) % len(poly)]
+                        if da <= 0: lo.append(a)
+                        if da >= 0: hi.append(a)
+                        if da * dc < 0: m = a + (c - a) * da / (da - dc); lo.append(m); hi.append(m)
+                    if not inside and len(hi) > 2: add.append(hi)
+                    poly = lo
+                    if len(poly) < 3: break
+                if inside and len(poly) > 2: add.append(poly)
+            if keep.any(): vi, inv = np.unique(F[keep], return_inverse=True); B.add(V[vi], N[vi], U[vi], inv.reshape(-1, 3))
+            for q in add:
+                q = np.array(q); ar = np.linalg.norm(np.cross(q[1:-1, :3] - q[0, :3], q[2:, :3] - q[0, :3]), axis=1).sum()
+                if ar > 1e-8: B.add(q[:, :3], q[:, 3:6], q[:, 6:8], np.array([(0, i, i + 1) for i in range(1, len(q) - 1)]))
+            if not B.V: del BUCKETS[key]
 def proto(fn):
     """Build geometry in its own bucket set, for instancing."""
     old, lay, M = dict(BUCKETS), STATE['layer'], STATE['M']; BUCKETS.clear(); STATE['layer'] = 'p'; STATE['M'] = np.eye(4)

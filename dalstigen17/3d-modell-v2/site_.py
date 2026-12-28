@@ -65,6 +65,7 @@ def espalje(x0, x1, y, z, HI):
     for f in F: d = rdir(9) * .6 + [0, .6, .15]; leafcards('petalp', np.repeat(f[None], 9, 0) + d * .012, d, .036, .032)
     rng.bit_generator.state = st
 def build(HI=True):
+    fro('site')
     with layer('SITE'):
         g = np.unique(np.concatenate([np.linspace(-170, -20, 18), np.linspace(-20, -12, 9), np.linspace(-12, 20, 81 if HI else 65), np.linspace(20, 32, 13), np.linspace(32, 170, 14)])); gy = np.unique(np.concatenate([np.linspace(-170, -26, 16), np.linspace(-26, -14, 13), np.linspace(-14, 14, 71 if HI else 57), np.linspace(14, 26, 13), np.linspace(26, 170, 16)])); X, Y = np.meshgrid(g, gy, indexing='ij'); Z, HL = H(X, Y); inn = (X > -2.2) & (X < 3.5) & (Y > -5.5) & (Y < -.3); Z = np.where(inn, np.minimum(Z, -.62), Z); ff = np.maximum(np.hypot((X - 3) / 1.12, Y + 2.5) + 3.2 * noise(X * .22, Y * .22) - 17.5, 0) * ((X > -9) | (Y > 12) | (Y < -14) | (X < -46)); field('grass', X, Y, Z, keep=ff <= .6); field('forest', X, Y, Z + .012 - .05 * (ff <= 0), keep=ff > 0)
         d = .30 if HI else .5
@@ -91,17 +92,18 @@ def build(HI=True):
             t = np.linspace(0, 1, 26); c = np.outer(1 - t, p) + np.outer(t, q) - np.outer(sag * 4 * t * (1 - t), [0, 0, 1]); tube('iron', c, .004, 5, caps=False)
             for k in range(2, 25, 2): b = c[k]; cyl('iron', *b[:2], b[2] - .055, b[2], .012, seg=8); ball('glow', b[0], b[1], b[2] - .085, .024, 1.2, 10, 6); LAMPS.append((b[0], b[1], b[2] - .085, .024, 'gard')) if k % 4 == 0 else None
         # entrance side: beds, lilac, stepping stones
-        for x0, x1 in ((.0, 2.95), (6.05, 8.9)):
+        for x0, x1 in ((.0, 2.82), (6.18, 8.9)):
             box((x0, x1), (5.62, 6.32), (-.7, G0 + .05), 'soil', b=0); [rocks(x0 + (x1 - x0) * (k + .5) / 9, 6.38, .13, k + int(x0 * 7), .8) for k in range(9)]
-        zb = G0 + .05; spikes(.2, 1.4, 5.75, 6.2, 16, .85, ('petalv', 'petalp', 'petalv'), zb, 'leafb', 1.5); bush(2.35, 6.0, .42, .62, 'leaf', 560, .075, .040, 'petalp', 12, .062, zb); bush(1.72, 6.05, .30, .50, 'leaf', 360, .07, .038, 'petalw', 9, .058, zb); spikes(6.2, 8.8, 5.75, 6.2, 34, .52, ('petalv',), zb, 'leaf', .9); bush(6.55, 6.0, .34, .56, 'leaf', 420, .07, .04, 'petalw', 10, .055, zb); bush(8.35, 5.98, .36, .60, 'leafb', 420, .07, .04, 'petalp', 9, .05, zb)
+        zb = G0 + .05; spikes(.2, 1.4, 5.75, 6.2, 16, .85, ('petalv', 'petalp', 'petalv'), zb, 'leafb', 1.5); bush(2.35, 6.0, .42, .62, 'leaf', 560, .075, .040, 'petalp', 12, .062, zb); bush(1.72, 6.05, .30, .50, 'leaf', 360, .07, .038, 'petalw', 9, .058, zb); spikes(6.32, 8.8, 5.75, 6.2, 34, .52, ('petalv',), zb, 'leaf', .9); bush(6.64, 6.0, .32, .56, 'leaf', 420, .07, .04, 'petalw', 10, .055, zb); bush(8.35, 5.98, .36, .60, 'leafb', 420, .07, .04, 'petalp', 9, .05, zb)
         for x, y, R, h, c in ((-1.4, 6.4, 1.15, 2.5, 'petalv'), (10.3, 6.0, 1.0, 2.2, 'petalw'), (-2.3, 4.6, .9, 1.9, 'petalv')): bush(x, y, R, h, 'leaf', 3600 if HI else 800, .085 if HI else .16, .060 if HI else .12, c, 46 if HI else 22, .085)
-        pelargon(3.86, 6.95, -.13 + .0, .11, .18, 1.5, 'petalr', 34); pelargon(5.32, 6.95, -.13, .11, .18, 1.5, 'petalr', 34)
-        stones([(4.58, 8.05), (4.52, 8.75), (4.36, 9.45), (4.10, 10.15), (3.74, 10.80), (3.30, 11.42), (2.78, 12.0), (2.2, 12.5), (1.55, 12.95)]); stones([(-2.55, -3.05), (-3.25, -3.0), (-3.95, -2.85), (-4.65, -2.6), (-5.3, -2.25), (-5.95, -1.8)], .36)
+        pelargon(3.60, 8.62, gz(3.60, 8.62), .14, .24, 1.9, 'petalr', 44); pelargon(5.40, 8.62, gz(5.40, 8.62), .14, .24, 1.9, 'petalr', 44)
+        stones([(4.40, 9.98), (4.12, 10.56), (3.74, 11.08), (3.28, 11.56), (2.78, 12.0), (2.2, 12.5), (1.55, 12.95)]); stones([(-2.55, -3.05), (-3.25, -3.0), (-3.95, -2.85), (-4.65, -2.6), (-5.3, -2.25), (-5.95, -1.8)], .36)
+        fro('site2_' + str(int(HI)))
         for x0, x1, yb in ((1.2, 6.8, -12.62),): [bush(x0 + (x1 - x0) * k / 6, yb + .03 * (k % 2), .42, .55, ('leaf', 'leafb')[k % 2], 420, .07, .038, ('petalw', 'petalp', None)[k % 3], 8, .05) for k in range(7)]
         for k in range(5): bush(9.95 + .1 * (k % 2), -11.5 + 1.25 * k, .5, .7, ('leafd', 'leafb')[k % 2], 420, .09, .036, None, 0)
         for k in range(8): bush(10.4 + 1.1 * math.cos(k * 2.1), -4.6 + .62 * k, .30, .42, ('leafb', 'leaf')[k % 2], 180, .13, .030, None, 0)   # ferns by the rocks
         # exterior lamps at the doors
-        for x, y, sg in ((5.32, 5.53, 1), (3.62 - .0, -5.47, 1)): tube('iron', [(x, y, 1.78), (x, y + .10 * sg, 1.80), (x, y + .12 * sg, 1.74)], .008, 6); box((x - .055, x + .055), (y + .065, y + .175), (1.50, 1.70), 'glass', b=0); box((x - .065, x + .065), (y + .055, y + .185), (1.70, 1.73), 'iron'); box((x - .06, x + .06), (y + .06, y + .18), (1.485, 1.50), 'iron'); [box((x + a - .005, x + a + .005), (y + .12 + b - .005, y + .12 + b + .005), (1.5, 1.7), 'iron', b=0) for a in (-.055, .055) for b in (-.055, .055)]; ball('glow', x, y + .12, 1.58, .022, 1.4, 8, 6); LAMPS.append((x, y + .12, 1.58, .03, 'ute'))
+        for x, y, sg in ((5.36, 7.735, 1), (3.62 - .0, -5.47, 1)): tube('iron', [(x, y, 1.78), (x, y + .10 * sg, 1.80), (x, y + .12 * sg, 1.74)], .008, 6); box((x - .055, x + .055), (y + .065, y + .175), (1.50, 1.70), 'glass', b=0); box((x - .065, x + .065), (y + .055, y + .185), (1.70, 1.73), 'iron'); box((x - .06, x + .06), (y + .06, y + .18), (1.485, 1.50), 'iron'); [box((x + a - .005, x + a + .005), (y + .12 + b - .005, y + .12 + b + .005), (1.5, 1.7), 'iron', b=0) for a in (-.055, .055) for b in (-.055, .055)]; ball('glow', x, y + .12, 1.58, .022, 1.4, 8, 6); LAMPS.append((x, y + .12, 1.58, .03, 'ute'))
     def under():
         n = 1500 if HI else 130; P = np.stack([rng.uniform(-1.5, 1.5, n), rng.uniform(-1.5, 1.5, n), np.zeros(n)], 1); hh = np.clip(.32 + .5 * noise(P[:, 0] * 1.4, P[:, 1] * 1.4), .05, .6); P[:, 2] = rng.uniform(0, 1, n) * hh; s = 1 if HI else 2.6; i = rng.random(n) < .6; leafcards('leafd', P[i], rdir(i.sum(), 0, 1), .075 * s, .042 * s, up=(0, 0, 1)); leafcards('leaf', P[~i], rdir((~i).sum(), .2, 1), .13 * s, .022 * s)
     q = np.random.default_rng(8); XF = []
@@ -121,7 +123,7 @@ def build(HI=True):
                 if (-2.4 < x < 9.9 and -13.2 < y < 6.6) and not (x < -2.2) and not (y > -.2 and x < -.6 or y < -6 and x < .2): continue
                 h, hl = H(x, y)
                 if hl > .5 or min(math.hypot(x - a, y - b) for a, b in ((4.5, 8.2), (4.36, 9.45), (3.9, 10.5), (3.3, 11.42), (2.2, 12.5), (-3.2, -3.0), (-4.6, -2.6), (-5.9, -1.8))) < .62: continue
-                e = .3; T_ = place(x, y, float(h), rng.integers(4) * math.pi / 2); T_[2, 0] = (gz(x + e, y) - gz(x - e, y)) / (2 * e) * T_[0, 0] + (gz(x, y + e) - gz(x, y - e)) / (2 * e) * T_[1, 0]; T_[2, 1] = (gz(x + e, y) - gz(x - e, y)) / (2 * e) * T_[0, 1] + (gz(x, y + e) - gz(x, y - e)) / (2 * e) * T_[1, 1]; XF.append(T_)
+                e = .3; T_ = place(x, y, float(h), rng.integers(4) * math.pi / 2); T_[2, 0] = (gz(x + e, y) - gz(x - e, y)) / (2 * e) * T_[0, 0] + (gz(x, y + e) - gz(x, y - e)) / (2 * e) * T_[1, 0]; T_[2, 1] = (gz(x + e, y) - gz(x - e, y)) / (2 * e) * T_[0, 1] + (gz(x, y + e) - gz(x, y - e)) / (2 * e) * T_[1, 1]; (2.0 < x < 7.0 and 6.6 <= y < 8.4 or 3.2 < x < 5.8 and y < 10.0 and y > 6) or XF.append(T_)
         INST['GRASS.p'] = (proto(patch), XF)
 if __name__ == '__main__':
     import sys

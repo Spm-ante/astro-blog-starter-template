@@ -1,0 +1,11 @@
+import { createRequire } from 'module'; const { chromium } = createRequire('/opt/')('playwright'); import fs from 'fs'; import path from 'path';
+const rot = '/tmp/claude-0/s/708776666246/scratchpad/index/sida', T = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg' }, b = await chromium.launch(), fel = [];
+for (const [n, w, h, tema] of [['bred', 1280, 800, 'light'], ['pane', 720, 900, 'light'], ['mobil', 390, 844, 'light'], ['mork', 1280, 800, 'dark']]) {
+  const p = await (await b.newContext({ viewport: { width: w, height: h }, colorScheme: tema })).newPage(); p.on('pageerror', e => fel.push(n + ' ' + e.message));
+  await p.route('**/*', r => { const u = new URL(r.request().url()); if (u.host !== 'sida.test') return r.abort(); const f = path.join(rot, u.pathname === '/' ? '/index.html' : u.pathname); fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[path.extname(f)] }) : r.fulfill({ status: 404 }); });
+  await p.goto('http://sida.test/'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-mer=B3]').click()); await p.evaluate(() => document.querySelector('[data-mer=F4]').click());
+  console.log(n, 'sidbredd', await p.evaluate(() => document.documentElement.scrollWidth), 'av', w, await p.evaluate(() => document.getElementById('sum').textContent + ' | ' + document.getElementById('spann').textContent));
+  await p.screenshot({ path: `/tmp/claude-0/s/708776666246/scratchpad/s-${n}.png`, fullPage: true });
+  if (n === 'bred') { const g = () => p.evaluate(() => document.getElementById('sum').textContent); const r = {}; for (const f of ['allt', 'utan', 'bara']) { await p.click(`[data-fv=${f}]`); r[f] = await g(); } await p.click('[data-fv=utan]'); await p.click('[data-del=vinter]'); r.utanVinter = await g(); await p.click('[data-del=vinter]'); r.tillbaka = await g(); await p.click('#allaalt'); r.billigt = await g(); await p.uncheck('#k-A1'); r.utanA1 = await g(); await p.selectOption('#ordna', 'sp'); r.forsta = await p.evaluate(() => [...document.querySelectorAll('.po .n b')].slice(0, 3).map(x => x.textContent)); await p.fill('#sok', 'berg'); r.sok = await p.evaluate(() => document.querySelectorAll('.po').length); await p.reload(); r.omladdad = await g(); console.log(JSON.stringify(r)); }
+}
+console.log('fel', fel); await b.close();

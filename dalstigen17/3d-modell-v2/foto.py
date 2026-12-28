@@ -7,8 +7,17 @@ W, H, SPP, OUT, IDS = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]), sys.
 ST = json.load(open(f'{HERE}/stills.json'))   # same date and time of day as the chapters in the web view
 VY = {
  'kok-a': dict(f=25, p=(3.16, 1.35, 1.36), m=(8.0, 3.68), s=-.016, N=5.6, d=3.4, key=.23, wb=4550, lk=.35, k='koket'),
- 'kok-b': dict(f=27, p=(3.16, 3.85, 1.34), m=(8.2, 1.78), s=-.04, N=5.6, d=3.2, key=.23, wb=4550, lk=.35, k='koket'),
- 'kok-nara': dict(f=50, p=(5.55, 1.55, 1.27), m=(6.75, 3.15, 1.01), s=0, N=2.8, d=1.17, key=.205, wb=4500, lk=.35, k='koket'),
+ 'kok-b': dict(f=25, p=(3.98, 3.86, 1.36), m=(8.2, 2.42), s=-.04, N=5.6, d=3.2, key=.23, wb=4550, lk=.35, k='koket'),
+ 'kok-nara': dict(f=50, p=(5.25, 1.55, 1.27), m=(6.45, 3.15, 1.01), s=0, N=2.8, d=1.17, key=.205, wb=4500, lk=.35, k='koket'),
+ 'lofttrappan': dict(f=22, p=(5.05, 1.62, 1.36), m=(3.72, 5.0), s=.05, N=5.6, d=2.9, key=.23, wb=4550, lk=.35, k='koket'),
+ 'forhallen': dict(f=17, p=(3.86, 7.34, 1.36), m=(5.20, 5.70), s=-.03, N=5.6, d=1.9, key=.24, wb=4900, lk=.5, k='ankomsten'),
+ 'forhallen-b': dict(f=18, p=(4.60, 5.60, 1.36), m=(4.75, 7.5), s=-.03, N=5.6, d=1.9, key=.24, wb=4900, lk=.5, k='ankomsten'),
+ 'trapp-nara': dict(f=30, p=(5.0, 3.9, 1.5), m=(3.3, 3.75), s=0, N=5.6, d=1.9, key=.23, wb=4550, lk=.35, k='koket'),
+ 't-ranna': dict(f=30, p=(.6, 10.5, 4.6), m=(3.6, 5.4), s=-.25, N=8, d=6, key=.17, wb=5600, lk=0, k='ankomsten'),
+ 't-sida': dict(f=30, p=(9.2, 9.8, 1.5), m=(5.3, 6.6), s=.02, N=8, d=5, key=.17, wb=5600, lk=0, k='ankomsten'),
+ 't-topp': dict(f=20, p=(4.75, 2.35, 4.0), m=(3.1, 3.4), s=-.25, N=8, d=2, key=.24, wb=4700, lk=.35, k='koket'),
+ 'loftet-2': dict(f=20, p=(2.62, 2.62, 3.94), m=(8.0, 2.9), s=-.03, N=5.6, d=3.0, key=.24, wb=4700, lk=.35, k='koket'),
+ 'loftet': dict(f=20, p=(6.9, 2.75, 3.94), m=(2.0, 2.80), s=-.02, N=5.6, d=3.0, key=.24, wb=4700, lk=.35, k='koket'),
  'oversikt': dict(f=35, p=(-17, 7, 12), m=(4.4, -3.4, 1.0), N=8, d=24, wb=5700, lk=0, sun=.9, key=.17),
  'ankomsten': dict(f=35, p=(7.4, 15.6, 1.5), m=(4.3, 5.5), s=.07, N=8, d=10, wb=5700, lk=0, sun=.9, key=.17),
  'vintertradgarden': dict(f=24, p=(4.15, -5.05, 1.40), m=(7.9, -.7), s=.05, N=5.6, d=3.4, wb=5500, lk=.9, sun=.7, key=.18),
@@ -29,7 +38,6 @@ furn.lantern = lantern; pl0 = furn.pleatlamp; furn.pleatlamp = lambda x, y, z, r
 lib.TAT = 2; house.build(); furn.build(); site_.build()
 def cut(key, lo, hi):
     b = BUCKETS[key]; bV, bN, bU, bF = b.arrays(); q = bV[bF]; bad = (q.min(1) >= np.array(lo)).all(1) & (q.max(1) <= np.array(hi)).all(1); b.V, b.N, b.U, b.F, b.n = [bV], [bN], [bU], [bF[~bad]], len(bV); return int(bad.sum())
-print('porch tiles', cut(('R_old', 'clay'), (-9, 4.1, -9), (99, 5.4, 2.33)))
 mats.M['limpa'] = dict(c=mats.C('B98249'), r=.8); mats.M['crumb'] = dict(c=mats.C('C99A5C'), r=.9)
 def limpa(x, y, z, L=.29, B=.165, Hh=.112, rz=-37):   # sourdough loaf: floured crust, one long opened cut with an ear and two short ones; u = cut, v = flour
     a = math.radians(rz); u, v = np.meshgrid(np.linspace(0, 1, 460), np.linspace(0, 1, 300), indexing='ij'); t = (u - .5) * 2; r = np.clip(1 - np.abs(t) ** 2.35, 0, 1) ** .56; th = v * 2 * np.pi; c, s = np.cos(th), np.sin(th)
@@ -48,12 +56,12 @@ def kniv(x, y, z, rz):
         lib.rbox((-.115, .004), (-.012, .015), (0, .018), 'walnut', r=.006, n=3); [cyl_('brass', -.09 + k * .035, .0015) for k in range(3)]
 def cyl_(m, x, y): lib.cyl(m, x, y, .0178, .0186, .0032, seg=14)
 print('foot board under the duvet', cut(('F_up', 'oak'), (3.14, -11.65, 3.0), (3.27, -9.85, 3.26)))
-print('bread', cut(('F_old', 'bread'), (5.9, 2.3, .9), (6.3, 2.7, 1.1))); K = next(k for k in BUCKETS if k == ('F_old', 'bread'))
+print('bread', cut(('F_old', 'bread'), (5.6, 2.3, .9), (6.0, 2.7, 1.1))); K = next(k for k in BUCKETS if k == ('F_old', 'bread'))
 def smul():   # crumbs around the loaf
-    r = np.random.default_rng(5); n = 90; a, q = r.uniform(0, 6.28, n), np.abs(r.normal(0, .10, n)) + .09; return [(6.17 + math.cos(i) * j * 1.5, 2.55 + math.sin(i) * j, r.uniform(.0008, .0022)) for i, j in zip(a, q)]
-print('knife', cut(('F_old', 'steel'), (6.2, 2.5, .9), (6.45, 2.55, .94)))
-with lib.layer('F_old'): limpa(6.17, 2.545, .922); kniv(6.60, 2.44, .9004, 62)
-[furn.ball('crumb', x, y, (.9225 if 5.95 < x < 6.42 and 2.40 < y < 2.68 else .9005) + r * .5, r * .75, .6, 6, 4) for x, y, r in smul() if 5.6 < x < 7.8 and 2.27 < y < 3.5]
+    r = np.random.default_rng(5); n = 90; a, q = r.uniform(0, 6.28, n), np.abs(r.normal(0, .10, n)) + .09; return [(5.87 + math.cos(i) * j * 1.5, 2.55 + math.sin(i) * j, r.uniform(.0008, .0022)) for i, j in zip(a, q)]
+print('knife', cut(('F_old', 'steel'), (5.9, 2.5, .9), (6.15, 2.55, .94)))
+with lib.layer('F_old'): limpa(5.87, 2.545, .922); kniv(6.30, 2.44, .9004, 62)
+[furn.ball('crumb', x, y, (.9225 if 5.65 < x < 6.12 and 2.40 < y < 2.68 else .9005) + r * .5, r * .75, .6, 6, 4) for x, y, r in smul() if 5.3 < x < 7.5 and 2.27 < y < 3.5]
 print('tris', load(), flush=True)
 
 # ---- surfaces

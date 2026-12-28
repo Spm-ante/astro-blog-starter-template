@@ -75,3 +75,5 @@ body.gar #kort, body.utanbild #foto { display: none; }
   .strip { grid-template-columns: 112px minmax(0, 1fr); font-size: 13px; } #etiketter span { font-size: 12px; padding: 2px 5px; }
 }
 @media (prefers-reduced-motion: reduce) { #still { transition: none; } }
+
+#innehall a { color: inherit; font-weight: 600; text-underline-offset: 3px; }

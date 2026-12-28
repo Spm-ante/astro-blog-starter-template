@@ -228,21 +228,21 @@ def picture(x, z, w, h, frame='oak', art=0, y=0.0):   # framed graphic print on 
 def kitchen():
     s = 'sage'; H0, HT = .10, .86
     with at(5.4, 4.72, 0):   # north run, fronts to the south
-        for x0, x1 in ((0, 1.45), (2.05, 2.73)):
+        for x0, x1 in ((0, 1.17), (1.77, 2.13)):
             with at(x0, 0, 0): body(x1 - x0, .59, H0, HT, s)
-        with at(1.45, 0, 0): body(.60, .59, H0, .66, s)
-        for a, b in ((0, .60), (.60, 1.20)): [front(a, b, z0, z1, s, 'pull') for z0, z1 in ((.105, .36), (.36, .615), (.615, .855))]
-        front(1.20, 1.45, .105, .855, s, 'vpull', side=1); front(1.45, 1.75, .105, .655, s, 'vpull', side=1); front(1.75, 2.05, .105, .655, s, 'vpull', side=-1); front(2.05, 2.65, .105, .855, s, 'pull'); box((2.65, 2.73), (-.022, 0), (.105, .855), s)
-        for a, b in ((-.02, 1.455), (2.045, 2.73)): box((a, b), (-.04, .59), (.86, .90), 'oak', b=.004, grain='x')
-        box((1.455, 2.045), (.50, .59), (.86, .90), 'oak', grain='x')
-        # farmhouse sink
+        with at(1.17, 0, 0): body(.60, .59, H0, .66, s)
+        [front(0, .57, z0, z1, s, 'pull') for z0, z1 in ((.105, .36), (.36, .615), (.615, .855))]; front(.57, 1.17, .105, .855, s, 'pull')   # drawers, dishwasher behind a panel
+        front(1.17, 1.47, .105, .655, s, 'vpull', side=1); front(1.47, 1.77, .105, .655, s, 'vpull', side=-1); front(1.77, 2.13, .105, .855, s, 'pull')   # sink, pull-out
+        for a, b in ((-.02, 1.175), (1.765, 2.13)): box((a, b), (-.04, .59), (.86, .90), 'oak', b=.004, grain='x')
+        box((1.175, 1.765), (.50, .59), (.86, .90), 'oak', grain='x')
+    with at(5.4 - .28, 4.72, 0):   # farmhouse sink, centre x 6.87
         P = 'porcelain'; box((1.455, 2.045), (-.065, -.035), (.665, .905), P, b=.010); box((1.455, 2.045), (.465, .50), (.665, .905), P, b=.010); box((1.455, 1.487), (-.035, .465), (.665, .905), P, b=.010); box((2.013, 2.045), (-.035, .465), (.665, .905), P, b=.010); box((1.487, 2.013), (-.035, .465), (.665, .70), P, b=.004); cyl('steel', 1.75, .22, .70, .703, .04, seg=18)
         # brass bridge tap
         for sx in (-.10, .10): cyl('brass', 1.75 + sx, .545, .90, .915, .026, seg=16); tube('brass', [(1.75 + sx, .545, .90), (1.75 + sx, .545, 1.02)], .010); [tube('brass', [(1.75 + sx, .545, 1.02), (1.75 + sx + .045 * math.cos(t), .545 + .045 * math.sin(t), 1.028)], .006, 6) for t in (0, 2.09, 4.19)]
         tube('brass', [(1.65, .545, .98), (1.85, .545, .98)], .010); tube('brass', curve([(1.75, .545, .98), (1.75, .545, 1.20), (1.75, .49, 1.30), (1.75, .40, 1.30), (1.75, .355, 1.21), (1.75, .35, 1.17)], 28), .0095, 10)
         # tiles, open shelves, brackets
     wx = 5.33 - .012
-    for u0, u1, za, zb in cells(5.4, 8.13, .90, 1.50, [(6.585, 7.565, .96, 2.2)]): box((u0, u1), (wx, 5.33), (za, zb), 'zellige', b=0, world=True)
+    for u0, u1, za, zb in cells(5.4, 7.53, .90, 1.50, [(6.585, 7.565, .96, 2.2)]): box((u0, u1), (wx, 5.33), (za, zb), 'zellige', b=0, world=True)
     for zz in (1.50, 1.87):
         box((5.40, 6.56), (5.09, 5.33), (zz, zz + .032), 'oak', b=.004)
         for bx in (5.55, 6.40): tube('brass', [(bx, 5.325, zz - .16), (bx, 5.325, zz - .004), (bx, 5.13, zz - .004)], .006, 6); tube('brass', curve([(bx, 5.325, zz - .14), (bx, 5.24, zz - .08), (bx, 5.15, zz - .006)], 10), .005, 6)
@@ -254,7 +254,7 @@ def kitchen():
     for k, (r, h, f) in enumerate(((.05, .15, 'linenochre'), (.045, .12, 'bread'), (.05, .17, 'linenw'), (.04, .10, 'book1'))): jar(5.50 + k * .125, 5.21, z, r, h, f)
     vase('ceramicg', 6.06, 5.21, z, .06, .19, .5); bouquet(6.06, 5.21, z + .17, ('leafb', 'leaf', 'leafb'), .10, .15, 26); vase('ceramic', 6.26, 5.21, z, .055, .13, .7); bowl('ceramico', 6.42, 5.21, z, .07, .06)
     # counter: bread box, board, bottles, utensils
-    with at(7.80, 5.03, .90): rbox((-.19, .19), (-.11, .11), (.004, .20), 'red', r=.055, n=5); box((-.193, .193), (-.113, .0), (.095, .099), 'blackm', b=0); knob(0, .15, -.112, 'steel', 1.1)
+    with at(8.545, 3.52, .832, rz=-90): rbox((-.19, .19), (-.11, .11), (.004, .20), 'red', r=.055, n=5); box((-.193, .193), (-.113, .0), (.095, .099), 'blackm', b=0); knob(0, .15, -.112, 'steel', 1.1)
     with at(5.62, 5.26, .90, rx=-9): rbox((-.13, .13), (-.012, .012), (0, .38), 'walnut', r=.012, n=3)
     with at(5.80, 5.25, .90, rx=-8): rbox((-.09, .09), (-.010, .010), (0, .28), 'oak', r=.010, n=3)
     for xx, h, m in ((5.98, .26, 'leafd'), (6.06, .22, 'ceramico')): lathe(m, [(0, 0), (.032, 0), (.034, .01), (.034, h * .6), (.012, h * .78), (.012, h), (0, h)], xx, 5.22, .90, 16)
@@ -263,27 +263,30 @@ def kitchen():
     herb(6.80, 5.27, 1.074, .05, .085, 'leaf', 110, .8, .15); herb(7.36, 5.27, 1.074, .05, .085, 'leafb', 110, .8, .13)
     rod(6.63, 7.52, 1.62, 5.30); [None for _ in ()]
     with at(0, 5.30, 0): curtain(6.66, 6.86, 1.10, 1.62, 'curtain', 4, .016); curtain(7.29, 7.49, 1.10, 1.62, 'curtain', 4, .016)
-    # tall unit (fridge/freezer), front to the west, end panel to the south
-    with at(8.13, 4.70, 0, rz=-90): body(.67, .588, .10, 2.24, s); front(0, .67, .105, .86, s, None); front(0, .67, .86, 2.235, s, None); pull(.60, .72, .20, vert=True); pull(.60, 1.10, .30, vert=True); box((-.60, .67), (-.045, .588), (2.24, 2.29), s, b=.012)
-    box((8.13, 8.718), (4.70, 5.32), (.10, 2.24), s, b=0); [box((8.13, 8.73), (4.016, 4.03), (.10, 2.24), s + '_parl', b=0, grain='z')]
+    # full-height fridge and freezer beside the sink, shallow cupboards above
+    with at(7.53, 4.72, 0):
+        body(1.188, .598, .10, 2.24, s); box((-.004, .0), (-.022, .598), (.10, 2.24), s, b=0); q = .594
+        for k, m in ((0, 1), (1, -1)): front(k * q, (k + 1) * q, .105, 1.90, s, None, st=.075); front(k * q, (k + 1) * q, 1.90, 2.235, s, 'knob', side=m); pull((q - .040) if k == 0 else (q + .040), 1.10, .42, vert=True)
+        box((-.030, 1.188), (-.052, .598), (2.24, 2.285), s, b=.012); box((-.016, 1.188), (-.036, .598), (2.215, 2.24), s, b=.005)
     # island with oak top, oven to the north, beaded panels to the south and at the ends
-    box((5.62, 7.78), (2.62, 3.505), (.0, .10), s, b=0); box((5.60, 7.80), (2.56, 3.55), (.10, .86), s, b=.002); [box((a, a + .022), (3.53, 3.572), (.105, .855), s, b=.002, grain='z') for a in (5.578, 7.80)]
-    with at(7.80, 3.55, 0, rz=180): [front(0, .45, z0, z1, s, 'pull') for z0, z1 in ((.105, .36), (.36, .615), (.615, .855))]; front(.45, .90, .105, .855, s, 'vpull', side=1); front(1.50, 1.85, .105, .855, s, 'vpull', side=-1); front(1.85, 2.20, .105, .855, s, 'vpull', side=-1); box((.905, 1.495), (-.022, 0), (.17, .76), 'black', b=.003); box((.905, 1.495), (-.024, 0), (.765, .855), 'steel', b=.003); box((.905, 1.495), (-.022, 0), (.105, .165), s); pull(1.20, .70, .44, -.022, 'brass'); [knob(1.02 + .12 * k, .81, -.024, 'steel', 1.2) for k in range(4)]
-    with at(5.60, 3.53, 0, rz=-90): front(0, .485, .105, .855, s, None, st=.07); front(.485, .97, .105, .855, s, None, st=.07)
-    with at(7.80, 2.56, 0, rz=90): front(0, .485, .105, .855, s, None, st=.07); front(.485, .97, .105, .855, s, None, st=.07)
-    with at(5.60, 2.56, 0): [front(k * .55, (k + 1) * .55, .105, .855, s, None, st=.07) for k in range(4)]
-    box((5.57, 7.83), (2.25, 3.59), (.86, .90), 'oak', b=.005, grain='x'); box((6.30, 6.90), (2.98, 3.47), (.898, .9045), 'black', b=.002)
-    for bx in (5.66, 7.70): prism([(2.56, .86), (2.56, .62), (2.50, .70), (2.33, .82), (2.33, .86)], 'x', bx, bx + .04, s)
-    for sx in (6.0, 6.7, 7.4): barstool(sx, 2.26)
-    # on the island
-    herb(7.28, 3.20, .90, .075, .13, 'leafb', 260, 1.1, .20); herb(7.52, 3.05, .90, .06, .11, 'leaf', 200, 1.0, .17); bowl('ceramic', 7.05, 2.78, .90, .15, .08)
-    for k in range(7): a = k * .95; ball('apple' if k % 3 else 'lemon', 7.05 + (.065 if k else 0) * math.cos(a), 2.78 + (.065 if k else 0) * math.sin(a), .965 + (.03 if not k else 0), .036, .92, 14, 8)
-    box((5.95, 6.42), (2.40, 2.68), (.90, .922), 'walnut', b=.006); ball('bread', 6.12, 2.54, .967, .105, .55, 20, 9); box((6.24, 6.40), (2.515, 2.535), (.922, .928), 'steel', b=.002); box((6.14, 6.25), (2.512, 2.538), (.922, .936), 'walnut', b=.004) if False else None
-    for px in (6.25, 7.15): pleatlamp(px, 3.05, 1.56, .055, .185, .20, 2.201, group='kok')
-    rug(5.65, 7.95, 3.78, 4.42, 'rug_natural', 0)
+    with at(-.30, 0, 0):   # 0.30 m further west than before: 0.79 m clear to the sideboard
+        box((5.62, 7.78), (2.62, 3.505), (.0, .10), s, b=0); box((5.60, 7.80), (2.56, 3.55), (.10, .86), s, b=.002); [box((a, a + .022), (3.53, 3.572), (.105, .855), s, b=.002, grain='z') for a in (5.578, 7.80)]
+        with at(7.80, 3.55, 0, rz=180): [front(0, .45, z0, z1, s, 'pull') for z0, z1 in ((.105, .36), (.36, .615), (.615, .855))]; front(.45, .90, .105, .855, s, 'vpull', side=1); front(1.50, 1.85, .105, .855, s, 'vpull', side=-1); front(1.85, 2.20, .105, .855, s, 'vpull', side=-1); box((.905, 1.495), (-.022, 0), (.17, .76), 'black', b=.003); box((.905, 1.495), (-.024, 0), (.765, .855), 'steel', b=.003); box((.905, 1.495), (-.022, 0), (.105, .165), s); pull(1.20, .70, .44, -.022, 'brass'); [knob(1.02 + .12 * k, .81, -.024, 'steel', 1.2) for k in range(4)]
+        with at(5.60, 3.53, 0, rz=-90): front(0, .485, .105, .855, s, None, st=.07); front(.485, .97, .105, .855, s, None, st=.07)
+        with at(7.80, 2.56, 0, rz=90): front(0, .485, .105, .855, s, None, st=.07); front(.485, .97, .105, .855, s, None, st=.07)
+        with at(5.60, 2.56, 0): [front(k * .55, (k + 1) * .55, .105, .855, s, None, st=.07) for k in range(4)]
+        box((5.57, 7.83), (2.25, 3.59), (.86, .90), 'oak', b=.005, grain='x'); box((6.30, 6.90), (2.98, 3.47), (.898, .9045), 'black', b=.002)
+        for bx in (5.66, 7.70): prism([(2.56, .86), (2.56, .62), (2.50, .70), (2.33, .82), (2.33, .86)], 'x', bx, bx + .04, s)
+        for sx in (6.0, 6.7, 7.4): barstool(sx, 2.26)
+        # on the island
+        herb(7.28, 3.20, .90, .075, .13, 'leafb', 260, 1.1, .20); herb(7.52, 3.05, .90, .06, .11, 'leaf', 200, 1.0, .17); bowl('ceramic', 7.05, 2.78, .90, .15, .08)
+        for k in range(7): a = k * .95; ball('apple' if k % 3 else 'lemon', 7.05 + (.065 if k else 0) * math.cos(a), 2.78 + (.065 if k else 0) * math.sin(a), .965 + (.03 if not k else 0), .036, .92, 14, 8)
+        box((5.95, 6.42), (2.40, 2.68), (.90, .922), 'walnut', b=.006); ball('bread', 6.12, 2.54, .967, .105, .55, 20, 9); box((6.24, 6.40), (2.515, 2.535), (.922, .928), 'steel', b=.002); box((6.14, 6.25), (2.512, 2.538), (.922, .936), 'walnut', b=.004) if False else None
+        for px in (6.25, 7.15): pleatlamp(px, 3.05, 1.56, .055, .185, .20, 2.201, group='kok')
+    rug(5.42, 7.42, 3.82, 4.44, 'rug_natural', 0)
     # the sideboard below the east windows
-    with at(8.36, 2.40, 0, rz=-90):
-        w = 2.05; body(w, .358, .09, .80, s); [front(k * w / 4, (k + 1) * w / 4, .62, .795, s, 'pull') for k in range(4)]; [front(k * w / 4, (k + 1) * w / 4, .095, .62, s, 'knob', side=1 if k % 2 == 0 else -1) for k in range(4)]; box((-.015, w + .015), (-.035, .358), (.80, .832), 'oak', b=.004)
+    with at(8.36, 3.95, 0, rz=-90):
+        w = 3.60; body(w, .358, .09, .80, s); [front(k * w / 8, (k + 1) * w / 8, .62, .795, s, 'pull') for k in range(8)]; [front(k * w / 8, (k + 1) * w / 8, .095, .62, s, 'knob', side=1 if k % 2 == 0 else -1) for k in range(8)]; box((-.015, w + .015), (-.035, .358), (.80, .832), 'oak', b=.004)
     tablelamp(8.55, .55, .832, 1.25, 'ceramicg', 'kok'); [bookstack(8.55, .95, .832, 3, 80)]; vase('ceramic', 8.55, 1.30, .832, .075, .22, .5); bouquet(8.55, 1.30, 1.03, ('petalw', 'petalp', 'leafb'), .15, .22, 46); bowl('ceramico', 8.55, 2.08, .832, .10, .055)
     with at(8.73, 1.56, 0, rz=-90):    # peg rail with towel, board and copper pan
         xs = pegrail(.10, 1.05, 1.36, s, 5); towel(xs[0], 1.36, .30, .42, 'linen'); 
@@ -300,8 +303,8 @@ def kitchen():
     with at(8.700, 3.80, 0, rz=-90): rod(.0, 1.10, 1.45, 0); curtain(.04, 1.06, .90, 1.45, 'curtain', 11, .016)
     # reading corner and entrance zone
     rattan(3.62, .84, -8, cush='linen', pil='check_green'); rattan(4.62, .86, 10, cush='linen', pil='linenochre'); cyl('oak', 4.12, 1.72, .47, .50, .25, seg=32); legs3(4.12, 1.72, .47); bookstack(4.05, 1.70, .50, 2, 20); cup('ceramicg', 4.22, 1.78, .50); rug(3.25, 5.05, .50, 2.05, 'rug_green', 0)
-    with at(0, 5.33, 0): xs = pegrail(3.06, 3.93, 1.66, s, 6); [coat(xs[k], 1.645, m, L, .36) for k, m, L in ((0, 'linengreen', .95), (2, 'linenochre', .82), (4, 'linengrey', 1.0))]; box((3.04, 3.94), (-.22, 0), (1.80, 1.825), s, b=.005); [prism([(-.0, 1.80), (-.17, 1.80), (-.0, 1.66)], 'x', a, a + .02, s) for a in (3.08, 3.88)]; basket(3.25, -.11, 1.825, .10, .13); rbox((3.45, 3.72), (-.19, -.04), (1.826, 1.93), 'linensage', r=.05, n=4)
-    bench(3.06, 3.92, 5.00, 5.30, .43); [shoe(3.20 + k * .11, 5.14, 0, m) for k, m in enumerate(('book1', 'book1', 'leafd', 'leafd', 'walnut', 'walnut'))]; pall(5.18, 5.14, 90, 'red'); rug(4.10, 4.95, 4.35, 5.18, 'rug_natural', 0, 'x', False)
+    pall(5.20, 5.10, 90, 'red'); basket(3.30, 3.40, 0, .19, .30); basket(3.34, 3.86, 0, .15, .20, lid=None)
+    with at(3.50, 5.33, 0): picture(0, 1.52, .42, .54, 'oak', 1)
     # bath and bedroom in the existing house (kept as today, lightly furnished)
     bed(1.02, 1.22, 0, 1.40, 2.00, 'white', 'linensage', pil=('linen', 'linenw'), drop=.22, head=.95); nightstand(2.32, .53, 180, 0, 'white') if False else None
     with at(1.95, .20, 0, rz=0): box((0, .42), (0, .34), (0, .50), 'white', b=.006); tablelamp(.21, .16, .50, 1.0, 'ceramic', 'kok')
@@ -309,6 +312,39 @@ def kitchen():
     wc(.95, 5.20, 180, 0); basin(1.75, 5.31, 180, 0, .60, 'white'); box((.17, 1.05), (3.44, 4.30), (0, .03), 'porcelain', b=.01); box((1.05, 1.06), (3.44, 4.30), (.03, 2.0), 'glass', b=0); tube('steel', [(.22, 3.60, 1.0), (.22, 3.60, 2.05), (.45, 3.80, 2.10)], .010); cyl('steel', .45, 3.80, 2.07, 2.09, .10, seg=20)
     for u0, u1, za, zb in cells(.17, 2.88, 0, 1.2, []): box((u0, u1), (5.318, 5.33), (za, zb), 'zellige', b=0, world=True)
     box((.17, 2.88), (3.44, 3.452), (0, 2.1), 'zellige', b=0, world=True); box((.17, .182), (3.45, 5.32), (0, 2.1), 'zellige', b=0, world=True); box((.17, 2.88), (3.44, 5.33), (.0, .004), 'mosaic', b=0, world=True)
+def forhall():
+    O = 'ochreint'
+    wardrobe(3.70, 5.565, 90, 0, 1.87, 2.11, .60, O, 4)                     # full west wall
+    # bench under the window, shoe shelf below, long cushion
+    x0, x1, y0, y1 = 5.52, 5.886, 5.60, 7.42
+    box((x0, x1), (y0, y1), (.43, .465), 'oak', b=.006, grain='y'); box((x0 + .03, x1), (y0 + .04, y1 - .04), (.13, .15), 'oak', b=.003, grain='y')
+    for y in (y0 + .02, (y0 + y1) / 2 - .015, y1 - .05): box((x0 + .02, x1), (y, y + .03), (0, .43), 'oak', b=.004, grain='z')
+    rbox((x0 + .01, x1 - .02), (y0 + .06, y1 - .06), (.465, .520), 'linengreen', r=.022, n=3, puff=.006, grain='y'); pillow(5.76, 5.90, .53, .40, .36, 'check_red', -66, 90)
+    for k, m in enumerate(('walnut', 'walnut', 'leafd', 'leafd')):
+        with at(5.70, 5.78 + k * .12, .15, rz=90): shoe(0, 0, 0, m)
+    for k, m in enumerate(('book1', 'book1', 'blackm', 'blackm')):
+        with at(5.69, 6.66 + k * .12, 0, rz=90): shoe(0, 0, 0, m)
+    basket(5.70, 7.14, .15, .13, .19)
+    # coats on the old house wall, hat shelf above; mirror and pegs beside the outer door
+    with at(0, 5.52, 0, rz=180):
+        xs = pegrail(-5.88, -5.13, 1.62, O, 5); [coat(xs[k], 1.605, m, L, .34) for k, m, L in ((0, 'linengreen', .92), (2, 'linenred', .80), (4, 'linengrey', .98))]
+        box((-5.89, -5.12), (-.23, 0), (1.80, 1.825), O, b=.005); [prism([(0, 1.80), (-.18, 1.80), (0, 1.66)], 'x', a, a + .02, O) for a in (-5.84, -5.19)]; basket(-5.70, -.12, 1.825, .11, .14); rbox((-5.50, -5.22), (-.20, -.04), (1.826, 1.93), 'linensage', r=.05, n=4)
+    with at(0, 7.48, 0):
+        with at(5.47, -.012, 1.62, rx=90): lathe('oak', [(.205, 0), (.240, 0), (.240, .022), (.212, .022), (.205, .004)], seg=48)
+        prism([(5.47 + .213 * math.cos(math.radians(q)), 1.62 + .213 * math.sin(math.radians(q))) for q in range(0, 360, 6)], 'y', -.022, -.013, 'mirror')
+    cyl('brass', 4.52, 6.55, 2.262, 2.30, .055, seg=24); ball('paper', 4.52, 6.55, 2.165, .115, .95, 32, 17); ball('glow', 4.52, 6.55, 2.165, .03, 1, 10, 6); LAMPS.append((4.52, 6.55, 2.165, .115, 'forhall'))
+    rug(4.02, 5.02, 6.35, 7.02, 'rug_red', 0, 'x'); box((4.10, 4.90), (7.10, 7.44), (0, .012), 'wicker', b=.003)
+def loft():
+    from house import LH
+    P = 'trimw'
+    bed(1.36, 2.75, 90, 1.20, 2.00, 'white', 'linensage', pil=('linen', 'linenw'), drop=.16, head=.62, z=LH)
+    # cupboards along the low south side
+    with at(8.71, 1.16, LH, rz=180):
+        w = 8.52; n = 14; body(w, .30, .07, .76, P); [front(k * w / n, (k + 1) * w / n, .075, .755, P, 'knob', side=1 if k % 2 == 0 else -1, st=.055) for k in range(n)]; box((0, w), (-.03, .30), (.76, .785), 'pine', b=.004, grain='x')
+    # reading place at the east window
+    rug(5.7, 7.9, 1.95, 3.45, 'rug_green', LH); [rbox((x - .30, x + .30), (y - .30, y + .30), (LH + .01, LH + .20), m, r=.07, n=4, puff=.02) for x, y, m in ((7.55, 3.10, 'linenochre'), (7.45, 2.30, 'linen'))]
+    shelfunit(5.4, 4.02, 0, LH, 2.7, .52, .26, P, 5, 1, base=.06)
+    tablelamp(7.86, 4.14, LH + .567, 1.0, 'ceramicg', 'loft'); tablelamp(.46, 3.62, LH + .50, .85, 'ceramic', 'loft'); box((.24, .66), (3.44, 3.82), (LH, LH + .50), 'white', b=.006)
 def legs3(x, y, h, m='oak', z=0):
     for a in (90, 210, 330): q = math.radians(a); tube(m, [(x + .12 * math.cos(q), y + .12 * math.sin(q), z + h), (x + .22 * math.cos(q), y + .22 * math.sin(q), z)], [.016, .011], 8)
 def bench(x0, x1, y0, y1, h, m='oak', z=0):
@@ -463,7 +499,8 @@ def shower():
     rug(7.55, 8.35, -11.05 + .02, -10.62, 'rug_natural', Z, 'x', False) if False else rug(7.45, 8.12, -11.45, -10.95, 'rug_natural', Z, 'x', False)
     with at(0, y1 - .012, Z, rz=0): sconce(8.62, 2.05, group='dusch')
 def build():
-    with layer('F_old'): kitchen()
+    with layer('F_old'): kitchen(); forhall(); loft()
+    fro('wintergarden')
     with layer('F_win'): wintergarden()
     with layer('F_new'): living(); hall()
     with layer('F_up'): upstairs()
