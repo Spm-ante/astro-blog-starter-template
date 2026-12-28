@@ -1,0 +1,4 @@
+import { createRequire } from 'module'; const require=createRequire(import.meta.url); const { chromium }=require('playwright');
+const [,, fil, ut, w='1400', tema='', s='1']=process.argv; const b=await chromium.launch(); const p=await b.newPage({viewport:{width:+w,height:900},deviceScaleFactor:+s,colorScheme:tema==='dark'?'dark':'light'});
+const fel=[]; p.on('pageerror',e=>fel.push(e.message)); await p.goto('file://'+fil); await p.waitForTimeout(900);
+console.log(JSON.stringify(await p.evaluate(()=>({h:document.documentElement.scrollHeight,over:document.documentElement.scrollWidth-innerWidth,bred:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.scroll')).slice(0,5).map(e=>e.tagName+'.'+e.className)}))),fel); await p.screenshot({path:ut,fullPage:true}); await b.close();
