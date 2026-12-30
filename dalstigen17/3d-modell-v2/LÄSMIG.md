@@ -8,12 +8,13 @@ Hela huset, möblerna och tomten byggs av kod. Alla bilder, 3D-vyn, solstudien o
 | `lib.py` | byggstenar för geometri |
 | `house.py` | husen: väggar, tak, fönster, trappa, vinterträdgård |
 | `furn.py` | kök, möbler, lampor, växter |
-| `site_.py` | tomt, gård, träd |
+| `site_.py` | tomt, gård, träd och stödmurar. `mark_so.npz` är markens höjder sydost om nya huset |
 | `mats.py` | färger och material |
 | `scene.py`, `r.py` | Blender-scen och stillbilder: `r.py B H SAMPLES prefix vyer` |
 | `sun.py` | solstudie för Resarö och mängder ur modellen |
 | `prep.py`, `bake.py` | räknar ljuset i varje rum för fem tider på dygnet samt lampor |
 | `lmfix.py S0,S1,…` | jämnar ut ljuset över hela väggar efter `bake.py` |
+| `marklag.py` | ger markpunkter som ligger dolda under sten eller mur samma ljus som marken bredvid. Körs efter `lmfix.py` |
 | `kvist.py`, `sky.py` | kvistar till träden och himlen i webbvyn |
 | `nav.py`, `navcheck.py` | var man kan gå, trappan och snittade väggar i planvyn |
 | `export.py`, `web/build.mjs` | packar modellen för webbsidan |
