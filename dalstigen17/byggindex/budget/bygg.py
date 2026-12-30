@@ -16,6 +16,7 @@ META={**{k:dict(del_=v['del'],prio=v['prio'],kx=v['kx'],varfor=v['varfor'],nt=v[
  'C23':dict(del_='nya',prio='val',kx=3,varfor='Hål i taket och plåt mot tegel.',nt='Rummen har redan fönster, men i sovrum 2 når bara 30 procent av golvet kravnivån för dagsljus. Med takfönster blir det 96 procent.'),
  'F18':dict(del_='lilla',prio='val',kx=3,varfor='Bärande yttervägg med okänd uppbyggnad.',nt='Ger bara lite mer dagsljus i siffror, från 46 till 48 procent av köket. Vinsten är ljuset över diskbänken.'),
  'I4':dict(del_='gem',prio='grund',kx=1,varfor='',nt='Fast frakt ingår ofta om en entreprenör köper allt material.')}
+META['B4']['varfor']='Slänten är upp till två meter högre än marken vid huset i sydost.'
 DEL=dict(nya='Nya huset',vinter='Vinterträdgården',forhall='Förhallen',lilla='Lilla huset',gem='Gemensamt'); PRIO=dict(grund='Nödvändigt',val='Kan väljas bort',senare='Kan vänta')
 TYP=dict(M='Material',A='Arbete',K='Maskin',E='Köpt tjänst',T='Avgift'); SAK=dict(T='Taxa',L='Läst pris',S='Sökresultat',B='Egen bedömning'); QS=dict(M='Mätt',R='Räknad',K='Karta',A='Antagen')
 INK='1F2A24'; F0='Arial'

@@ -147,12 +147,14 @@ def loft(v,det=True):
 def vinter(v,det=True):
     for x0,x1 in ((3.63,3.74),(8.66,8.77)): v.rect(x0,x1,-5.5,0,w=.13,c=GRA,lay='LINJE')
     for xg in (3.7,8.7):
-        for y in h.VYS: v.rect(xg-.045,xg+.045,y-.033,y+.033,w=.35,fill=NYF,lay='VAGG_NY')
+        for y in h.VYS: v.rect(xg-h.VB,xg+h.VB,y-h.VB,y+h.VB,w=.35,fill=NYF,lay='VAGG_NY')
+        for y0,y1 in ((-.045,0),(-5.5,-5.455)): v.rect(xg-.045,xg+.045,y0,y1,w=.18,fill=VIT,lay='VAGG_NY')
         for i in range(5):
-            y1,y0=h.VYS[i]-.033,h.VYS[i+1]+.033
+            y1,y0=h.VYS[i]-h.VB,h.VYS[i+1]+h.VB
             if xg<5 and i==2: continue
             for d in (-.012,.012): v.line((xg+d,y0),(xg+d,y1),w=.18,lay='FONSTER')
-    ya,yb=h.VYS[3]+.033,h.VYS[2]-.033; m=(ya+yb)/2; dorr(v,(3.665,ya),(3.665,m),(-1,0)); dorr(v,(3.665,yb),(3.665,m),(-1,0)); [v.line((x,ya),(x,yb),w=.13,lay='DORR') for x in (3.655,3.745)]
+    for x in h.VSX[1:3]: v.rect(x-h.VB,x+h.VB,h.VYS[0]-h.VB,h.VYS[0]+h.VB,w=.35,fill=NYF,lay='VAGG_NY')
+    ya,yb=h.VYS[3]+h.VB,h.VYS[2]-h.VB; m=(ya+yb)/2; dorr(v,(3.665,ya),(3.665,m),(-1,0)); dorr(v,(3.665,yb),(3.665,m),(-1,0)); [v.line((x,ya),(x,yb),w=.13,lay='DORR') for x in (3.655,3.745)]
     if det:
         for x in h.VXS: [v.line((x+d,-5.5),(x+d,0),w=.09,c=GRA,dash='streck',lay='BALK') for d in (-.039,.039)]
         v.line((3.65,-2.75),(8.75,-2.75),w=.13,c=GRA,dash='punkt',lay='BALK')

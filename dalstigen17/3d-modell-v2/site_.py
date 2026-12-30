@@ -3,9 +3,40 @@ from lib import *
 from furn import leafcards, rdir, noise, pinnstol, pelargon, herb, smalltree, pot, bench, LAMPS, ball, bouquet, basket, cup
 G0 = -0.45
 def sm(v, a, b): f = np.clip((v - a) / (b - a), 0, 1); return f * f * (3 - 2 * f)
+_M = np.load(__file__.rsplit('/', 1)[0] + '/mark_so.npz'); MUR = (10.7, -13.6); PASS, TERR = -.30, .70   # real ground south and east of the new house, height data smoothed; retaining wall in two steps
+def real(x, y):
+    X, Y, Z = _M['X'], _M['Y'], _M['Z']; i, j = np.clip((np.clip(x, -9, 19) - X[0]) / .25, 0, len(X) - 1.001), np.clip((np.clip(y, -23, 17) - Y[0]) / .25, 0, len(Y) - 1.001); a, b = np.floor(i).astype(int), np.floor(j).astype(int); u, v = i - a, j - b
+    return Z[a, b] * (1 - u) * (1 - v) + Z[a + 1, b] * u * (1 - v) + Z[a, b + 1] * (1 - u) * v + Z[a + 1, b + 1] * u * v
+def dmur(x, y): return np.maximum(x - MUR[0], MUR[1] - y)   # distance outside the lower wall line
+def mark(x, y):
+    d = dmur(x, y); st = lambda t: np.clip((d - t - .03) / .24, 0, 1); e = sm(x, 4.4, 5.2) * sm(-y, 10.4, 11.2); v = sm(x, -.6, .6); f = np.maximum
+    low = PASS + (TERR - PASS) * v * st(0) + (1 - v) * .5 * f(d + .9, 0); return np.minimum(real(x, y), np.where(d < .03, PASS + (1 - v) * .5 * f(d + .9, 0), low + e * (st(1.0) + 1.2 * f(d - 1.3, 0)) + (1 - e) * .65 * f(d - .3, 0)))
+def sten(r, x, y, z, HI):
+    """Field stone that fills its place in the wall: rounded block with uneven faces."""
+    n, m = (17, 9) if HI else (13, 7); u, v = np.meshgrid(np.linspace(0, 2 * np.pi, n), np.linspace(-np.pi / 2, np.pi / 2, m), indexing='ij'); p = lambda a, e: np.sign(a) * np.abs(a) ** e; e = r.uniform(.30, .55)
+    d = np.stack([p(np.cos(v), e) * p(np.cos(u), e), p(np.cos(v), e) * p(np.sin(u), e), p(np.sin(v), e)], -1); o = r.uniform(0, 40, 2); k = 1.03 + .13 * noise(d[..., 0] * 1.7 + o[0], d[..., 1] * 1.7 + d[..., 2] * 1.3 + o[1]); k[-1] = k[0]
+    c = np.array([sum(x), sum(y), sum(z)]) / 2; hs = np.array([x[1] - x[0], y[1] - y[0], z[1] - z[0]]) / 2; P = c + d * k[..., None] * hs; du, dv = np.gradient(P, axis=0), np.gradient(P, axis=1); du[0] = du[-1] = (P[1] - P[-2]) / 2; N = np.cross(du, dv); L = np.linalg.norm(N, axis=-1, keepdims=True); N = np.where(L > 1e-7, N / np.maximum(L, 1e-9), np.sign(d) * [0, 0, 1])
+    I = np.arange(n * m).reshape(n, m); f = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); q = u / 6.28 * 2 * (hs[0] + hs[1]) + r.uniform(0, 9); emit('granite', P.reshape(-1, 3), N.reshape(-1, 3), np.stack([q, P[..., 2] + d[..., 1] * .1 + o[0]], -1).reshape(-1, 2), f)
+def stodmur(HI):
+    """Dry stone wall in two steps of at most one metre, a planted ledge between them."""
+    r = np.random.default_rng(61); X0, Y0 = MUR; n = 0
+    for t, zb, (xs, ye) in ((0.0, PASS, (.45, -6.9)), (1.0, TERR, (4.9, -10.9))):
+        for leg, a, b in (('x', xs, X0 + t + .35), ('y', Y0 - t, ye)):
+            L = abs(b - a); sg = 1 if b > a else -1; top = lambda u: float(mark(u, Y0 - t - .31) if leg == 'x' else mark(X0 + t + .31, u)) + .03; z = zb - .14; c = 0
+            while z < zb + 1.0:
+                h = min(r.uniform(.17, .29), zb + 1.03 - z); h = zb + 1.03 - z if zb + 1.03 - z - h < .11 else h; u = -.25 * (c % 2) * r.uniform(.4, 1)
+                while u < L - .02:
+                    w = r.uniform(.22, .70) * (1.2 if c == 0 else 1); p, q = max(u, 0), min(u + w, L); u += w
+                    if q - p < .08: continue
+                    m = a + sg * (p + q) / 2; tp = top(m)
+                    if tp - z < .10: continue
+                    zt = min(z + h, tp) if tp - z - h < .10 else z + h; o = r.uniform(-.018, .012); lo, hi = sorted((a + sg * (p + .004), a + sg * (q - .004))); b_ = (z, zt - .005); k = .35 + r.uniform(-.04, .02); n += 1
+                    sten(r, *(((lo, hi), (Y0 - t - k, Y0 - t + o)) if leg == 'x' else ((X0 + t - o, X0 + t + k), (lo, hi))), b_, HI)
+                z += h; c += 1
+    return n
 def H(x, y):
     x, y = np.asarray(x, float), np.asarray(y, float); bump = lambda cx, cy, r: sm(1 - np.hypot(x - cx, y - cy) / r, 0, 1); hill = 3.0 * bump(19, -1, 7.5) + 2.2 * bump(17, -13, 6.5) + 2.4 * bump(18, 10, 6.5) + 1.5 * bump(-14, 16, 7)
-    h = G0 - 3.0 * sm(y, 7, 22) + 1.6 * sm(-y, 13, 40) - 0.8 * sm(-x, 4, 30) + hill + .10 * noise(x * .35 + 9, y * .35 + 4) * sm(np.hypot(x - 4.5, y + 3), 9, 14); pad = ((x > .9) & (x < 9.3) & (y > -12.2) & (y < -.1)) | ((x > .1) & (x < 8.8) & (y > .1) & (y < 5.4)); return np.where(pad, np.minimum(h, -.75), h), hill
+    h = G0 - 3.0 * sm(y, 7, 22) + 1.6 * sm(-y, 13, 40) - 0.8 * sm(-x, 4, 30) + hill + .10 * noise(x * .35 + 9, y * .35 + 4) * sm(np.hypot(x - 4.5, y + 3), 9, 14); w = sm(-y, 6, 8.5) * sm(x, -11, -2) * (1 - sm(-y, 27, 55)) * (1 - sm(x, 17, 32)); w = np.maximum(w, 0); h = h * (1 - w) + mark(x, y) * w; pad = ((x > .9) & (x < 9.3) & (y > -12.2) & (y < -.1)) | ((x > .1) & (x < 8.8) & (y > .1) & (y < 5.4)); return np.where(pad, np.minimum(h, -.75), h), hill
 def gz(x, y): return float(H(x, y)[0])
 def field(m, X, Y, Z, tile=1.0, keep=None):
     P = np.stack([X, Y, Z], -1); a, b = X.shape; du, dv = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(du, dv); N /= np.linalg.norm(N, axis=-1, keepdims=True); I = np.arange(a * b).reshape(a, b); q = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4)
@@ -67,11 +98,11 @@ def espalje(x0, x1, y, z, HI):
 def build(HI=True):
     fro('site')
     with layer('SITE'):
-        g = np.unique(np.concatenate([np.linspace(-170, -20, 18), np.linspace(-20, -12, 9), np.linspace(-12, 20, 81 if HI else 65), np.linspace(20, 32, 13), np.linspace(32, 170, 14)])); gy = np.unique(np.concatenate([np.linspace(-170, -26, 16), np.linspace(-26, -14, 13), np.linspace(-14, 14, 71 if HI else 57), np.linspace(14, 26, 13), np.linspace(26, 170, 16)])); X, Y = np.meshgrid(g, gy, indexing='ij'); Z, HL = H(X, Y); inn = (X > -2.2) & (X < 3.5) & (Y > -5.5) & (Y < -.3); Z = np.where(inn, np.minimum(Z, -.62), Z); ff = np.maximum(np.hypot((X - 3) / 1.12, Y + 2.5) + 3.2 * noise(X * .22, Y * .22) - 17.5, 0) * ((X > -9) | (Y > 12) | (Y < -14) | (X < -46)); field('grass', X, Y, Z, keep=ff <= .6); field('forest', X, Y, Z + .012 - .05 * (ff <= 0), keep=ff > 0)
+        g = np.unique(np.concatenate([np.linspace(-170, -20, 18), np.linspace(-20, -12, 9), np.linspace(-12, 20, 81 if HI else 65), np.linspace(20, 32, 13), np.linspace(32, 170, 14), [10.73, 10.98, 11.73, 11.98]])); gy = np.unique(np.concatenate([np.linspace(-170, -26, 16), np.linspace(-26, -14, 13), np.linspace(-14, 14, 71 if HI else 57), np.linspace(14, 26, 13), np.linspace(26, 170, 16), [-13.63, -13.88, -14.63, -14.88]])); X, Y = np.meshgrid(g, gy, indexing='ij'); Z, HL = H(X, Y); inn = (X > -2.2) & (X < 3.5) & (Y > -5.5) & (Y < -.3); Z = np.where(inn, np.minimum(Z, -.62), Z); ff = np.maximum(np.hypot((X - 3) / 1.12, Y + 2.5) + 3.2 * noise(X * .22, Y * .22) - 17.5, 0) * ((X > -9) | (Y > 12) | (Y < -14) | (X < -46)); field('grass', X, Y, Z, keep=ff <= .6); field('forest', X, Y, Z + .012 - .05 * (ff <= 0), keep=ff > 0)
         d = .30 if HI else .5
         for cx, cy, rr in ((19, -1, 8.2), (17, -13, 7), (18, 10, 7), (-14, 16, 6.5)):
             xs, ys = np.arange(cx - rr, cx + rr, d), np.arange(cy - rr, cy + rr, d); X, Y = np.meshgrid(xs, ys, indexing='ij'); Z, HL = H(X, Y); n = noise(X * .55, Y * .7) * .9 + noise(X * 1.7 + 5, Y * 1.3) * .32 + noise(X * 4.3, Y * 3.1) * .10; q = Z + (HL - .95) * .55 + n * np.clip(HL, .2, 1.4) * .8; q = np.floor(q * 2.2 + .35 * noise(X * .8, Y * .8)) / 2.2 * .25 + q * .75; field('granite', X, Y, q, keep=q > Z - .12)
-        for k, (x, y, s) in enumerate(((10.9, -3.6, .55), (11.6, -2.7, .85), (11.0, -1.0, .38), (12.4, -6.2, .9), (11.9, 4.6, .6), (-6.8, 8.9, .8), (-7.7, 8.0, .45), (10.6, -10.4, .5), (11.3, -9.2, .8), (-8.6, -13, .7), (9.9, 7.2, .4))): rocks(x, y, s, k + 3)
+        for k, (x, y, s) in enumerate(((10.9, -3.6, .55), (11.6, -2.7, .85), (11.0, -1.0, .38), (12.4, -6.2, .9), (11.9, 4.6, .6), (-6.8, 8.9, .8), (-7.7, 8.0, .45), (13.4, -10.8, .5), (13.0, -9.2, .8), (-8.6, -13, .7), (9.9, 7.2, .4))): rocks(x, y, s, k + 3)
         # courtyard: flagstones, granite edge, steps
         T = -.15; box((-1.6, 3.62), (-5.46, -.62), (-.45, T), 'paving', b=.006, world=True, grain='x')
         for k in range(14): y0 = -5.46 + k * .3457; box((-1.78, -1.6), (y0 + .004, y0 + .342), (-.5, T + .012 + rng.normal() * .003), 'granite', b=.012)
@@ -99,9 +130,13 @@ def build(HI=True):
         pelargon(3.60, 8.62, gz(3.60, 8.62), .14, .24, 1.9, 'petalr', 44); pelargon(5.40, 8.62, gz(5.40, 8.62), .14, .24, 1.9, 'petalr', 44)
         stones([(4.40, 9.98), (4.12, 10.56), (3.74, 11.08), (3.28, 11.56), (2.78, 12.0), (2.2, 12.5), (1.55, 12.95)]); stones([(-2.55, -3.05), (-3.25, -3.0), (-3.95, -2.85), (-4.65, -2.6), (-5.3, -2.25), (-5.95, -1.8)], .36)
         fro('site2_' + str(int(HI)))
-        for x0, x1, yb in ((1.2, 6.8, -12.62),): [bush(x0 + (x1 - x0) * k / 6, yb + .03 * (k % 2), .42, .55, ('leaf', 'leafb')[k % 2], 420, .07, .038, ('petalw', 'petalp', None)[k % 3], 8, .05) for k in range(7)]
-        for k in range(5): bush(9.95 + .1 * (k % 2), -11.5 + 1.25 * k, .5, .7, ('leafd', 'leafb')[k % 2], 420, .09, .036, None, 0)
+        for x0, x1, yb in ((2.4, 9.6, -14.24),): [bush(x0 + (x1 - x0) * k / 6, yb + .03 * (k % 2), .42, .55, ('leaf', 'leafb')[k % 2], 420, .07, .038, ('petalw', 'petalp', None)[k % 3], 8, .05) for k in range(7)]
+        for k in range(5): bush(12.5 + .1 * (k % 2), -12.6 + 1.25 * k, .5, .7, ('leafd', 'leafb')[k % 2], 420, .09, .036, None, 0)
         for k in range(8): bush(10.4 + 1.1 * math.cos(k * 2.1), -4.6 + .62 * k, .30, .42, ('leafb', 'leaf')[k % 2], 180, .13, .030, None, 0)   # ferns by the rocks
+        st = rng.bit_generator.state; rng.bit_generator.state = np.random.PCG64(77).state; stodmur(HI)
+        for x0, x1, y0, y1 in ((2.8, 9.6, -14.48, -14.02), (11.12, 11.55, -13.2, -11.4)): spikes(x0, x1, y0, y1, 22, .40, ('petalv',), TERR, 'leaf', .8)
+        for x, y, R, h, f in ((10.3, -14.25, .34, .46, 'petalw'), (11.1, -14.2, .36, .40, None), (11.33, -10.7, .30, .36, 'petalp')): bush(x, y, R, h, 'leaf', 380, .06, .036, f, 9, .05)
+        rng.bit_generator.state = st
         # exterior lamps at the doors
         for x, y, sg in ((5.36, 7.735, 1), (3.62 - .0, -5.47, 1)): tube('iron', [(x, y, 1.78), (x, y + .10 * sg, 1.80), (x, y + .12 * sg, 1.74)], .008, 6); box((x - .055, x + .055), (y + .065, y + .175), (1.50, 1.70), 'glass', b=0); box((x - .065, x + .065), (y + .055, y + .185), (1.70, 1.73), 'iron'); box((x - .06, x + .06), (y + .06, y + .18), (1.485, 1.50), 'iron'); [box((x + a - .005, x + a + .005), (y + .12 + b - .005, y + .12 + b + .005), (1.5, 1.7), 'iron', b=0) for a in (-.055, .055) for b in (-.055, .055)]; ball('glow', x, y + .12, 1.58, .022, 1.4, 8, 6); LAMPS.append((x, y + .12, 1.58, .03, 'ute'))
     def under():

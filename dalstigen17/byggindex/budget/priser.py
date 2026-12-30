@@ -21,6 +21,9 @@ KALLA = {
  'ypanel': ('Hornbach, ytterpanel 22×145 grundmålad', HB+'ytterpanel-grundmalad-22x145x4200-mm/8343222/'),
  'takf': ('Bygghemma, takfönster Velux Integra med solcell', BH+'hus-och-bygg/fonster/takfonster/pivahangt-takfonster/takfonster-velux-integra-pivahangt-paket-solo-2/p-897304'),
  'snor': ('Byggahus, köpa snörasskydd', 'https://byggahus.se/renovera/kopa-snorasskydd'),
+ 'pelare': ('Hornbach, limträpelare 90×90', HB+'limtrapelare-setra-gl30h-90x90x3000mm/7640224/'),
+ 'geonat': ('Hornbach, geonät Benders', HB+'geonat-benders-svart-1-25x25m/6627783/'),
+ 'band': ('Bygghemma, stålband 25×1,0 mm', BH+'hus-och-bygg/infastning-och-upphangning/markforankring/plintjarn/stalband-fast-sbs-25x10-25-m/p-1588935'),
  'raspont': ('Hornbach, råspont 20×95', HB+'raspont-andspontad-20x95x4200-mm/10384843/'),
  'limtra': ('Hornbach, limträbalk 115×315', HB+'limtrabalk-gl30c-115x315x4000mm/10186260/'),
  'iso': ('Hornbach, isolering 195 mm', HB+'isolering-uni-skiva-35-isover-glasull-195-x-560-x-1160-mm-3-25m-cc60/5094845/'),
@@ -107,6 +110,9 @@ p('tipp','Mottagningsavgift för jord','ton',60,130,260,'B',None,'Inget pris hit
 p('makadam','Makadam, levererad','ton',330,420,520,'S','grus','214–238 kr per ton vid täkten. Moms och ca 120 kr per ton i frakt har lagts till.')
 p('duk','Geotextil','m²',9,15,25,'B',None,'Vanligt butiksläge, inte kontrollerat.')
 p('eps100','Cellplast 100 mm, S100','m²',40,60,75,'S',None,'Hornbach: 388–1 037 kr per paket om 17,28 m² beroende på kvalitet.')
+p('s200','Tillägg för hårdare cellplast, S200, 100 mm','m²',20,40,60,'B',None,'Skillnaden mot S100. Inget pris hittat.')
+p('natg','Geonät','m²',30,83,110,'S','geonat','2 599 kr för en rulle om 1,25×25 m.')
+p('plint','Plint: form, betong och armering','st',500,900,1600,'B',None,'Vanligt butiksläge, inte kontrollerat.')
 p('kantel','Kantelement 400 mm','m',324,416,499,'S','kant','300 mm kostar 324 kr, 400 mm 416 kr och 500 mm 499 kr per meter.')
 p('armnat','Armeringsnät 6150','m²',56,69.5,80,'S','nat','799 kr per nät om 11,5 m².')
 p('armjarn','Armeringsjärn och byglar','kg',16,22,30,'B',None,'Inget aktuellt pris hittat.')
@@ -139,6 +145,18 @@ p('lim165','Limträ 165×495','m',1150,1400,1900,'B','limtra','Inget butikspris 
 p('lim115h','Limträ 115×360','m',640,700,830,'B','limtra','Uppräknat efter höjd från 614 kr för 115×315.')
 p('lim78','Limträ 78×180','m',210,260,340,'B','limtra','Inget butikspris hittat. Uppräknat efter volym, med tillägg för liten dimension.')
 p('st115','Limträstolpe 115×115','m',200,240,300,'B','limtra','Inget butikspris hittat. Uppräknat efter volym från 115×315.')
+p('st90','Limträstolpe 90×90','m',131,138,180,'S','pelare','138,33 kr per meter, 131,33 kr vid tio stycken.')
+p('st9165','Limträstolpe 90×165','m',225,252,320,'B','limtra','Inget butikspris hittat. Uppräknat efter volym från 115×315.')
+p('st1165','Limträstolpe 115×165','m',285,322,400,'B','limtra','Uppräknat efter volym från 115×315.')
+p('st165','Limträstolpe 165×165','m',410,461,580,'B','limtra','Uppräknat efter volym från 115×315.')
+p('lim18','Limträ 115×180','m',310,351,430,'B','limtra','Uppräknat efter volym från 115×315.')
+p('lim16','Limträ 165×225','m',560,629,780,'B','limtra','Uppräknat efter volym från 115×315.')
+p('band','Stålband till vindkryss','m',15,25,45,'B','band','Bygghemma: 371 kr för 25 m i den tunnare dimensionen 25×1. Husets band blir bredare.')
+p('spann','Spännhylsa och fäste till stålband','st',50,80,140,'B',None,'Vanligt butiksläge, inte kontrollerat.')
+p('gspik','Extra spik till skivorna i gavlarna','st',200,300,500,'B',None,'En kartong. Vanligt butiksläge, inte kontrollerat.')
+p('kortl','Kortlingar och lång skruv till snörasskydd','m',15,27,50,'B',None,'Regel 45×95 och två skruvar per konsol.')
+p('drag','Dragstag av stål med spännhylsa, ett kryss','st',450,700,1200,'B',None,'Inget pris hittat. Två stag, fyra fästen och två spännhylsor.')
+p('gbes','Balkskor, stolpskor och plåt till glasstommen','st',1800,2700,4500,'B',None,'Inget pris hittat. Fyra stolpskor, åtta balkbeslag och plåten i den glidande skarven.')
 p('lim66','Limträ 66×80, reglar mellan stolpar','m',95,130,190,'B','limtra','Inget butikspris hittat. Uppräknat efter volym, med tillägg för liten dimension.')
 p('tbsko','Balksko till takbjälke','st',45,75,130,'B',None,'Vanligt butiksläge, inte kontrollerat. Med ankarspik.')
 p('osb','OSB-skiva 11 mm','m²',72,80,95,'S',None,'Hornbach: 239 kr per skiva om 3 m².')
@@ -180,7 +198,7 @@ p('karm','Karm till innerdörr','st',600,799,1300,'S',None,'Bauhaus: ca 799 kr.'
 p('trycke','Trycke i mässing','st',350,750,1800,'B',None,'Vanligt butiksläge, inte kontrollerat.')
 p('skbes','Skjutdörrsbeslag','st',1200,2500,5000,'B',None,'Inget pris hittat.')
 p('halvr','Halvrunt fönster, 3-glas','st',5000,11000,19000,'B','fonster','Inget pris hittat. Specialform, brukar kosta mer än ett rakt fönster.')
-p('takglas','Isolerglas till tak, härdat och laminerat','m²',2600,4300,6800,'B',None,'Inget svenskt pris hittat. Två glasmästare behöver lämna pris.')
+p('takglas','Isolerglas till tak, härdat och laminerat','m²',2600,4300,7500,'B',None,'Inget svenskt pris hittat. Glaset ska klara 4,7 kN snö per m² närmast nya huset, därför är det höga priset höjt. Två glasmästare behöver lämna pris.')
 p('vaggglas','Isolerglas till vägg, härdat','m²',1700,2900,4500,'B','laholm','Inget pris per m² hittat. Ett helt uterum på 15 m² med samma sorts glas kostar 189 995 kr.')
 p('tprofil','Glasningsprofil till tak, lister och tätning','m²',800,1500,2500,'B',None,'Inget pris hittat. Räknat per m² tak.')
 p('vprofil','Glasningslister till väggar','m²',300,600,1000,'B',None,'Inget pris hittat.')

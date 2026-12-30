@@ -5,6 +5,7 @@ WT = 0.17                                                                    # e
 NX0, NX1, NYA, NYB = 0.8, 9.4, -12.3, -5.5; IX0, IX1, IYA, IYB = 1.1, 9.1, -12.0, -5.8; RY = -8.9; FL2 = 2.88; NW = 0.3; HW = 5.00   # HW: top of the new outer walls, 0.3 m lower than sheet 1B for the 6.0 m building height
 XC, LOFT = 7.70, 5.20   # west edge of the stair opening upstairs, underside of the loft and the passage ceiling
 W = 5.5; GM = -W / 2; GZ0 = 2.42; GZR = GZ0 + W / 2 * T15
+VST = (GM + 2.66, GM + 1.605, GM + 0.55, GM - 0.55, GM - 1.605, GM - 2.66); VSX = (3.7, 4.72, 7.78, 8.7)   # winter garden: posts 90 x 90 in the glass gables, 1010 clear in the middle bay; own posts along the old house
 FX0, FX1, FY = 2.9, 6.1, 7.7; FM = 4.5; FZW, FO = 2.56, 1.84; FZR = FZW + 1.6 * T35; FWIN = [(5.95, 7.05, 1.0, 2.0)]   # entrance hall: outer walls, middle, roof over the wall, half width of the roof, ridge
 LH = 2.44; LX0, LX1, LY0, LY1 = 2.98, 3.68, 3.02, 4.34                        # loft floor and the opening for the loft stair
 def ru(y): return 6.925 - abs(y - RY) * T32                                   # underside of the open ceiling
@@ -291,20 +292,23 @@ def forhall():
 
 # ================= winter garden =================
 def winter():
-    g = 'green'
+    g = 'green'; st = rng.bit_generator.state
     with layer('S_win'):
         plan((3.75, 8.65), (-W + 0.05, -0.05), (-0.04, 0), 'terracotta', grain='x'); box((3.72, 8.68), (-W + 0.02, -0.02), (-0.5, -0.04), 'concrete', b=0)
         for xg in (3.63, 8.66): box((xg, xg + 0.11), (-W, 0.0), (-0.7, 0.03), 'granite', b=0.01, world=True)
-        ys = np.linspace(-0.045, -W + 0.045, 6)
+        ys = VST; h_ = 0.045
         for xg, isdoor in ((3.7, True), (8.7, False)):
-            for i, yp in enumerate(ys): zt = GZ0 + (W / 2 - abs(yp - GM)) * T15 - 0.02; box((xg - 0.045, xg + 0.045), (yp - 0.033, yp + 0.033), (0.03, zt), g, b=0.004, grain='z')
+            for i, yp in enumerate(ys): zt = GZR - 0.585 if i in (2, 3) else GZ0 - 0.19 if i == 0 else GZ0 - 0.145 + (W / 2 - abs(yp - GM) - h_) * T15; box((xg - h_, xg + h_), (yp - h_, yp + h_), (0.03, zt), g, b=0.004, grain='z')   # cut under the gable board
+            for a, b in ((-0.045, 0), (-W, -W + 0.045)): box((xg - 0.04, xg + 0.04), (a, b), (0.03, GZ0 - 0.03), g, b=0.003, grain='z')   # 45 mm stud against each house, the one at the old house can slide
+            box((xg - h_, xg + h_), (GM - 0.595, GM + 0.595), (GZR - 0.585, GZR - 0.36), g, b=0.005, grain='y'); zu = lambda y: GZR - 0.17 - abs(y - GM) * T15; prism([(GM - 0.55, GZR - 0.365), (GM + 0.55, GZR - 0.365), (GM + 0.55, zu(GM + 0.55)), (GM, zu(GM)), (GM - 0.55, zu(GM - 0.55))], 'x', xg - 0.03, xg + 0.03, g, grain='y')   # beam 90 x 225 under the end of the ridge beam, solid gable above it
             for i in range(5):
-                y1, y0 = ys[i] - 0.033, ys[i + 1] + 0.033; zt = lambda y: GZ0 + (W / 2 - abs(y - GM)) * T15 - 0.05; dbay = isdoor and i == 2
+                y1, y0 = ys[i] - h_, ys[i + 1] + h_; zt = (lambda y: GZR - 0.58) if i == 2 else lambda y: GZ0 + (W / 2 - abs(y - GM)) * T15 - 0.05; dbay = isdoor and i == 2
                 box((xg - 0.04, xg + 0.04), (y0, y1), (2.12, 2.18), g, b=0.004)
                 if not dbay: box((xg - 0.04, xg + 0.04), (y0, y1), (0.03, 0.10), g, b=0.004); box((xg - 0.012, xg + 0.012), (y0 - 0.01, y1 + 0.01), (0.09, 2.125), 'glass', b=0)
-                pl = [(y0 - 0.01, 2.175), (y1 + 0.01, 2.175), (y1 + 0.01, zt(y1))] + ([(GM, zt(GM))] if y0 < GM < y1 else []) + [(y0 - 0.01, zt(y0))]; prism(pl, 'x', xg - 0.012, xg + 0.012, 'glass')
+                pl = [(y0 - 0.01, 2.175), (y1 + 0.01, 2.175), (y1 + 0.01, zt(y1))] + [(y0 - 0.01, zt(y0))]; prism(pl, 'x', xg - 0.012, xg + 0.012, 'glass')
         # glazed double door to the courtyard, standing open
-        ya, yb = ys[3] + 0.033, ys[2] - 0.033; w = (yb - ya) / 2 - 0.004; box((3.66, 3.74), (ya, yb), (-0.02, 0.018), 'greyalu')
+        for xp in VSX[1:3]: box((xp - h_, xp + h_), (VST[0] - h_, VST[0] + h_), (0.0, GZ0 - 0.19), g, b=0.004, grain='z')   # own posts beside the opening, so that nothing hangs on the old wall
+        ya, yb = ys[3] + h_, ys[2] - h_; w = (yb - ya) / 2 - 0.004; box((3.66, 3.74), (ya, yb), (-0.02, 0.018), 'greyalu')
         for hy, rz in ((ya, 90 + 82), (yb, -90 - 82)):
             with at(3.665, hy, 0.02, rz=rz):
                 for a, b in (((0, 0.075), (0, 2.09)), ((w - 0.075, w), (0, 2.09)), ((0.075, w - 0.075), (0, 0.14)), ((0.075, w - 0.075), (2.015, 2.09))): box(a, (-0.025, 0.025), b, g, b=0.004)
@@ -312,16 +316,22 @@ def winter():
                 for sg in (-1, 1): tube('brass', [(w - 0.038, sg * 0.025, 1.02), (w - 0.038, sg * 0.065, 1.02), (w - 0.14, sg * 0.065, 1.02)], 0.008)
     with layer('R_win'):
         for xr in np.linspace(3.7, 8.7, 6):
-            for s in (-1, 1): ye = GM + s * W / 2; prism([(ye, GZ0 - 0.196), (ye, GZ0 - 0.01), (GM, GZR - 0.01), (GM, GZR - 0.196)], 'x', xr - 0.039, xr + 0.039, g, grain='y')   # glulam 78 x 180, sized for drifted snow
+            for s in (-1, 1): zs = lambda d: GZ0 + d * T15; y_ = lambda d: GM + s * (W / 2 - d); d0 = 0.1475 if s > 0 else 0.09; prism([(y_(d0), zs(d0) - 0.196), (y_(d0), GZ0 - 0.025), (y_(0.205), GZ0 - 0.025), (y_(0.205), zs(0.205) - 0.01), (GM, GZR - 0.01), (GM, GZR - 0.196)], 'x', xr - 0.039, xr + 0.039, g, grain='y')   # glulam 78 x 180, sized for drifted snow, cut below the gutter
         for s in (-1, 1):
-            ye = GM + s * (W / 2 - 0.02); prism([(ye, GZ0), (GM + s * 0.03, GZR), (GM + s * 0.03, GZR + 0.028), (ye, GZ0 + 0.028)], 'x', 3.66, 8.74, 'glassr')
-            for xr in np.linspace(3.7, 8.7, 6): prism([(ye, GZ0 + 0.028), (GM + s * 0.03, GZR + 0.028), (GM + s * 0.03, GZR + 0.045), (ye, GZ0 + 0.045)], 'x', xr - 0.034, xr + 0.034, g, grain='y')
+            ye = GM + s * (W / 2 - 0.19); ze = GZ0 + 0.19 * T15; prism([(ye, ze), (GM + s * 0.03, GZR), (GM + s * 0.03, GZR + 0.028), (ye, ze + 0.028)], 'x', 3.66, 8.74, 'glassr')
+            for xr in np.linspace(3.7, 8.7, 6): prism([(ye, ze + 0.028), (GM + s * 0.03, GZR + 0.028), (GM + s * 0.03, GZR + 0.045), (ye, ze + 0.045)], 'x', xr - 0.034, xr + 0.034, g, grain='y')
         for xg in (3.66, 8.70):
             for s in (-1, 1): ye = GM + s * W / 2; prism([(ye, GZ0 - 0.15), (ye, GZ0 + 0.05), (GM, GZR + 0.05), (GM, GZR - 0.15)], 'x', xg - 0.005, xg + 0.045, g, grain='y')
         box((3.65, 8.75), (GM - 0.0575, GM + 0.0575), (GZR - 0.36, GZR), g, b=0.005); box((3.63, 8.77), (GM - 0.09, GM + 0.09), (GZR + 0.03, GZR + 0.075), g, b=0.01)   # ridge beam 115 x 360, gable to gable, with cap
-        for ya, yb in ((-0.05, 0.0), (-W, -W + 0.05)): box((3.66, 8.74), (ya, yb), (GZ0 - 0.24, GZ0 - 0.10), g, b=0.004)
-        for ya, yb in ((-0.16, -0.0), (-W, -W + 0.16)): box((3.58, 8.82), (ya, yb), (2.295, 2.31), 'zincd'); box((3.58, 8.82), (ya, ya + 0.012), (2.295, 2.43), 'zincd'); box((3.58, 8.82), (yb - 0.012, yb), (2.295, 2.50), 'zincd')
-        for y in (-0.10, -W + 0.10): tube('zinc', [(3.56, y, 2.30), (3.56, y, -0.12)], 0.036, 10); tube('zinc', [(8.86, y, 2.30), (8.86, y, -0.3)], 0.036, 10)
+        box((3.668, 8.732), (VST[0] - 0.0575, VST[0] + 0.0575), (GZ0 - 0.19, GZ0 - 0.01), g, b=0.005, grain='x'); box((3.668, 8.732), (-W, -W + 0.09), (GZ0 - 0.235, GZ0 - 0.01), g, b=0.005, grain='x')   # own beam 115 x 180 along the old house, ledger 90 x 225 on the new one
+        for ya, yb in ((-0.205, -0.03), (-W, -W + 0.205)): box((3.668, 8.732), (ya, yb), (GZ0 - 0.025, GZ0 - 0.004), g, b=0.002, grain='x')
+        for xa, xb in ((3.745, 4.655), (7.745, 8.655)):   # crossed tie rods in the outer bays of the glass roof
+            for s in (-1, 1):
+                za, zb = GZ0 + 0.22 * T15 - 0.09, GZR - 0.09 - 0.07 * T15; ya, yb = GM + s * (W / 2 - 0.22), GM + s * 0.07
+                for k, (p, q) in enumerate(((xa, xb), (xb, xa))): d = 0.008 * (1 - 2 * k); P, Q = np.array([p, ya, za + d]), np.array([q, yb, zb + d]); tube('steel', [P, Q], 0.006, 8); tube('steel', [P + (Q - P) * 0.30, P + (Q - P) * 0.36], 0.011, 8)
+        for ya, yb, l in ((-0.20, 0.0, 0), (-W, -W + 0.20, 1)): z0 = GZ0 - 0.003; box((3.58, 8.82), (ya, yb), (z0, z0 + 0.01), 'zincd', b=0.001); box((3.58, 8.82), (ya, ya + 0.008), (z0, GZ0 + (0.12 if l else 0.05)), 'zincd', b=0.001); box((3.58, 8.82), (yb - 0.008, yb), (z0, GZ0 + (0.05 if l else 0.12)), 'zincd', b=0.001)   # gutters lie on the beams, 200 wide
+        for y in (-0.10, -W + 0.10): tube('zinc', [(3.56, y, 2.42), (3.56, y, -0.12)], 0.036, 10); tube('zinc', [(8.86, y, 2.42), (8.86, y, -0.3)], 0.036, 10)
+    rng.bit_generator.state = st; rng.bit_generator.advance(124)   # keeps the boards and tiles of the new house as they were
 
 # ================= new house =================
 def prof(y0, y1, zb, dz=0.0):

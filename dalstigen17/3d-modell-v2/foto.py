@@ -28,6 +28,10 @@ VY = {
  'duschen': dict(f=21, p=(6.16, -10.62, 4.24), m=(8.9, -11.55), s=-.02, N=5.6, d=2.4, wb=4700, lk=.5, key=0.24),
  'sovrummet-2': dict(f=16, p=(4.05, -8.98, 4.10), m=(2.05, -6.10, 5.12), N=5.6, d=2.6, wb=4700, lk=.3, key=0.26, k='sovrummet'),
  'prov-ute': dict(f=60, p=(-3, 6, 9), m=(4.0, -6.6, 5.2), N=8, d=14, wb=5700, lk=0, sun=.9, key=.17, k='oversikt'),
+ 'prov-so': dict(f=28, p=(14.6, -16.0, 5.2), m=(8.6, -11.6, .9), N=8, d=14, wb=5700, lk=0, sun=.9, key=.17, k='oversikt'),
+ 'prov-mur': dict(f=24, p=(1.6, -12.95, 1.5), m=(9.5, -13.9), s=0, N=8, d=5, wb=5700, lk=0, sun=.9, key=.17, k='oversikt'),
+ 'prov-gavel': dict(f=28, p=(-1.4, -2.75, 1.5), m=(6, -2.75), s=.06, N=8, d=5, wb=5700, lk=.3, sun=.9, key=.17, k='vintertradgarden'),
+ 'prov-hus': dict(f=22, p=(7.9, -5.05, 1.5), m=(4.6, -.1), s=.10, N=8, d=4, wb=5500, lk=.9, sun=.7, key=.18, k='vintertradgarden'),
  'kvallen': dict(f=25, p=(-2.4, -3.95, 1.42), m=(5.8, -1.95), s=.07, N=4, d=5.5, wb=4800, lk=2.8, key=.10),
 }
 os.makedirs(OUT, exist_ok=True); reset()

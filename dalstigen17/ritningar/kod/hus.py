@@ -36,5 +36,7 @@ GA_I=U([B(2.88,.17,2.98,5.33),B(.17,3.34,2.88,3.44)]).difference(U([B(2.87,2.22,
 LUN=(2.33,3.17)
 GA_L=vagg(G_,GI,[op('y',0,WT,LUN),op('y',8.9-WT,8.9,LUN)])
 FO_E=vagg(B(FX0,5.5,FX1,FY),B(FX0+.2,5.5,FX1-.2,FY-.2),[op('x',FY-.2,FY,YDD),op('y',FX1-.2,FX1,YDF)])
-VYS=[-.045-.0-(5.5-.09)*k/5 for k in range(6)]; VXS=[3.7+k for k in range(6)]
+VYS=list(H.VST); VXS=[3.7+k for k in range(6)]; VSX=list(H.VSX); VB=.045      # winter garden: posts in the gables, roof beams, own posts along the old house, half post width
+SPX=(4.8,7.7)           # posts beside the opening SP1
+TRP=[(9.17,9.335,y-.045,y+.045) for y in (-9.6,-7.38,-6.6)]; NST=[(.865,1.03,-8.9575,-8.8425),(9.17,9.335,-8.9825,-8.8175)]   # glulam posts from slab to roof in the stair wall, posts under the ridge beam
 BYA=dict(nya=N_.area,vinter=(VX1-VX0)*5.5,forhall=(FX1-FX0)*(FY-5.5),gamla=G_.area)
