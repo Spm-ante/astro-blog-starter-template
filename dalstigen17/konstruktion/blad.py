@@ -12,9 +12,9 @@ def stamp(a,n):
     a.rect(10,10,400,277,.35); a.line((10,28),(410,28),w=.35)
     for x in (92,232,316,352,381): a.line((x,10),(x,28),w=.18)
     a.text(13,21.4,rit.PROJ[0],3.6,'B'); a.text(13,16.8,rit.PROJ[1],2.6); a.text(13,12.6,'Tillbyggnad och ombyggnad av enbostadshus',2.2,c=GRA)
-    a.text(95,21.4,a.titel,3.9,'B'); a.text(95,16.6,a.r2,2.5,c=GRA); a.text(95,12.4,'Hör ihop med ritningarna A-00 till A-19, daterade 2026-12-30.',2.2,c=GRA)
+    a.text(95,21.4,a.titel,3.9,'B'); a.text(95,16.6,a.r2,2.5,c=GRA); a.text(95,12.4,'Hör ihop med ritningarna A-00 till A-19, daterade 2027-01-02.',2.2,c=GRA)
     a.text(235,23.4,STATUS,2.4,'S',c=ROD); a.text(235,19.6,'Överslag gjort med AI. En konstruktör räknar om och ansvarar.',2.2); a.text(235,16.0,'Beställ inget limträ, glas eller betong på detta.',2.2); a.text(235,12.4,'1 kN motsvarar tyngden av ca 100 kg.',2.2,c=GRA)
-    for x,r,v in ((319,'Skala (A3)',a.skala),(355,'Datum','2026-12-30')): a.text(x,23.4,r,2.1,c=GRA); a.text(x,17.2,v,3.2 if len(v)<9 else 2.9,'S')
+    for x,r,v in ((319,'Skala (A3)',a.skala),(355,'Datum','2027-01-02')): a.text(x,23.4,r,2.1,c=GRA); a.text(x,17.2,v,3.2 if len(v)<9 else 2.9,'S')
     a.text(384,23.4,'Ritning',2.1,c=GRA); a.text(384,14.6,a.nr,6.2,'B'); a.text(355,12.4,f'Blad {n[0]} av {n[1]}',2.2,c=GRA)
 def ring(a,x,y,n,c,r=2.7): a.circ(x,y,r,None,fill=c); a.text(x,y-.98,str(n),2.7,'B','c',c=VIT)
 def ringv(v,x,y,n,c,dx=0,dy=0): ring(v.a,v.X(x)+dx,v.Y(y)+dy,n,c)
@@ -22,6 +22,7 @@ _para=rit.Ark.para
 def para(s,x,y,t,*q,**k): return _para(s,x,y,t.replace(' × ','\u00a0×\u00a0').replace(' kr','\u00a0kr').replace(' 000','\u00a0000'),*q,**k)   # keep sizes and sums on one line
 rit.Ark.para=para
 # --------------------------------------------------------------- findings: nr, colour, part, what I found, proposal, extra cost
+UTAN=os.environ.get('UTANPRIS')=='1'; K_='ku' if UTAN else 'k'
 gn=R['gn']; sm=stenmur.ALLT; sp=hit('Balk över SP1, glastaket på väggen','115 × 225'); se_=hit('Balk över SP1, glastaket på egna','165 × 225'); ny=hit('Under glastakets nock: ny balk','90 × 225'); gav=hit('Under glastakets nock: gavelns')
 MURH=(1.9,2.2)
 P_=dict(l=16950,tim=720)     # glulam per m3 from the shop price for 115 x 315, joiner per hour: both from the budget
@@ -38,7 +39,7 @@ FYND=[
  (4,GUL,'Väggen vid trappan','Väggen går 5,9 m från platta till tak utan stöd av bjälklaget. Vanliga reglar 45 × 170 böjer 37 mm i hård vind.','Hela limträstolpar: tre 90 × 165 vid fönstret och en 165 × 165 under nockbalken.',KR(4)),
  (5,GUL,'Vind i nya huset',f'Sovrummen saknar innertak som håller ihop huset. Gavlarnas skivor hade belastats till ca {round(R["vind_gavel_d"]/R["kap_vast"]*100)} % med vanlig spikning.','Korsade stålband under råsponten. Tätare spik, 75 mm, i gavlarnas OSB.',KR(5)),
  (6,GUL,'Vind i vinterträdgården','Glas kan inte räknas som stomme. Inget höll emot när vinden trycker på glasgavlarna.','Dragstag av stål i de två yttersta takfacken, på båda takfallen.',KR(6)),
- (7,GUL,'Takglaset',f'Snön driver ihop mot nya huset: {nr(R["topp"])} kN/m² vid väggen, mot {nr(R["bas"])} på ett vanligt tak. Ett standardglas för uterum är sällan räknat för det.','Snölasten står nu på ritning A-06 och i budgeten, så att den kommer med i offertförfrågan. Leverantören räknar glaset.','Högsta priset höjt'),
+ (7,GUL,'Takglaset',f'Snön driver ihop mot nya huset: {nr(R["topp"])} kN/m² vid väggen, mot {nr(R["bas"])} på ett vanligt tak. Ett standardglas för uterum är sällan räknat för det.',('Snölasten står på ritning A-06, så att den kommer med i offerten. Leverantören räknar glaset.' if UTAN else 'Snölasten står nu på ritning A-06 och i budgeten, så att den kommer med i offertförfrågan. Leverantören räknar glaset.'),'Högsta priset höjt'),
  (8,GUL,'Snörasskydden','De ska hålla emot ca 3,3 kN per meter tak. Det klarar inte bärläkten ensam.','De skruvas i takbjälkarna eller i kortlingar mellan dem.',KR(8)),
  (9,GUL,'Plattornas kanter',f'Trycket blir {R["grund"]["norr"]["tryck"]} kPa under norra väggen och ca {R["punkt"]["summa"]} under nockstolparna. Mjuk cellplast trycks ihop.','Hårdare cellplast (S200) under kanterna och mer armering under stolparna.',KR(9)),
  (10,BL,'Berg och jord under nya huset','Marken faller 1,9 m under huset. Ena hörnet hamnar i schakt, det andra på fyllning. Delvis berg och delvis jord ger sprickor.','Provgropar i alla fyra hörn, utsatta på A-12. Lika bädd av packad makadam under hela plattan.','Provgropar finns i budgeten'),
@@ -47,11 +48,13 @@ FYND=[
 def a_res():
     a=Ark('K-01','Resultat','–','Förgranskning av bärningen, från tak till grund')
     a.text(15,276,'Huset går att bygga, och förstärkningarna är nu inritade',6,'B')
-    y=a.para(15,268.5,f'Granskningen gav tolv punkter. Nio är införda i ritningarna, 3D-modellen och budgeten. Tre går inte att bedöma förrän någon har mätt på plats. De införda punkterna kostar ca {SUM:,} kr, och stödmurarna är den stora delen. Med påslag för småsaker och oförutsett går budgeten från {FORE} till {EFTER} miljoner kronor. Konstruktören räknar om allt innan något beställs.'.replace(f'{SUM:,}',f'{SUM:,}'.replace(',',' ')),300,2.9,lh=1.5)
-    X=(15,78,180,277); y=246; [a.text(x,y,t,2.5,'S',c=GRA) for x,t in zip((X[0]+7.5,X[1],X[2],X[3]+30),('Del','Vad granskningen visade','Så är det ritat nu',''))]; a.text(X[3],y,'Mer i budgeten',2.5,'S',c=GRA); y-=2; a.line((15,y),(315,y),w=.35)
+    if UTAN: y=a.para(15,268.5,'Granskningen gav tolv punkter. Nio är införda i ritningarna och 3D-modellen. Tre går inte att bedöma förrän någon har mätt på plats. Konstruktören räknar om allt innan något beställs.',300,2.9,lh=1.5)
+    else: y=a.para(15,268.5,f'Granskningen gav tolv punkter. Nio är införda i ritningarna, 3D-modellen och budgeten. Tre går inte att bedöma förrän någon har mätt på plats. De införda punkterna kostar ca {SUM:,} kr, och stödmurarna är den stora delen. Med påslag för småsaker och oförutsett går budgeten från {FORE} till {EFTER} miljoner kronor. Konstruktören räknar om allt innan något beställs.'.replace(f'{SUM:,}',f'{SUM:,}'.replace(',',' ')),300,2.9,lh=1.5)
+    X=(15,78,188,315) if UTAN else (15,78,180,277); y=246; [a.text(x,y,t,2.5,'S',c=GRA) for x,t in zip((X[0]+7.5,X[1],X[2],X[3]+30),('Del','Vad granskningen visade','Så är det ritat nu',''))]; UTAN or a.text(X[3],y,'Mer i budgeten',2.5,'S',c=GRA); y-=2; a.line((15,y),(315,y),w=.35)
     namn_={ROD_:'Ändrat',GUL:'Förstärkt',BL:'Går inte att bedöma än'}; sist=None
     for n,c,d,f,s,k in FYND:
         if c!=sist: y-=7.4; a.text(15,y+.4,namn_[c],3.3,'B',c=c); y-=1.8; sist=c
+        k='' if UTAN else k
         yt=y-4.6; ring(a,17.9,yt+.7,n,c); y0=a.para(X[0]+7.5,yt,d,X[1]-X[0]-11,2.8,'S',lh=1.32); y1=a.para(X[1],yt,f,X[2]-X[1]-5,2.65,lh=1.38); y2=a.para(X[2],yt,s,X[3]-X[2]-5,2.65,lh=1.38); y3=a.para(X[3],yt,k,37,2.65,'S',lh=1.38); y=min(y0,y1,y2,y3,yt-5.2)+1.6; a.line((15,y),(315,y),w=.09,c=LJUS)
     # right column: what holds, as bars
     x=325; a.text(x,246,'Det här håller',3.3,'B',c=GR); yy=241; yy=a.para(x,yy,'Hur stor del av styrkan som används. Under 100 % håller.',80,2.4,c=GRA)-1.5
@@ -61,7 +64,7 @@ def a_res():
     yy-=1.6; a.text(x,yy,'Så känns det',3.3,'B',c=GR); yy-=5.4
     yy=a.para(x,yy,f'**Golvet** i sovrummen sviktar {nr(R["svikt"])} mm när en person på 100 kg kliver på det. Gränsen brukar sättas vid 1,5.',80,2.6)-1.2; yy=a.para(x,yy,f'**Nockbalken** böjer ned {round(hit("Nockbalk")["w"])} mm på 8 m vid full snö. Beställ den med ca 10 mm överhöjning. Den väger ca 300 kg, så kranen behövs.',80,2.6)-3
     a.text(x,yy,'Förutsättning',3.3,'B'); yy-=5.4; yy=a.para(x,yy,f'Snö på mark {nr(L_["S"])} kN/m². Det är värdet i den äldre kartan. Boverkets nya karta är inte kontrollerad. Ändringarna behövs även med 1,5. Med 2,5 håller allt i listan ovan.',80,2.6)-1.2
-    yy=a.para(x,yy,'Budgeten räknar med väggreglar 45 × 195, ritningen med 45 × 170. Konstruktören väljer.',80,2.6)
+    yy=a.para(x,yy,('Ritningen visar väggreglar 45 × 170. Konstruktören avgör om det blir 170 eller 195.' if UTAN else 'Budgeten räknar med väggreglar 45 × 195, ritningen med 45 × 170. Konstruktören väljer.'),80,2.6)
     return a
 def snoprofil(v,P,f,s=.32,c=SNO):
     """P = [(u,z)] roof line, f(u) = snow load; drawn as a layer on the roof, s metres per kN/m2."""
@@ -159,11 +162,11 @@ def a_und():
         y2-=3
     y=min(y,y2)-3 if False else y-4; a.text(x,y,'Det här ska konstruktören leverera',3.4,'B'); y-=5.4
     for i,t in enumerate(['Konstruktionsdokumentation enligt BFS 2024:6, 1 kap. 20 §. Kravet gäller åtgärder som behöver lov eller anmälan.','Stomritningar med mått, upplag och beslag, och en armeringsritning för plattorna.','Beskrivning av hur taken stämpas när väggarna öppnas i lilla huset.','Kontrollpunkter till kontrollplanen, och en genomgång av provgroparna på plats.']): y=a.para(x,y,t,96,2.8,punkt='–',lh=1.42)-1.7
-    y-=3; a.text(x,y,'Be om fast pris från två eller tre',3.4,'B'); y-=5.4; y=a.para(x,y,'Skicka K-01 till K-04 och ritningarna A-00 till A-19. Budgeten har 49 000 kr för konstruktören, med spannet 22 000–89 000 kr. Be om pris i två steg: först platsbesök och grund, sedan resten.',96,2.8,lh=1.45)
+    y-=3; a.text(x,y,'Så vill vi ha offerten' if UTAN else 'Be om fast pris från två eller tre',3.4,'B'); y-=5.4; y=a.para(x,y,'Lämna gärna pris i två steg: först platsbesök och grund, sedan resten. Underlaget är K-01 till K-04 och ritningarna A-00 till A-19.' if UTAN else 'Skicka K-01 till K-04 och ritningarna A-00 till A-19. Budgeten har 49 000 kr för konstruktören, med spannet 22 000–89 000 kr. Be om pris i två steg: först platsbesök och grund, sedan resten.',96,2.8,lh=1.45)
     return a
 if __name__=='__main__':
-    os.makedirs(HIT+'/ut',exist_ok=True); L=[a_res(),a_vag(),a_plan(),a_und()]; fil=HIT+'/ut/Konstruktorsunderlag_Dalstigen_17.pdf'
+    os.makedirs(HIT+'/ut',exist_ok=True); L=[a_res(),a_vag(),a_plan(),a_und()]; fil=HIT+'/ut/Konstruktorsunderlag_Dalstigen_17'+('_utan_priser' if UTAN else '')+'.pdf'
     c=canvas.Canvas(fil,pageCompression=1); c.setTitle('Dalstigen 17 – förgranskning av bärningen, underlag till konstruktör'); c.setAuthor(''); c.setSubject('Överby 6:21, Vaxholm')
     for i,a in enumerate(L): stamp(a,(i+1,len(L))); c.bookmarkPage(a.nr); c.addOutlineEntry(f'{a.nr}  {a.titel}',a.nr,0); a.pdf(c)
     c.save(); print('summa',SUM,{k:round(v) for k,v in KOST.items()}); [print(k) for a in L for k in krockar(a)]
-    subprocess.run(f'rm -f {HIT}/ut/k-*.png; pdftoppm -r 120 -png {fil} {HIT}/ut/k',shell=True)
+    subprocess.run(f'rm -f {HIT}/ut/{K_}-*.png; pdftoppm -r 120 -png {fil} {HIT}/ut/{K_}',shell=True)

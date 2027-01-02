@@ -183,7 +183,7 @@ def skalstock(a,x,y,sk,m):
     for i,(p,q) in enumerate(zip(m[:-1],m[1:])): a.rect(x+p*k,y,(q-p)*k,h,.13,fill=INK if i%2==0 else VIT)
     for p in m: a.text(x+p*k,y+2.2,f'{p:g}'.replace('.',','),2.1,'M','c')
     a.text(x+m[-1]*k+2.4,y+2.2,'m',2.1,'M','l'); a.text(x,y-2.9,f'Skala 1:{sk} (A3)',2.1,c=GRA)
-DATUM='2026-12-30'; PROJ=('Dalstigen 17, Resarö','Överby 6:21, Vaxholm'); STATUS='Förfrågningsunderlag – ej bygghandling'
+DATUM='2027-01-02'; PROJ=('Dalstigen 17, Resarö','Överby 6:21, Vaxholm'); STATUS='Förfrågningsunderlag – ej bygghandling'
 def stamp(a,n):
     a.rect(10,10,400,277,.35); a.line((10,28),(410,28),w=.35)
     for x in (92,232,316,352,381): a.line((x,10),(x,28),w=.18)
