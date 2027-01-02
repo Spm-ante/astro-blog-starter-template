@@ -1,0 +1,23 @@
+[
+ {
+  "file": "entre1.png",
+  "size": [
+   2528,
+   1696
+  ],
+  "aspect_err_pct": 0.63,
+  "raw_p90_pct": 2.7,
+  "fit_scale": 1.08,
+  "fit_shift_px": [
+   58.0,
+   -34.0
+  ],
+  "stretch_pct": 0.0,
+  "resid_median_pct": 0.19,
+  "resid_p90_pct": 1.11,
+  "lines_pts": 4628,
+  "score_pct": 2.0,
+  "stil": "modern allmoge, detaljerad",
+  "anm": "Skalpassningen paverkas av tradkronor; byggnadens kanter ligger ratt vid identitet enligt kantoverlagg"
+ }
+]

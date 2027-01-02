@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Dalstigen 17 visning</title>
+<meta name="claude:search" content="Digital visning av tillbyggnaden på Dalstigen 17: gå runt i huset i 3D, se solen över dagen och året, planer med mått, prova färger, mängder och nästa steg.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="stil.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
+</head>
+<body>
+<main id="scen">
+  <canvas id="duk" tabindex="0" aria-label="3D-modell av huset. Dra för att se dig omkring."></canvas>
+  <img id="still" alt="" hidden>
+  <svg id="lager" aria-hidden="true"></svg>
+  <div id="etiketter" aria-hidden="true"></div>
+  <div id="laddar" role="status"><span id="laddtext">Hämtar huset</span><progress id="laddmatt" max="1" value="0"></progress></div>
+  <div id="spak" hidden><i></i></div>
+  <p id="tips" role="status" hidden></p>
+</main>
+<nav id="verktyg" aria-label="Verktyg">
+  <button id="spela" aria-pressed="false" disabled>Spela upp</button>
+  <button id="ga" aria-pressed="false" disabled>Gå själv</button>
+  <button id="foto" aria-pressed="false">Stillbild</button>
+  <button id="ljusknapp" aria-expanded="false" aria-controls="ljus" disabled>Ljus och tid</button>
+  <button id="stor" aria-pressed="false">Helskärm</button>
+</nav>
+<section id="kort" aria-live="polite">
+  <h1 id="rubrik"></h1>
+  <div id="innehall"></div>
+  <div class="blad"><button id="bak" aria-label="Föregående"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="fram"><span id="framtext"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+</section>
+<section id="ljus" aria-label="Ljus och tid" hidden>
+  <div class="rad"><output id="klockan"></output><span id="solinfo"></span></div>
+  <input id="tid" type="range" min="3" max="23" step="0.0833" aria-label="Klockslag">
+  <div class="val" id="dagar" role="group" aria-label="Datum"></div>
+  <label class="kryss"><input type="checkbox" id="lampor" checked> Lamporna tända</label>
+</section>
+<nav id="kapitel" aria-label="Kapitel"></nav>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

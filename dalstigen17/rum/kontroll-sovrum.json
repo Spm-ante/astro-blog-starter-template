@@ -1,0 +1,22 @@
+[
+ {
+  "file": "sovrum2.png",
+  "size": [
+   1696,
+   2528
+  ],
+  "aspect_err_pct": 0.63,
+  "raw_p90_pct": 5.0,
+  "fit_scale": 1.003,
+  "fit_shift_px": [
+   0.0,
+   1.5
+  ],
+  "stretch_pct": 5.47,
+  "resid_median_pct": 1.42,
+  "resid_p90_pct": 5.0,
+  "lines_pts": 1259,
+  "score_pct": 5.47,
+  "stil": "modern allmoge"
+ }
+]

@@ -1,0 +1,7 @@
+import { createRequire } from 'module'; const { chromium } = createRequire('/opt/')('playwright'); import fs from 'fs'; import path from 'path';
+const rot = '/tmp/claude-0/s/708776666246/scratchpad/index/sida', T = { '.html': 'text/html', '.js': 'text/javascript', '.jpg': 'image/jpeg' }, b = await chromium.launch();
+await Promise.all([['a', 1100, 'light'], ['b', 375, 'light'], ['c', 1100, 'dark']].map(async ([n, w, t]) => { const p = await (await b.newContext({ viewport: { width: w, height: 900 }, colorScheme: t })).newPage();
+  await p.route('**/*', r => { const u = new URL(r.request().url()), f = path.join(rot, u.pathname === '/' ? '/index.html' : u.pathname); u.host === 'sida.test' && fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: T[path.extname(f)] }) : r.abort(); });
+  await p.goto('http://sida.test/'); await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('[data-mer=C11]').click()); if (n === 'a') console.log(await p.evaluate(() => document.getElementById('egtext').textContent), await p.evaluate(() => document.documentElement.scrollWidth));
+  await p.locator('#delat').evaluate(e => e.closest('.tva').id = 'tv'); await p.locator('#tv').screenshot({ path: `/tmp/claude-0/s/708776666246/scratchpad/b1-${n}.png` }); await p.locator('.po:has(#m-C11)').screenshot({ path: `/tmp/claude-0/s/708776666246/scratchpad/b2-${n}.png` }); }));
+await b.close();

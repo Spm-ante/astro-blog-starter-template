@@ -1,0 +1,79 @@
+:root { --yta: #f7f8f5; --yta2: #e9ece4; --text: #1d2821; --text2: #4d5b51; --linje: #cfd5ca; --knapp: #3c5443; --knapptext: #f7f8f5; --sol: #c08a2e;
+  --h0: #e6e9e1; --h1: #f2dfb2; --h2: #e2bd6e; --h3: #c6953a; --h4: #94671b; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --yta: #18211b; --yta2: #243029; --text: #e9ede6; --text2: #aab7ac; --linje: #3a483f; --knapp: #a3b095; --knapptext: #18211b; --sol: #e2b154; --h0: #2a352e; --h1: #574520; --h2: #8a6a28; --h3: #c0923a; --h4: #f0cb7c; color-scheme: dark; } }
+:root[data-theme="dark"] { --yta: #18211b; --yta2: #243029; --text: #e9ede6; --text2: #aab7ac; --linje: #3a483f; --knapp: #a3b095; --knapptext: #18211b; --sol: #e2b154; --h0: #2a352e; --h1: #574520; --h2: #8a6a28; --h3: #c0923a; --h4: #f0cb7c; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font: 400 16px/1.5 "Schibsted Grotesk", system-ui, sans-serif; color: var(--text); background: var(--yta); display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+button, input, output { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--sol); outline-offset: 2px; }
+[hidden] { display: none !important; }
+#scen { grid-area: 1 / 1; position: relative; overflow: hidden; background: #9fb0b8; min-height: 0; }
+#duk, #still, #lager { position: absolute; inset: 0; width: 100%; height: 100%; }
+#duk { touch-action: none; cursor: grab; outline-offset: -3px; }
+#duk.drar { cursor: grabbing; }
+#still { object-fit: cover; pointer-events: none; transition: opacity .6s; }
+#still.bort { opacity: 0; }
+#lager { pointer-events: none; }
+#lager .bana { fill: none; stroke: #ffe2a0; stroke-width: 2.5; }
+#lager .skugga { fill: none; stroke: #1d2821; stroke-opacity: .45; stroke-width: 5; }
+#lager .prick { fill: #ffe2a0; stroke: #1d2821; stroke-opacity: .6; }
+#lager .matt { stroke: #1d2821; stroke-width: 1.5; }
+#etiketter { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#etiketter span { position: absolute; left: 0; top: 0; white-space: nowrap; background: var(--yta); border-radius: 4px; padding: 3px 8px; font-size: 14px; line-height: 1.25; text-align: center; }
+#etiketter b { display: block; font-weight: 600; }
+#etiketter .liten { font-size: 13px; padding: 1px 6px; font-variant-numeric: tabular-nums; }
+#laddar { position: absolute; right: 24px; bottom: 24px; background: var(--yta); border-radius: 6px; padding: 12px 16px; display: grid; gap: 8px; width: 240px; font-size: 15px; }
+progress { width: 100%; height: 6px; appearance: none; border: 0; border-radius: 3px; overflow: hidden; background: var(--yta2); }
+progress::-webkit-progress-bar { background: var(--yta2); } progress::-webkit-progress-value { background: var(--knapp); } progress::-moz-progress-bar { background: var(--knapp); }
+#tips { position: absolute; left: 50%; top: 76px; transform: translateX(-50%); background: var(--yta); border-radius: 6px; padding: 8px 14px; font-size: 15px; max-width: min(90%, 560px); }
+#spak { position: absolute; left: 24px; bottom: 24px; width: 112px; height: 112px; border-radius: 50%; background: rgb(247 248 245 / .55); touch-action: none; }
+#spak i { position: absolute; left: 32px; top: 32px; width: 48px; height: 48px; border-radius: 50%; background: #3c5443; }
+#verktyg { grid-area: 1 / 1; align-self: start; justify-self: end; display: flex; gap: 6px; margin: 20px; z-index: 2; }
+#verktyg button { background: var(--yta); border-radius: 6px; padding: 9px 14px; font-weight: 500; font-size: 15px; }
+#verktyg button:hover:enabled { background: var(--yta2); }
+#verktyg button[aria-pressed="true"], #verktyg button[aria-expanded="true"] { background: var(--knapp); color: var(--knapptext); }
+#kort { grid-area: 1 / 1; align-self: end; justify-self: start; z-index: 2; margin: 24px; width: min(400px, calc(100% - 48px)); max-height: calc(100% - 48px); overflow: auto; background: var(--yta); border-radius: 8px; padding: 24px 24px 18px; }
+#kort.bred { width: min(470px, calc(100% - 48px)); }
+h1 { font-weight: 600; font-size: 34px; line-height: 1.12; letter-spacing: -.015em; margin-bottom: 12px; text-wrap: balance; }
+h2 { font-weight: 600; font-size: 17px; margin: 18px 0 6px; }
+#innehall p { text-wrap: pretty; } #innehall p + p { margin-top: 10px; }
+.dov { color: var(--text2); font-size: 15px; }
+.blad { display: flex; gap: 8px; margin: 10px -24px -18px; padding: 10px 24px 18px; position: sticky; bottom: -18px; background: var(--yta); }
+.blad button { border-radius: 6px; padding: 10px 14px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.blad svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#fram { background: var(--knapp); color: var(--knapptext); } #bak { background: var(--yta2); }
+#ljus { grid-area: 1 / 1; align-self: start; justify-self: end; margin: 72px 20px 0; z-index: 3; width: min(320px, calc(100% - 40px)); background: var(--yta); border-radius: 8px; padding: 16px 18px; }
+.rad { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+#klockan { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#solinfo { font-size: 14px; color: var(--text2); text-align: right; }
+input[type=range] { width: 100%; margin: 12px 0; accent-color: var(--sol); }
+.val { display: flex; flex-wrap: wrap; gap: 6px; }
+.val button { background: var(--yta2); border-radius: 6px; padding: 7px 11px; font-size: 15px; }
+.val button[aria-pressed="true"] { background: var(--knapp); color: var(--knapptext); }
+.kryss { display: flex; gap: 8px; align-items: center; margin-top: 14px; font-size: 15px; } .kryss input { accent-color: var(--knapp); width: 18px; height: 18px; }
+#kapitel { grid-area: 2 / 1; display: flex; overflow-x: auto; background: var(--yta); border-top: 1px solid var(--linje); padding: 0 12px env(safe-area-inset-bottom); scrollbar-width: none; }
+#kapitel button { flex: 0 0 auto; padding: 14px 12px 12px; font-size: 15px; color: var(--text2); border-bottom: 3px solid transparent; white-space: nowrap; }
+#kapitel button[aria-current="true"] { color: var(--text); font-weight: 600; border-color: var(--knapp); }
+@media (min-width: 1180px) { #kapitel { justify-content: center; } }
+table { width: 100%; border-collapse: collapse; font-size: 15px; } td, th { padding: 6px 0; border-bottom: 1px solid var(--linje); text-align: left; font-weight: 400; vertical-align: top; } td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } tr.sum td { font-weight: 600; } thead th { color: var(--text2); font-size: 14px; }
+.soltab td:not(:first-child), .soltab th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.strip { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 4px 10px; align-items: center; font-size: 14px; margin-top: 12px; position: relative; }
+.strip svg { width: 100%; height: 26px; display: block; touch-action: pan-y; } .strip .axel { height: 18px; } .axel text { font-size: 12px; fill: var(--text2); }
+.skala { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); margin-top: 8px; } .skala i { width: 22px; height: 10px; border-radius: 2px; }
+#pratbubbla { position: fixed; z-index: 9; pointer-events: none; background: var(--text); color: var(--yta); border-radius: 5px; padding: 5px 9px; font-size: 14px; white-space: nowrap; }
+details { margin-top: 12px; font-size: 15px; } summary { cursor: pointer; color: var(--text2); }
+.prover { display: flex; flex-wrap: wrap; gap: 8px; } .prover button { display: flex; align-items: center; gap: 8px; border-radius: 6px; background: var(--yta2); padding: 6px 10px 6px 6px; font-size: 14px; } .prover i { width: 26px; height: 26px; border-radius: 4px; border: 1px solid rgb(0 0 0 / .15); } .prover button[aria-pressed="true"] { background: var(--knapp); color: var(--knapptext); }
+ol, ul { padding-left: 20px; } li { margin: 5px 0; }
+body.gar #kort, body.utanbild #foto { display: none; }
+@media (max-width: 760px) {
+  body { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
+  #kort, #kort.bred { grid-area: 2 / 1; margin: 0; width: 100%; border-radius: 0; max-height: 46dvh; padding: 16px 16px 12px; } #kapitel { grid-area: 3 / 1; }
+  h1 { font-size: 26px; margin-bottom: 6px; } .blad { margin: 6px -16px -12px; padding: 8px 16px 12px; bottom: -12px; } #verktyg { margin: 10px; flex-wrap: wrap; justify-content: end; } #verktyg button { padding: 8px 11px; font-size: 14px; } #stor { display: none; } #ljus { margin: 60px 10px 0; } #laddar { left: 12px; right: 12px; bottom: 12px; width: auto; } #tips { top: 60px; }
+  .strip { grid-template-columns: 112px minmax(0, 1fr); font-size: 13px; } #etiketter span { font-size: 12px; padding: 2px 5px; }
+}
+@media (prefers-reduced-motion: reduce) { #still { transition: none; } }
+
+#innehall a { color: inherit; font-weight: 600; text-underline-offset: 3px; }

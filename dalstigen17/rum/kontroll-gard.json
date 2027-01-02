@@ -1,0 +1,22 @@
+[
+ {
+  "file": "gard1.png",
+  "size": [
+   2528,
+   1696
+  ],
+  "aspect_err_pct": 0.63,
+  "raw_p90_pct": 1.44,
+  "fit_scale": 1.001,
+  "fit_shift_px": [
+   2.0,
+   0.5
+  ],
+  "stretch_pct": 0.0,
+  "resid_median_pct": 0.19,
+  "resid_p90_pct": 1.4,
+  "lines_pts": 2174,
+  "score_pct": 1.4,
+  "stil": "modern allmoge"
+ }
+]

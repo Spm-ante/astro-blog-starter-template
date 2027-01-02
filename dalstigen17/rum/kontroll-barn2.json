@@ -1,0 +1,22 @@
+[
+ {
+  "file": "barn22.png",
+  "size": [
+   1696,
+   2528
+  ],
+  "aspect_err_pct": 0.63,
+  "raw_p90_pct": 5.0,
+  "fit_scale": 0.943,
+  "fit_shift_px": [
+   11.0,
+   -30.0
+  ],
+  "stretch_pct": 0.86,
+  "resid_median_pct": 0.84,
+  "resid_p90_pct": 3.34,
+  "lines_pts": 1015,
+  "score_pct": 3.34,
+  "stil": "modern allmoge"
+ }
+]

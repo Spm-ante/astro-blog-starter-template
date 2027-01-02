@@ -1,0 +1,22 @@
+[
+ {
+  "file": "soder3.png",
+  "size": [
+   2528,
+   1696
+  ],
+  "aspect_err_pct": 0.63,
+  "raw_p90_pct": 1.13,
+  "fit_scale": 1.0,
+  "fit_shift_px": [
+   0.5,
+   0.5
+  ],
+  "stretch_pct": 0.6,
+  "resid_median_pct": 0.16,
+  "resid_p90_pct": 1.11,
+  "lines_pts": 1451,
+  "score_pct": 1.11,
+  "stil": "modern allmoge"
+ }
+]

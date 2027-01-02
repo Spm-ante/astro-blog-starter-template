@@ -1,0 +1,22 @@
+[
+ {
+  "file": "hall2.png",
+  "size": [
+   2528,
+   1696
+  ],
+  "aspect_err_pct": 0.63,
+  "raw_p90_pct": 2.84,
+  "fit_scale": 0.995,
+  "fit_shift_px": [
+   -3.0,
+   1.5
+  ],
+  "stretch_pct": 0.4,
+  "resid_median_pct": 0.32,
+  "resid_p90_pct": 2.55,
+  "lines_pts": 1309,
+  "score_pct": 2.55,
+  "stil": "modern allmoge"
+ }
+]
